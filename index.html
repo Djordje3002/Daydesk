@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#211911">
+<title>Daydesk — Djordje Kartaljevic</title>
+<meta name="description" content="Explore Djordje Kartaljevic's interactive desk. Browse AI, iOS and web projects, flip through field notes, draw a sketch or play a round of Slipstream.">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="desk.css">
+</head>
+<body>
+<div id="room" aria-hidden="true"></div>
+<div id="shadow"></div>
+<div id="surfaces">
+ <section id="laptop" class="surface" aria-label="Laptop">
+  <div id="desktop" class="wall">
+   <div class="menubar"><b>✳ &nbsp; Daydesk</b><span><i data-i="wifi"></i><i data-i="battery"></i><time></time></span></div>
+   <div class="intro"><small>DEVELOPER PORTFOLIO</small><h1>Djordje<span>.</span></h1><p>AI Engineering &nbsp;/&nbsp; Full Stack &nbsp;/&nbsp; iOS</p></div>
+   <div id="dock"></div>
+   <section id="window" hidden><div class="titlebar"><button data-i="x" aria-label="Close app" id="quit"></button><b id="apptitle"></b><button id="expand" data-i="expand" aria-label="Toggle full screen"></button></div><div id="app"></div></section>
+  </div>
+ </section>
+ <section id="journal" class="surface" aria-label="Field notes">
+  <div id="spread"></div><nav><button id="prevpage" data-i="left" aria-label="Previous page"></button><div id="pagenum"></div><button id="nextpage" data-i="right" aria-label="Next page"></button></nav>
+ </section>
+ <section id="sketch" class="surface" aria-label="Drawing paper"><canvas width="1200" height="1500" id="ink"></canvas></section>
+ <section id="phone" class="surface" aria-label="Contact phone">
+  <div class="wall"><div class="notch"></div><div id="date"></div><time></time><div id="contacts"><strong>Djordje Kartaljevic</strong><small>Developer · Serbia</small><a data-link="mail"><i data-i="mail"></i>Email me<i data-i="out"></i></a><a data-link="github"><i data-i="code"></i>GitHub<i data-i="out"></i></a><a data-link="linkedin"><i data-i="link"></i>LinkedIn<i data-i="out"></i></a><button id="copy">Copy email</button></div><div class="homebar"></div></div>
+ </section>
+ <section id="timer" class="surface" aria-label="Desk clock"><div id="clockface"><span>00</span><b>:</b><span>00</span></div></section>
+</div>
+<div id="hotspots"></div>
+<header>
+ <div id="identity"><img src="mark.svg" alt=""><div><strong>Djordje Kartaljevic</strong><small>Developer &nbsp;·&nbsp; Belgrade <time></time></small></div></div>
+ <button id="back" class="glass" hidden><i data-i="left"></i> Back to desk</button>
+ <div class="actions"><button id="audio" class="glass" aria-label="Sound effects" aria-pressed="false"></button><button id="theme" class="glass" aria-label="Night mode" aria-pressed="false"></button><button class="glass" id="index" aria-expanded="false" aria-controls="list"><i data-i="grid"></i> Index</button></div>
+</header>
+<div id="hint"><i data-i="pointer"></i> <span>Pick an object to explore</span></div>
+<div id="palette" class="glass tray" hidden>
+ <div id="swatches"></div><input type="range" id="weight" min="2" max="38" value="7" aria-label="Pen width">
+ <button id="erase" data-i="erase" aria-label="Eraser"></button><button id="undo" data-i="undo" aria-label="Undo"></button><button id="clear" data-i="trash" aria-label="Clear page"></button><button id="download" data-i="save" aria-label="Save drawing as PNG"></button>
+</div>
+<div id="clocktools" class="tray glass" hidden><button id="focus">25 min</button><button id="break">5 min</button><button id="start">Start</button><button id="reset" data-i="undo" aria-label="Reset timer"></button></div>
+<section id="gallery" hidden><div id="print"><div id="art" class="wall"></div><div><button data-i="left" aria-label="Previous print" id="prevart"></button><em id="caption"></em><button data-i="right" aria-label="Next print" id="nextart"></button></div></div><button class="glass" id="apply">Set laptop wallpaper</button></section>
+<div id="toast" role="status"></div>
+<div id="curtain" hidden></div><nav id="list" aria-label="Desk index" hidden></nav>
+<div id="loading"><img src="mark.svg" alt=""><div>DAYDESK</div><span></span></div>
+<noscript>Explore <a href="https://github.com/Djordje3002">Djordje's projects on GitHub</a>. Enable JavaScript to visit the desk.</noscript>
+<script src="three.min.js"></script>
+<script src="scene.js"></script>
+<script src="apps.js"></script>
+<script src="desk.js"></script>
+</body></html>
