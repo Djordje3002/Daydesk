@@ -1,5 +1,5 @@
 const inventory={
- laptop:['MacBook','Projects, Code, Notes and more'],journal:['Notebook','Goals, code and maths'],sketch:['Sketchpad','Draw and save a sketch'],phone:['iPhone 18','Swipe to unlock your apps'],arcade:['Apex GP','Race an open-wheel car'],bible:['Holy Bible','Read the Book of Proverbs'],timer:['Clock','Start a focus timer'],lamp:['Desk lamp','Switch the lighting'],coffee:['Coffee','Take a sip']
+ laptop:['MacBook','Projects, Code, Notes and more'],journal:['Notebook','Goals, code and maths'],sketch:['Sketchpad','Draw and save a sketch'],phone:['iPhone 18','Swipe to unlock your apps'],bible:['Holy Bible','Read the Book of Proverbs'],timer:['Clock','Start a focus timer'],lamp:['Desk lamp','Switch the lighting'],coffee:['Coffee','Take a sip']
 }
 icons.lamp=icons.sun;icons.bible=icons.bible||icons.journal
 let dark=read('mode')==='night',audioFX=false,audioContext,statusTimer,mode='',transition='',progress=0,from=0,to=0,started=0,pending='',appNext=null,previousFocus,coffeeCount=0
@@ -13,7 +13,7 @@ function sound(hz){
   audioContext??=new AudioContext()
   const o=audioContext.createOscillator(),a=audioContext.createGain(),now=audioContext.currentTime
   o.type='sine';o.frequency.setValueAtTime(hz,now);o.frequency.exponentialRampToValueAtTime(hz*.71,now+.12)
-  a.gain.setValueAtTime(.055,now);a.gain.exponentialRampToValueAtTime(.0001,now+.135)
+  a.gain.setValueAtTime(.055*deskVolume,now);a.gain.exponentialRampToValueAtTime(.0001,now+.135)
   o.connect(a);a.connect(audioContext.destination);o.start();o.stop(now+.15)
  }catch{}
 }
@@ -71,7 +71,7 @@ function visit(id){
   }
   return
  }
- const appId=id==='arcade'?'game':id==='code'?'code':null
+ const appId=id==='code'?'code':null
  const next=appId?'laptop':id
  if(mode){
   if(mode===next&&transition!=='out'){if(appId){if(transition)appNext=appId;else openApp(appId)};return}
@@ -84,7 +84,7 @@ function visit(id){
  $('#back').hidden=false;$('#back').focus({preventScroll:true})
  if(mode==='phone')lockPhone()
  if(mode==='journal')renderNotes()
- if(mode==='bible')renderBible()
+ if(mode==='bible')openContents()
  if(mode==='timer'){showTimer=true;if(!running&&remaining===duration)setTimer(duration);tick()}
  if(mode==='sketch'&&!sketched){brush.clearRect(0,0,1200,1500);updateInk()}
  animateTo(1)
@@ -146,6 +146,7 @@ window.addEventListener('keydown',e=>{
  if(e.defaultPrevented)return
  if(e.key==='Escape'){
   if(!menu.hidden){toggleMenu(false);$('#index').focus()}
+  else if(mode==='bible'&&bookView&&!bookView.contents&&!transition){openContents(true);return}
   else if(mode==='phone'&&phoneBack())return
   else if(mode==='laptop'&&macEscape())return
   else home()

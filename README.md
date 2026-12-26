@@ -6,7 +6,7 @@
 
 <p align="center"><a href="https://djordje3002.github.io/Daydesk/"><strong>Explore the desk ↗</strong></a> &nbsp; · &nbsp; Three.js · AI engineering · Full stack · iOS</p>
 
-[![Daydesk guide with the notebook, laptop, Apex GP disk and sketchpad](docs/desk-map.svg)](https://djordje3002.github.io/Daydesk/)
+[![Daydesk guide with the notebook, laptop, phone and sketchpad](docs/desk-map.svg)](https://djordje3002.github.io/Daydesk/)
 
 [The devices](#the-devices) · [The desk](#the-desk) · [Race controls](#apex-gp) · [Selected projects](#selected-projects) · [Run locally](#run-locally)
 
@@ -14,7 +14,7 @@
 
 [![The Belgrade-inspired skyline outside the office window](skyline.jpg)](https://djordje3002.github.io/Daydesk/)
 
-*The view from the office. Switch the lamp on the desk to see how the room changes after dark.*
+*The view from the office. Switch the articulated brass lamp to see how the room changes after dark.*
 
 Select the **iPhone 18** on the desk and swipe up on its lock screen. Open **Notes**, change a line in **Goals**, then go back to the desk and open the physical notebook. The change follows you there and into Notes on the MacBook.
 
@@ -27,7 +27,7 @@ Select the **iPhone 18** on the desk and swipe up on its lock screen. Open **Not
 | Change the wallpaper | Open Photos, or Settings → Change wallpaper | Open Photos from the Dock or View menu |
 | Leave | **Back to desk** | **Back to desk** |
 
-Press **⌘ K** or **Ctrl K** for search. **Esc** steps back through the active view. Drag a title bar against the left or right edge to snap the window into place, or to the top to fill the display. Right-click a Dock icon for app controls. Open **Window** or press **F3** to see running apps. Use **View** to hide the clock and calendar widgets, or click **Control Center** to adjust brightness, lighting, focus and sound. Narrow screens use one app at a time.
+Press **⌘ K** or **Ctrl K** for search. **Esc** steps back through the active view. Drag a title bar against the left or right edge to snap the window into place, or to the top to fill the display. Right-click a Dock icon for app controls. Open **Window** or press **F3** to see running apps. Use **View** to hide the clock and calendar widgets, or click **Control Center** to adjust brightness, lighting, focus and sound. The coloured orb opens a command palette. Choose **Open audio…** to play a local file, pause and skip 15 seconds in either direction. The file stays in your browser. The battery and wireless controls simulate desktop status. They have no effect on your device. Narrow screens use one app at a time.
 
 ### Twelve apps on both screens
 
@@ -38,7 +38,7 @@ Press **⌘ K** or **Ctrl K** for search. **Esc** steps back through the active 
 - **Calendar** stores a plan for each day. **Clock** includes Belgrade time, a stopwatch and a focus timer shared with the desk clock.
 - **Calculator** accepts touch and keyboard input. **Photos** has five wallpapers. **Settings** changes display brightness, room lighting and sound.
 - **Contacts** exports a vCard and links to my profiles. **Mail** saves a draft locally and hands it to your email app.
-- **Apex GP** opens a three-lap race, also available from the orange disk on the desk.
+- **Apex GP** opens a three-lap race on the MacBook or phone.
 
 ## The desk
 
@@ -47,7 +47,7 @@ Click an object, choose its **+** marker or use the **Index**. Press **I** at th
 | Object | Try this |
 | --- | --- |
 | Notebook | Open the charcoal cover. Edit goals, Python, calculus or racing notes. Turn pages with the arrows, swipe or use the keyboard. Phones show one page at a time. |
-| Holy Bible | Read all 31 chapters of Proverbs in the King James Version. Drag a page by its outer margin, tap the edge, swipe on mobile or use the arrow keys. Short drags settle back. Select a chapter, change type size with **Aa**, tap verse numbers to bookmark them and open **☆** to review your saved verses. |
+| Holy Bible | Open the Bible to a chapter index. Choose any of the 31 chapters of Proverbs (King James Version), continue from your last reading position or open saved verses. Use **Chapters** to return to the index. Drag a page by its outer margin, tap the edge, swipe on mobile or use the arrow keys. Short drags settle back. Change type size with **Aa**, tap verse numbers to bookmark them and open **☆** to review your saved verses. |
 | Sketchpad | Draw with a finger, pen or mouse. Use six ink colours, adjust the stroke width, erase, undo or export a PNG. |
 | Clock | Start a 25-minute focus session or five-minute break. |
 | Lamp and coffee | Switch the office to warm night lighting or take a sip. |
@@ -56,7 +56,7 @@ Click an object, choose its **+** marker or use the **Index**. Press **I** at th
 
 <img align="right" src="apex.jpg" width="22%" alt="Apex GP racing print from the office">
 
-Open the orange disk on the desk or choose **Apex GP** on either device. Use the first lap to learn the corners, then change the chase camera and try to beat your time.
+Choose **Apex GP** on either device. Use the first lap to learn the corners, then change the chase camera and try to beat your time.
 
 Pick a city and race four computer drivers for three laps. These are original street circuits inspired by each location.
 

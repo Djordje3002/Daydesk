@@ -7,7 +7,48 @@ let passage={ch:storedChapter,id:Number(read('place',storedChapter*100)),word:+r
 let typeStep=clamp(parseInt(read('readingSize'),10)||0,0,2)
 let marks=[]
 try{marks=JSON.parse(read('bookmarks','[]')).filter(id=>Number.isInteger(id)&&proverbs[Math.floor(id/100)]?.[id%100])}catch{}
-proverbs.forEach((_,i)=>chapterMenu.add(new Option('Chapter '+(i+1),i)))
+// The contents spread is a real page, sharing the reader's binding and fold.
+let hasPlace=read('place')!==''
+const rosette='<svg class="frontispiece" viewBox="0 0 210 152" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">'+
+ '<path d="M105 21v84m-24-56h48" stroke-width="5"/><path d="M105 8v7m0 96v7M62 49H42m126 0h-20M81 28 68 15m61 13 13-13M82 72 68 86m60-14 14 14m-73-50-15-6m87 6 15-6M69 62 54 68m87-6 15 6"/>'+
+ [1,-1].map(s=>'<g transform="translate(105 0) scale('+s+' 1)"><path d="M-13 146Q79 119 82 46m-46 79q38-1 48-24-29 3-48 24Zm21-22q32-6 40-34-25 8-40 34Zm17-34q22-20 11-46-16 23-11 46ZM18 133q27-30 18-44-18 12-18 44Zm28-23q-3-32 10-40 6 20-10 40ZM7 140q31 14 53-4-22-7-53 4Z"/></g>').join('')+'</svg>'
+function contentsView(){return {contents:true,step:perSpread()}}
+function directoryPage(v,k){
+ const el=document.createElement('article'),single=v.step===1
+ el.className='scripture indexPage '+(k?'choiceLeaf':'coverLeaf')
+ const numbers=proverbs.map((_,i)=>{
+  const active=hasPlace&&i===passage.ch
+  const saved=marks.some(id=>Math.floor(id/100)===i)
+  return '<button data-ch="'+i+'" aria-label="Chapter '+(i+1)+'"'+(active?' aria-current="location"':'')+(saved?' class="hasVerse"':'')+'>'+(i+1)+'</button>'
+ }).join('')
+ const resume='<button class="startLine" data-resume>'+ (hasPlace?'Continue at '+(passage.ch+1)+':'+(passage.id%100+1):'Begin with chapter 1')+icon('right')+'</button>'
+ if(!k)el.innerHTML=rosette+'<small>The Book of</small><h2>Proverbs</h2><div class="ornament">✦</div><small>King James Version</small>'+(!single?resume:'')
+ if(k||single)el.insertAdjacentHTML('beforeend','<h3 class="chooseLabel">Choose a chapter</h3><div class="chapters" role="group" aria-label="Chapters of Proverbs">'+numbers+'<button class="savedLink" data-saved><span aria-hidden="true">☆</span> Saved verses'+(marks.length?' · '+marks.length:'')+'</button></div>'+(single?resume:''))
+ return el
+}
+function openContents(animate=false){
+ drag=null
+ if(turn)stopFold()
+ if(passage.saved)passage=readingPlace
+ if(animate&&bookView&&!bookView.contents)turnBible(-1,contentsView())
+ else paintSpread(contentsView(),false)
+}
+function viewAt(pos){
+ const {ch,id,word,saved}=pos
+ const pages=textPages(ch,saved)
+ const found=pages.findIndex(lines=>lines.some(l=>l.id===id&&l.word<=word&&l.word+l.text.split(' ').length>word))
+ return spreadAt(ch,saved,Math.floor(Math.max(0,found)/perSpread())*perSpread())
+}
+function chooseChapter(e){
+ const b=e.target.closest('button')
+ if(!b||turn)return
+ if(b.hasAttribute('data-resume'))turnBible(1,viewAt(passage))
+ else if(b.hasAttribute('data-saved')){
+  readingPlace=passage
+  turnBible(1,spreadAt(passage.ch,true))
+ }else if(b.hasAttribute('data-ch'))turnBible(1,spreadAt(+b.dataset.ch))
+}
+
 const leafCache=new Map()
 let bookView,turn=null,drag=null,layoutKey='',readingPlace
 const perSpread=()=>singlePage()?1:2
@@ -64,12 +105,15 @@ function spreadAt(ch,saved=false,index=0){
  return {ch,saved,leaves,step,last,page}
 }
 function neighbor(dir){
+ if(bookView.contents)return dir>0?viewAt(passage):null
  const {ch,saved,page,last,step}=bookView
  if(page+dir*step>=0&&page+dir*step<=last)return spreadAt(ch,saved,page+dir*step)
- if(saved||ch+dir<0||ch+dir>=proverbs.length)return null
+ if(dir<0&&!page&&(saved||!ch))return contentsView()
+ if(saved||ch+dir>=proverbs.length)return null
  return spreadAt(ch+dir,false,dir<0?Infinity:0)
 }
 function bibleLeaf(v,k){
+ if(v.contents)return directoryPage(v,k)
  const el=document.createElement('article'),entries=v.leaves[v.page+k]
  el.className='scripture '+(k?'recto':'verso')
  if(!entries?.length){
@@ -84,15 +128,19 @@ function bibleLeaf(v,k){
 }
 function paintSpread(v,persist=true){
  bookView=v
+ if(v.contents&&passage.saved)passage=readingPlace
+ bible.classList.toggle('choosing',!!v.contents)
+ paperStack.inert=false
+ paperStack.replaceChildren(...Array.from({length:v.step},(_,k)=>bibleLeaf(v,k)))
+ if(v.contents)return
  const {page,ch,step,leaves,saved,last}=v
- paperStack.replaceChildren(...Array.from({length:step},(_,k)=>bibleLeaf(v,k)))
  const anchor=leaves[page][0]
  passage={ch,saved,id:anchor?.id??ch*100,word:anchor?.word??0}
  if(!saved&&persist){
-  save('chapter',ch);save('place',passage.id);save('word',passage.word)
+  hasPlace=true;save('chapter',ch);save('place',passage.id);save('word',passage.word)
  }
- chapterMenu.value=ch
- $('#prevChap').disabled=!page&&(saved||!ch)
+ $('#readerTitle').textContent=saved?'Saved verses':'Proverbs '+(ch+1)
+ $('#prevChap').setAttribute('aria-label',!page&&(saved||!ch)?'Choose chapter':'Previous Bible page')
  $('#nextChap').disabled=page===last&&(saved||ch===30)
  $('#bookmarks').textContent=saved?'★':'☆'
  $('#bookmarks').setAttribute('aria-pressed',saved)
@@ -105,10 +153,7 @@ function renderBible(){
  if(key!==layoutKey){leafCache.clear();layoutKey=key}
  stopFold()
  bible.style.setProperty('--type',[1,1.14,1.28][typeStep])
- const {ch,id,word,saved}=passage
- const pages=textPages(ch,saved)
- const found=pages.findIndex(lines=>lines.some(l=>l.id===id&&l.word<=word&&l.word+l.text.split(' ').length>word))
- paintSpread(spreadAt(ch,saved,Math.floor(Math.max(0,found)/perSpread())*perSpread()),false)
+ paintSpread(bookView?.contents?contentsView():viewAt(passage),false)
 }
 function closeReader(){stopFold();drag=null}
 function stopFold(){
@@ -119,6 +164,7 @@ function stopFold(){
 // A single sheet with two printed faces, articulated about the binding.
 // The outside edge lifts before the gutter and floats down after it.
 function beginFold(to,dir){
+ if(to.contents)bible.classList.add('choosing')
  const w=paperStack.clientWidth/bookView.step,one=bookView.step===1
  const current=Array.from(paperStack.children),next=Array.from({length:to.step},(_,k)=>bibleLeaf(to,k))
  const forward=dir>0,reverse=one&&!forward
@@ -134,7 +180,7 @@ function beginFold(to,dir){
  const fold=document.createElement('div'),shade=document.createElement('div')
  fold.className='fold';fold.inert=true;shade.className='cast'
  paperStack.append(shade,fold)
- const N=one?14:22,u=w/N,side=one?1:dir,ribs=[]
+ const N=(bookView.contents||to.contents)?(one?10:14):one?14:22,u=w/N,side=one?1:dir,ribs=[]
  for(let i=0;i<N;i++){
   const rib=document.createElement('div')
   rib.className='rib';rib.style.width=(u+.8)+'px'
@@ -167,6 +213,7 @@ function positionFold(t){
  shade.style.transform='translateX('+(x-paperStack.clientWidth/2)+'px)'
 }
 function settleFold(commit){
+ paperStack.inert=true
  const state=turn,start=performance.now(),a=state.t,b=commit?1:0,duration=230+565*Math.abs(b-a)
  if(commit&&audioFX)paperSound()
  function slide(now){
@@ -182,7 +229,7 @@ function paperSound(){
  try{
   audioContext??=new AudioContext()
   const ctx=audioContext,buf=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.5),ctx.sampleRate),data=buf.getChannelData(0)
-  for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/data.length)**2*.09
+  for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/data.length)**2*.09*deskVolume
   const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter()
   source.buffer=buf;filter.type='bandpass';filter.frequency.value=1260;filter.Q.value=.78
   source.connect(filter);filter.connect(ctx.destination);source.start()
@@ -196,7 +243,7 @@ function turnBible(dir,target){
  beginFold(to,dir);settleFold(true)
 }
 paperStack.addEventListener('pointerdown',e=>{
- if(turn||e.button||!e.isPrimary||e.target.closest('button')||e.shiftKey)return
+ if(turn||bookView.contents||e.button||!e.isPrimary||e.target.closest('button')||e.shiftKey)return
  const {width,left}=paperStack.getBoundingClientRect()
  const f=(e.clientX-left)/width
  if(e.pointerType==='mouse'&&f>.105&&f<.895&&e.target.closest('p'))return
@@ -228,6 +275,7 @@ function endDrag(e){
 for(const type of ['pointerup','pointercancel','lostpointercapture'])paperStack.addEventListener(type,endDrag)
 paperStack.onclick=e=>{
  if(turn)return
+ if(bookView.contents)return chooseChapter(e)
  if(e.target.closest('[data-advance]')){turnBible(1);return}
  const b=e.target.closest('[data-verse]')
  if(!b)return
@@ -237,12 +285,7 @@ paperStack.onclick=e=>{
  if(passage.saved)renderBible()
  else{b.setAttribute('aria-pressed',marks.includes(id));b.parentNode.classList.toggle('marked',marks.includes(id))}
 }
-chapterMenu.onchange=()=>{
- const ch=+chapterMenu.value
- if(turn)stopFold()
- if(ch===passage.ch&&!passage.saved)return
- turnBible(ch<passage.ch?-1:1,spreadAt(ch))
-}
+chapterMenu.onclick=()=>openContents(true)
 $('#prevChap').onclick=()=>turnBible(-1)
 $('#nextChap').onclick=()=>turnBible(1)
 $('#bookmarks').onclick=()=>{

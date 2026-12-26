@@ -8,6 +8,11 @@ const projects=[
  ['Veyra Aviation','Creative web','A scroll-driven journey from an aircraft window to a globe of destinations.','VeyraAviation','VeyraAviation/','jet']
 ]
 const icons={
+ bluetooth:'M6 6l12 12-6 4V2l6 4L6 18',
+ airdrop:'M9 21l3-5 3 5Z M8 15a5 5 0 1 1 8 0 M6 17a8 8 0 1 1 12 0 M4 19a11 11 0 1 1 16 0 M12 11v.1',
+ panes:'M9 5h12v14H9zM3 5h2v2H3zM3 11h2v2H3zM3 17h2v2H3z',
+ pause:'M9 5v14M15 5v14',
+ headphones:'M3 14v-2a9 9 0 0 1 18 0v2M3 14h4v7H5q-2 0-2-2ZM21 14h-4v7h2q2 0 2-2Z',
  bible:'M12 6Q6 2 2 4v15q6-2 10 1 5-3 10-1V4q-5-2-10 2v14M6 10h3M7.5 8v6',
  calendar:'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18m-13 4h1m5 0h1m-7 3h1',
  calc:'M5 2h14v20H5zM8 6h8M9 11h1m4 0h1m-6 4h1m4 0h1m-6 3h1m4 0h1',
@@ -123,7 +128,7 @@ function tick(){
  const date=new Date(),now=hhmm.format(date)
  $$('time').forEach(t=>{if(t.textContent!==now)t.textContent=now})
  $('#date').textContent=today.format(date)
- $('#weekday').textContent=nowDate.format(date)
+ $('#weekday').textContent=nowDate.format(date).replace(',','')
  if(running){
   remaining=Math.max(0,Math.ceil((running-Date.now())/1000))
   if(remaining===0){running=0;noticeEnd();$('#start').textContent='Start'}

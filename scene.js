@@ -341,22 +341,76 @@ function clock(){
  hotspot('timer',q,.81,.359,.316)
 }
 
+let reflector,filament,lightPool
 function lamp(){
- const p=item('lamp',-5.96,-2.39)
- shade(p,0,0,2.68,2.45,.8)
- pipe(p,[[-.41,.1,.07],[-1.52,.06,.12],[-2.04,.06,-.55],[-1.85,.06,-1.13],[-1.5,.055,-1.36],[-1.44,.016,-1.38]],.034,black)
- cablePort(p,-1.44,-1.38)
- turned(p,[[0,.045],[.82,.045],[.88,.084],[.86,.164],[.8,.197],[.443,.242],[.213,.3],[.128,.42],[.11,1.76],[0,1.76]],orange)
- ring(p,.17,.033,brass,0,.335,0)
- const hood=group(p,0,1.37,0)
- const profile=[[1.176,-.025],[1.2,.002]]
- for(let i=0;i<=28;i++)profile.push([1.197*Math.cos(i*PI/56),.06+1.046*Math.sin(i*PI/56)])
- turned(hood,profile,orange)
- ring(hood,1.178,.029,brass,0,0,0)
- cylinder(hood,1.165,.026,mat(0xffe49f,.45,0,{emissive:0xffba55,emissiveIntensity:1.35}),0,0,0)
- cylinder(p,.133,.09,brass,0,2.47,0)
- bulb=new T.PointLight(0xffaa55,2,6.8,1.38);bulb.position.set(.405,1.164,.52);p.add(bulb)
- hotspot('lamp',p,.647,2.056,.736)
+ const p=item('lamp',-5.56,-1.05)
+ const enamel=mat(0x292726,.3,.42),shaft=mat(0x49443e,.32,.53)
+ const bronze=mat(0xa26e3c,.4,.47),gilt=mat(0xca9552,.34,.49),rubber=mat(0x181616,.69)
+ const lead=mat(0x282422,.73)
+ shade(p,.01,.04,2.45,2.3,.85)
+ pipe(p,[[-.56,.079,-.2],[-1.34,.045,-.49],[-1.67,.045,-1.32],[-1.27,.043,-2.08],[-1.16,.032,-2.55],[-1.16,.011,-2.59]],.026,lead)
+ cablePort(p,-1.16,-2.59)
+ // Turned bronze foot and stepped swivel housing.
+ turned(p,[[0,.025],[.684,.025],[.715,.049],[.716,.112],[.675,.153],[.66,.169],[.651,.19],[.592,.206],[.56,.218],[.478,.224],[.335,.268],[.265,.32],[.231,.376],[.18,.396],[0,.396]],bronze)
+ ring(p,.706,.018,rubber,0,.055,0)
+ ring(p,.66,.012,gilt,0,.165,0)
+ ring(p,.587,.009,shaft,0,.208,0)
+ cylinder(p,.168,.103,enamel,0,.403,0)
+ ring(p,.167,.011,gilt,0,.441,0)
+ cylinder(p,.077,.139,bronze,0,.513,0)
+ const A=V(0,.57,0),B=V(-.636,1.948,-.225),C=V(.607,3.033,.103)
+ function rod(a,b,r,material){
+  const axis=b.clone().sub(a),mid=a.clone().lerp(b,.5)
+  const part=cylinder(p,r,axis.length(),material,mid.x,mid.y,mid.z,r,20)
+  part.quaternion.setFromUnitVectors(V(0,1,0),axis.normalize())
+ }
+ function pivot(o,size){
+  const g=group(p,o.x,o.y,o.z);g.rotation.x=PI/2
+  cylinder(g,size,.204,enamel,0,0,0)
+  for(const side of [-1,1]){
+   cylinder(g,size*.86,.04,shaft,0,.104*side,0)
+   ring(g,size*.75,.009,bronze,0,.126*side,0)
+   cylinder(g,.052,.035,gilt,0,.139*side,0,.052,6)
+   box(g,.061,.012,.011,.003,black,0,.16*side,0).rotation.y=.67
+  }
+  merge(g)
+ }
+ for(const [start,end] of [[A,B],[B,C]]){
+  rod(start,end,.046,enamel)
+  for(const t of [.09,.855]){
+   rod(start.clone().lerp(end,t),start.clone().lerp(end,t+.056),.063,shaft)
+   rod(start.clone().lerp(end,t),start.clone().lerp(end,t+.012),.065,bronze)
+  }
+ }
+ // A slim tension rod and cable follow the articulated elbow.
+ rod(V(-.127,.607,-.016),V(-.74,1.934,-.235),.019,bronze)
+ pipe(p,[[.026,.276,-.11],[-.163,.64,-.082],[-.735,1.802,-.353],[-.68,2.076,-.364],[-.45,2.12,-.285],[.62,3.094,-.026],[.83,3.178,.08]],.017,lead)
+ pivot(A,.123);pivot(B,.143);pivot(C,.114)
+ const neck=V(.845,3.046,.184)
+ rod(C,neck,.061,bronze)
+ const head=group(p,neck.x,neck.y,neck.z)
+ head.quaternion.setFromUnitVectors(V(0,1,0),V(-.235,.55,-.801).normalize())
+ turned(head,[[0,.32],[.113,.32],[.137,.289],[.137,.175],[.18,.145],[.18,.017],[.149,-.01],[.146,-.146],[.18,-.174],[.184,-.216],[.262,-.254],[.298,-.313],[.402,-.534],[.59,-.849],[.672,-.965],[.672,-.987]],enamel)
+ ring(head,.144,.013,gilt,0,.196,0)
+ for(let i=0;i<3;i++)ring(head,.145,.012,shaft,0,.218+i*.033,0)
+ ring(head,.171,.018,bronze,0,-.172,0)
+ ring(head,.674,.018,gilt,0,-.993,0)
+ ring(head,.624,.009,bronze,0,-.897,0)
+ reflector=mat(0xecc484,.64,.14,{emissive:0xffa740,emissiveIntensity:.55})
+ turned(head,[[0,-.325],[.238,-.325],[.38,-.57],[.648,-.987]],reflector)
+ filament=mat(0xfff2c5,.27,.08,{emissive:0xffd889,emissiveIntensity:1})
+ ellipsoid(head,.186,.246,.186,filament,0,-.76,0)
+ bulb=new T.PointLight(0xffb04f,2.76,6.5,1.7);bulb.position.y=-1.16;head.add(bulb)
+ const glow=paint(256,256,g=>{
+  const r=g.createRadialGradient(128,128,1,128,128,128)
+  r.addColorStop(0,'rgba(255,192,98,.65)');r.addColorStop(.53,'rgba(255,168,67,.29)');r.addColorStop(1,'rgba(255,143,29,0)')
+  g.fillStyle=r;g.fillRect(0,0,256,256)
+ })
+ lightPool=new T.MeshBasicMaterial({map:texture(glow),transparent:true,depthWrite:false,blending:T.AdditiveBlending})
+ const pool=face(p,3.29,4.69,lightPool,1.65,.003,2.54)
+ pool.receiveShadow=false;pool.userData.lightOnly=true
+ merge(p)
+ hotspot('lamp',p,-.236,.323,.519)
 }
 function cup(){
  const p=item('coffee',3.484,-1.803,.29)
@@ -386,19 +440,6 @@ function cup(){
  }))
  for(let i=0;i<3;i++)face(steam,.42,1.15,new T.MeshBasicMaterial({map:vapour,transparent:true,depthWrite:false,side:T.DoubleSide}),i*.17-.17,.51,0,-.48)
 }
-function disk(){
- const p=item('arcade',1.24,3.568,-.197)
- shade(p,0,.03,2.32,2.34,.6)
- box(p,1.51,.1,1.53,.044,mat(0xe3481b,.36),0,.064,0)
- box(p,.941,.019,.505,.007,metal,.1,.12,.49)
- box(p,.19,.022,.399,.01,black,.301,.13,.49)
- face(p,1.26,.839,deco(paint(600,400,(g)=>{
-  g.fillStyle='#f8eccd';g.fillRect(0,0,600,400)
-  for(let i=0;i<4;i++){g.fillStyle=['#213441','#237968','#faa32a','#ee4d18'][i];g.fillRect(0,248+32*i,600,32)}
-  g.fillStyle='#192729';g.font='bold italic 102px Arial';g.fillText('ARCADE',56,148);g.font='bold 32px monospace';g.fillText('26    /    APEX GP',68,211)
- })),0,.119,-.251)
- hotspot('arcade',p,.581,.176,-.546)
-}
 function layout(){
  const ratio=innerWidth/innerHeight
  portrait=ratio<1.03;touchMode=matchMedia('(max-aspect-ratio: 1/1), (max-width: 950px) and (max-height: 560px)').matches
@@ -406,14 +447,14 @@ function layout(){
  officeMat.scale.setScalar(portrait?.94:1)
  stationery.visible=!portrait
  const settings=portrait?{
-  laptop:[0,-.01,0],journal:[-1.95,3.21,.125],sketch:[1.48,3.67,-.103],lamp:[-3.26,-3.6],timer:[-3.225,-1.43,.18],coffee:[3.113,-2.88,.12],phone:[3.109,.193,-.18],bible:[-1.78,5.97,-.1],arcade:[.74,6.19,-.107]
+  laptop:[0,-.01,0],journal:[-1.95,3.21,.125],sketch:[1.48,3.67,-.103],lamp:[-3.24,-3.18],timer:[-3.225,-1.35,.18],coffee:[3.113,-2.88,.12],phone:[3.109,.193,-.18],bible:[-.61,5.98,-.1]
  }:{
-  laptop:[0,.8,0],journal:[-4.12,1.14,.155],sketch:[3.79,1.78,-.143],lamp:[-5.96,-2.39],timer:[-3.697,-2.5,.14],coffee:[3.48,-1.368,.29],phone:[5.43,-.435,-.197],bible:[5.24,-3.11,-.14],arcade:[-2.08,3.34,.151]
+  laptop:[0,.8,0],journal:[-4.12,1.14,.155],sketch:[3.79,1.78,-.143],lamp:[-5.52,-1.1],timer:[-3.572,-2.67,.14],coffee:[3.48,-1.368,.29],phone:[5.43,-.435,-.197],bible:[5.24,-3.11,-.14]
  }
  for(const [k,[x,z,yaw]] of Object.entries(settings)){
   const obj=objects[k]
   obj.position.set(x,0,z);if(yaw!==undefined)obj.rotation.y=yaw
-  obj.scale.setScalar(portrait?({journal:.87,lamp:.68,timer:.64,coffee:.72,bible:.915,sketch:.888,phone:.89,arcade:.85}[k]||1):1)
+  obj.scale.setScalar(portrait?({journal:.87,lamp:.68,timer:.64,coffee:.72,bible:.915,sketch:.888,phone:.89}[k]||1):1)
  }
  camera.aspect=ratio;camera.updateProjectionMatrix()
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.68,Math.sqrt(2280000/innerWidth/innerHeight)))
@@ -431,7 +472,7 @@ async function buildRoom(){
  sun.shadow.mapSize.set(1536,1536);sun.shadow.bias=-.00018;sun.shadow.normalBias=.017;sun.shadow.radius=5
  bounce=new T.DirectionalLight(0xdde8ff,.52);bounce.position.set(2,4,6)
  scene.add(hemi,sun,bounce)
- desk(oak);office(view);laptop();boundBook('journal');boundBook('bible');paper();mobile();clock();lamp();cup();disk()
+ desk(oak);office(view);laptop();boundBook('journal');boundBook('bible');paper();mobile();clock();lamp();cup()
  layout();roomOK=true
 }
 // Each DOM surface shares its physical object's projection, even during camera motion.
@@ -457,7 +498,10 @@ function drawRoom(ms,name,t,dark){
  hemi.color.set(0xfff7ef).lerp(new T.Color(0x9eafff),n)
  sun.color.set(0xffeed4).lerp(new T.Color(0x8f99ff),n)
  bounce.color.set(0xdde8ff).lerp(new T.Color(0x6d85ff),n)
- bulb.intensity=2.96+n*10
+ bulb.intensity=1.21+n*13.6
+ reflector.emissiveIntensity=.32+n*1.12
+ filament.emissiveIntensity=1.05+n*1.55
+ lightPool.opacity=.1+n*.51
  const time=reduced.matches?0:ms*.001
  steam.children.forEach((s,i)=>{
   const k=(time*.39+i*.333)%1;s.position.y=k*.85+.401;s.position.x=Math.sin(k*6.28+i*3)*.17;s.material.opacity=Math.sin(PI*k)*.61
@@ -528,7 +572,7 @@ function pick(e){
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera)
  for(const hit of ray.intersectObjects(Object.values(objects),true)){
   let a=hit.object
-  if(a.material.map===smudge)continue
+  if(a.material.map===smudge||a.userData.lightOnly)continue
   while(a&&!a.userData.id)a=a.parent
   if(a)return a.userData.id
  }

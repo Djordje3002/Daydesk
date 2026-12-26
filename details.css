@@ -10,7 +10,9 @@
 #bible:before{content:"";position:absolute;right:19%;top:-7px;width:35px;height:69px;background:linear-gradient(90deg,#5f1f1a,#a64234 25%,#70221c 83%,#4d1b1c);clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%);z-index:5}
 .readerTop{position:absolute;inset:0 0 auto;height:90px;margin:0 52px;display:flex;align-items:center;gap:15px;border-bottom:3px double #bc9d63;color:#65362b;z-index:5}
 .readerTop strong{font-size:31px;font-weight:normal;font-variant:small-caps;letter-spacing:2px}
-.readerTop select{border:0;border-left:1px solid #bda376;background:transparent;color:#473a2d;font:22px Georgia,serif;cursor:pointer;padding:6px 9px 6px 18px;margin-right:auto}
+.readerTop strong{margin-right:auto}
+#bible #chapter{display:flex;width:auto;font:20px Georgia,serif;padding:0 16px;border-radius:8px;margin-right:6px}
+#chapter i,#chapter i svg{width:19px;height:19px}
 #bookmarks{font-size:32px;color:var(--wine)}
 #verses{position:absolute;inset:0;display:flex;touch-action:pan-y;cursor:grab;perspective:2550px;isolation:isolate}
 #verses:active{cursor:grabbing}
@@ -42,7 +44,9 @@
  #bible:before,#bible:after{display:none}
  #bible .readerTop{height:62px;margin:0 14px;padding:0;gap:5px}
  #bible .readerTop strong{font-size:22px;letter-spacing:0}
- .readerTop select{font-size:16px;padding:5px 0 5px 5px;min-width:0}
+ #bible #chapter{font-size:15px;padding:0 8px;gap:4px}
+ #bible .readerTop #readerTitle{font-size:clamp(15px,4.6vw,22px);white-space:nowrap}
+ #chapter i,#chapter i svg{width:15px;height:15px}
  #bible nav{height:57px;margin:0 19px}
  #bible nav button,#bible .readerTop button{width:38px;height:38px;flex:none;font-size:18px}
  #bible #bookmarks{font-size:25px}
@@ -141,12 +145,9 @@
 #tileGuide[data-edge=right]{left:auto;right:.38%}
 #tileGuide[data-edge=max]{height:calc(100% - 46px);width:99.2%}
 #popover{color:#1a1923;backdrop-filter:blur(36px) saturate(150%);-webkit-backdrop-filter:blur(36px) saturate(150%);background:linear-gradient(145deg,#fffcfaea,#f8f6fae0);box-shadow:0 17px 35px #190d2638,0 0 0 .75px #0002}
-#popover.hub,#popover.dayPanel{width:min(362px,95%);padding:12px;gap:10px;display:grid;grid-template-columns:1fr 1fr;min-width:0;border-radius:24px;font-size:16px}
-#popover:is(.hub,.dayPanel) button,#popover.hub label{border:1px solid #fff9;background:#ffffffaa;border-radius:16px;font-weight:550;gap:9px;padding:13px 10px;box-shadow:0 1px 2px #150e2312;min-height:53px;letter-spacing:-.3px}
-#popover.hub :is(button,label):hover,#popover.dayPanel button:hover{background:white;color:#15161b}
-#popover.hub button[aria-pressed=true]{background:#276fee;color:white}
-#popover.hub label{grid-column:1/-1;padding:13px}
-.hub input{width:100%}
+#popover.dayPanel{width:min(362px,95%);padding:12px;gap:10px;display:grid;grid-template-columns:1fr 1fr;min-width:0;border-radius:24px;font-size:16px}
+#popover.dayPanel button{border:1px solid #fff9;background:#ffffffaa;border-radius:16px;font-weight:550;gap:9px;padding:13px 10px;box-shadow:0 1px 2px #150e2312;min-height:53px;letter-spacing:-.3px}
+#popover.dayPanel button:hover{background:white;color:#15161b}
 #popover.dayPanel{grid-template-columns:100%}
 #popover.dayPanel button{padding:14px 17px;text-align:left}
 .dayPanel span:first-child small{color:#c73021;font-weight:580}
@@ -174,8 +175,117 @@
 @container(max-width:669px){
  #dock [data-open=prints]{margin-left:0}
  #dock [data-open=prints]:before{display:none}
- #popover.hub{font-size:14px;gap:6px}
- #popover.hub button{gap:5px;padding:11px 6px}
  #desktop .macWindow:not(.max){border-radius:0}
  .menubar button{padding:0 6px}
+}
+
+/* Title page and chapter register */
+#bible.choosing :is(.readerTop,nav){display:none}
+#bible.choosing:before{right:7%}
+#bible.choosing #verses{cursor:auto;touch-action:pan-y}
+#verses{container-type:size}
+#verses .indexPage{align-items:center;justify-content:center;padding:58px;gap:0;text-align:center}
+.frontispiece{width:191px;height:138px;color:#9e773f;margin:0 auto 38px}
+.indexPage small{letter-spacing:.24em;font:17px/1.4 Georgia,serif;text-transform:uppercase;color:#7b552f}
+.indexPage h2{font:italic 99px/1.06 Georgia,serif;margin:14px 0 16px;color:#422619;letter-spacing:-.055em}
+.indexPage .ornament{font:26px/1 Georgia;color:#a97e43;display:flex;align-items:center;gap:16px;margin:0 0 23px}
+.ornament:before,.ornament:after{content:"";height:1px;width:94px;background:#bda673}
+.indexPage .startLine{font:italic 24px/1.2 Georgia,serif;margin:62px 0 0;padding:14px 25px;border-radius:40px;color:var(--wine);border:1px solid #ac884d91}
+.chooseLabel{font:normal 39px/1.15 Georgia,serif;letter-spacing:-1.45px;margin:0 0 34px;color:#452b1c}
+.chapters{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;width:100%;max-width:455px}
+.chapters button{position:relative;color:#453227;font:28px/1.1 Georgia,serif;font-variant-numeric:lining-nums;border:1px solid #a989555c;background:linear-gradient(#fffcf150,#d3b8790d);border-radius:8px;min-height:68px;transition:background-color .2s,box-shadow .2s}
+#bible .chapters button:hover{border-color:#a67c44;color:#7d3328;box-shadow:inset 0 0 0 2px #be9a6229}
+.chapters button.hasVerse:after{content:"";position:absolute;top:0;right:12%;width:7px;height:12px;background:#b18844;clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%)}
+#bible .chapters [aria-current]{color:#fff5d8;border-color:#6b322c;background:#793329;box-shadow:inset 0 0 0 3px #793329,inset 0 0 0 4px #c79c5d}
+.chapters .savedLink{grid-column:span 4;font-size:23px;color:#793329}
+.savedLink span{font-size:1.25em}
+@media(max-aspect-ratio:1/1),(max-width:950px) and (max-height:560px){
+ #verses .indexPage{padding:14px clamp(13px,5cqw,44px);justify-content:safe center;overflow-y:auto;overscroll-behavior:contain}
+ .indexPage :is(.frontispiece,.ornament,small){display:none}
+ .indexPage h2{font-size:clamp(33px,7cqh,68px);line-height:1;margin:0 0 1cqh}
+ .indexPage .chooseLabel{order:1;font-size:clamp(16px,2.8cqh,24px);letter-spacing:-.4px;margin:0 0 3cqh}
+ .indexPage .chapters{order:2;gap:clamp(4px,.94cqh,10px)}
+ .chapters button{min-height:clamp(35px,8cqh,64px);font-size:clamp(18px,3cqh,27px)}
+ .chapters .savedLink{font-size:clamp(16px,2.4cqh,21px)}
+ .indexPage .startLine{order:3;flex:none;margin:2.8cqh 0 0;font-size:clamp(16px,2.65cqh,24px);padding:8px 17px}
+ .indexPage .startLine svg{height:18px;width:18px}
+}
+@media(max-width:362px){
+ #bible .readerTop{margin:0 9px;gap:4px}
+ #chapter i{display:none}
+ #bible .readerTop button{width:34px;height:34px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ .indexPage .chooseLabel{display:none}
+ .indexPage .chapters{grid-template-columns:repeat(7,1fr);max-width:640px}
+ .indexPage h2{font-size:26px;margin:0 0 9px}
+ .indexPage .startLine{margin-top:9px;font-size:15px;padding:6px 15px}
+ .chapters button{min-height:clamp(30px,12cqh,43px)}
+}
+
+/* Mac status strip */
+.menubar .statusTray{white-space:nowrap;font-size:17px;font-weight:550;gap:1px;text-shadow:0 1px 3px #25183742}
+.menubar .statusTray button{padding:0 7px;gap:6px}
+.menubar .statusTray [data-menu=power] svg{width:32px}
+.statusTray .offline{opacity:.48}
+.keyCap{border:1.6px solid currentColor;border-radius:6px;padding:0 6px;font:600 14px/18px system-ui}
+.prism{display:block;width:21px;height:21px;border-radius:50%;background:radial-gradient(ellipse at 65% 72%,#caffff 2%,#13d6ff99 22%,transparent 49%),radial-gradient(ellipse at 32% 32%,#f2b9ff,#db2c8faa 23%,transparent 61%),conic-gradient(from 45deg,#1e255e,#5aedff,#401998,#f84584,#1e255e);box-shadow:inset 0 0 2px white,inset 0 3px 5px #140c44b3,0 1px 3px #15083266}
+#desktop:has(#popover.glassHub:not([hidden])) [data-menu=settings],#desktop:has(#popover.dayPanel:not([hidden])) [data-menu=calendar]{background:#ffffff36;box-shadow:inset 0 0 0 1px #ffffff26}
+#popover.trayPanel p{font-size:.89em;color:#5b5763;font-weight:600}
+#popover{max-height:calc(100% - 54px);overflow:auto}
+#popover.glassHub{--row:74px;--gap:11px;top:42px;right:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(6,var(--row)) auto;gap:var(--gap);width:min(393px,100%);padding:11px 15px 18px;min-width:0;box-shadow:none;border:0;border-radius:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;font-size:16px;font-weight:560;line-height:1.23;letter-spacing:-.25px;color:white;scrollbar-width:none;overscroll-behavior:contain}
+#popover.glassHub button{color:inherit;padding:0;gap:10px;justify-content:center;background:transparent;letter-spacing:inherit}
+#popover.glassHub .lens{background:linear-gradient(148deg,#fcfcff2e,#d9e0ff0a 52%,#ffffff13),#15141c73;backdrop-filter:blur(25px) saturate(160%);-webkit-backdrop-filter:blur(25px) saturate(160%);border-radius:44px;border:1px solid #ffffff63;box-shadow:0 6px 15px #08031626,inset 0 1px 2px #ffffff59,inset 0 -2px 4px #ffffff18;text-shadow:0 1px 3px #0004}
+#popover.glassHub .lens:is(button):hover,#popover.glassHub .transport button:hover{background-color:#ffffff32}
+#popover.glassHub .radio{grid-column:span 2;text-align:left;padding:0 13px;justify-content:flex-start}
+#popover.glassHub .badge{flex:none;display:grid;place-items:center;width:44px;height:44px;background:#ffffff2c;border-radius:50%;transition:background .18s}
+#popover.glassHub [aria-pressed=true] .badge,#popover.glassHub .quick[aria-pressed=true]{background:#fff;color:#157cf5;text-shadow:none}
+#popover.glassHub #hubTheme[aria-pressed=true]{color:#252438}
+#popover.glassHub #hubFocus[aria-pressed=true] .badge{color:#9549ff}
+#popover.glassHub .quick{width:var(--row);justify-self:center}
+.glassHub small,.glassHub strong{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glassHub small{font-size:.92em;margin-top:3px;opacity:.82;font-weight:460}
+.glassHub small:empty{display:none}
+.glassHub svg{height:25px;width:25px;stroke-width:2}
+.glassHub .quick svg{width:29px;height:29px}
+.glassHub #cc-wifi svg,.statusTray [data-menu=network] svg{stroke-width:2.9}
+.glassHub #hubFocus svg,.glassHub #playAudio svg{fill:currentColor}
+#popover.glassHub .transport{grid-area:1/3/3/5;display:grid;grid-template-rows:1fr 39px;gap:4px;padding:12px 15px 8px;border-radius:34px;min-width:0}
+#popover.glassHub #pickAudio{display:block;text-align:left;min-width:0}
+.glassHub .album{display:grid;place-items:center;background:linear-gradient(140deg,#a9d9ff,#575cbb 58%,#762798);width:42px;height:42px;border-radius:10px;margin:0 0 10px;box-shadow:inset 0 1px 3px #fff8,0 1px 4px #16142035}
+.glassHub .album svg{width:21px}
+.glassHub .transport div,.glassHub .slider div{display:flex;align-items:center}
+.glassHub .transport div button{height:100%;position:relative}
+.glassHub #skipNext svg{transform:scaleX(-1)}
+.glassHub #skipNext:after,.glassHub #skipBack:after{content:"15";position:absolute;font-size:10px;top:50%;left:50%;transform:translate(-50%,-47%)}
+.glassHub #playAudio svg{width:27px;height:27px;stroke-width:3.7}
+#popover.glassHub .slider{grid-column:1/-1;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 19px}
+#popover.glassHub .slider label{padding:0}
+#popover.glassHub .slider div{gap:10px}
+#popover.glassHub .slider button{width:24px;height:26px}
+#popover.glassHub .slider svg{width:21px;height:21px}
+#popover.glassHub .slider div>svg:first-child{width:16px}
+.glassHub input[type=range]{flex:1;appearance:none;-webkit-appearance:none;min-width:0;height:27px;margin:0;background:linear-gradient(to right,white var(--level),#ffffff40 var(--level)) center/100% 5px no-repeat;cursor:pointer}
+.glassHub input::-webkit-slider-thumb{-webkit-appearance:none;border:0;width:9px;height:9px;background:white;border-radius:100%;transition:scale .15s}
+.glassHub input:hover::-webkit-slider-thumb{scale:1.6}
+.glassHub input::-moz-range-thumb{border:0;background:white;height:10px;width:10px}
+#popover.glassHub .configure{grid-column:1/-1;justify-self:center;width:auto;padding:7px 14px;font-size:.91em}
+@container(max-width:1120px){
+ .menubar .statusTray button{padding:0 5px}
+ .menubar .statusTray{font-size:16px}
+ .menubar .statusTray [data-menu=keyboard]{display:none}
+}
+@container(max-width:875px){
+ .menubar .statusTray [data-menu=power],.menubar #weekday{display:none}
+}
+@container(max-width:740px){
+ .menubar .statusTray [data-menu=network],.menubar .statusTray [data-menu=assistant]{display:none}
+ .menubar .statusTray{font-size:14px}
+}
+@container(max-width:460px){
+ #popover.glassHub{--row:66px;--gap:8px;font-size:14px;padding:8px}
+ #popover.glassHub .radio{gap:7px;padding:0 9px}
+ #popover.glassHub .badge{width:35px;height:35px}
+ #popover.glassHub .transport{padding:7px 12px 5px}
+ .glassHub .album{width:36px;height:36px;margin-bottom:6px}
 }

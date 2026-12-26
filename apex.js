@@ -340,7 +340,7 @@ function gameApp(panel){
   }
   const v=player.speed,t=audioContext.currentTime
   engine.frequency.setTargetAtTime(60+v*2.05+v%11*8,t,.063)
-  volume.gain.setTargetAtTime(.029+v*.00042,t,.05)
+  volume.gain.setTargetAtTime((.029+v*.00042)*deskVolume,t,.05)
  }
  const observer=new ResizeObserver(()=>{if(panel.clientWidth&&stage==='pause'&&loaded)draw()})
  observer.observe(panel)

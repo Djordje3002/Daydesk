@@ -75,6 +75,7 @@ function minimize(w=currentWindow()){
  minimizeToDock(w)
 }
 function sleepMac(){
+ localPlayer.pause()
  popover.hidden=true
  $('#tileGuide').hidden=true
  for(const w of windows.values())cancelMinimize(w)
@@ -270,13 +271,20 @@ function actionMenu(list){
   b.append(label);b.onclick=()=>{popover.hidden=true;fn()};popover.append(b)
  }
 }
-function spotlight(){
+function spotlight(assistant=false){
  popover.className='searchbox'
  popover.innerHTML='<label>'+icon('search')+'<input placeholder="Search apps, files and projects" aria-label="Search apps, files and projects"></label><div></div>'
  const field=popover.querySelector('input'),results=popover.lastElementChild
+ if(assistant){field.placeholder='What would you like to do?';field.setAttribute('aria-label','Desk assistant');popover.querySelector('label svg').outerHTML='<span class="prism"></span>'}
  const items=[...Object.entries(catalog).map(([id,[title,svg]])=>[title,svg,()=>openApp(id)]),
  ...scriptFiles.map(f=>[f,'code',()=>{openApp('code');selectSource(f)}]),
  ...projects.map(([name,,,repo,demo])=>[name,'out',()=>window.open(demo?'https://djordje3002.github.io/'+demo:links.github+'/'+repo,'_blank','noopener')])]
+ if(assistant)items.unshift(
+  ['Explore projects','folder',()=>openApp('work')],
+  [dark?'Switch to daylight':'Turn on the desk lamp','sun',()=>$('#theme').click()],
+  [running?'Pause focus timer':'Start a focus session','timer',toggleMacFocus],
+  ['Read Proverbs','bible',()=>visit('bible')],
+  ['Show desktop','laptop',showDesktop])
  field.oninput=()=>{
   results.innerHTML=''
   items.filter(([n])=>n.toLowerCase().includes(field.value.toLowerCase())).forEach(([name,svg,fn])=>{
@@ -313,6 +321,8 @@ function macMenu(key){
  const launch=id=>[catalog[id][0],()=>openApp(id),catalog[id][1]]
  if(key==='search')return spotlight()
  if(key==='settings')return controlCenter()
+ if(key==='assistant')return spotlight(true)
+ if(['keyboard','power','network'].includes(key))return trayPanel(key)
  if(key==='calendar')return todayPanel()
  if(key==='windows'){
   const apps=[...windows.values()].sort((a,b)=>b.style.zIndex-a.style.zIndex)
@@ -339,7 +349,7 @@ desktop.addEventListener('click',e=>{
  if(target?.dataset.menu){
   const key=target.dataset.menu
   macMenu(key)
-  if(!popover.hidden&&!['search','calendar','settings'].includes(key)){
+  if(!popover.hidden&&!['search','calendar','settings','assistant','keyboard','power','network'].includes(key)){
    const desk=desktop.getBoundingClientRect(),rect=target.getBoundingClientRect()
    popover.style.left=clamp((rect.left-desk.left)*desktop.clientWidth/desk.width,7,desktop.clientWidth-popover.offsetWidth-7)+'px'
   }
