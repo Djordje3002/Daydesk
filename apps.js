@@ -82,8 +82,12 @@ const doodle=paint(1200,1500,g=>{
  g.beginPath();g.moveTo(145,125);g.bezierCurveTo(505,157,57,508,136,238);g.quadraticCurveTo(242,137,350,449);g.lineTo(357,357);g.moveTo(350,449);g.lineTo(274,404);g.stroke()
  for(let i=0;i<3;i++){g.beginPath();g.moveTo(-270-i*63,-152+i*37);g.lineTo(-320-i*85,-234+i*70);g.stroke()}
 })
+function hasInk(pixels){
+ return new Uint32Array(pixels.data.buffer).some(value=>value!==0)
+}
 function updateInk(){if(steamInk)steamInk.needsUpdate=true}
 function introPaper(){
+ brush.globalCompositeOperation='source-over'
  brush.clearRect(0,0,1200,1500)
  if(!sketched)brush.drawImage(doodle,0,0)
  updateInk()
@@ -91,12 +95,19 @@ function introPaper(){
 function restoreInk(){
  introPaper()
  const src=read('sketch')
- if(src){const img=new Image();img.onload=()=>{if(!sketched&&!pen){sketched=true;introPaper();brush.drawImage(img,0,0);updateInk()}};img.src=src}
+ if(src){const img=new Image();img.onload=()=>{if(!sketched&&!pen){brush.clearRect(0,0,1200,1500);brush.drawImage(img,0,0)
+  sketched=hasInk(brush.getImageData(0,0,1200,1500))
+  if(!sketched&&!document.body.classList.contains('inside'))introPaper()
+  updateInk()}};img.src=src}
 }
 function remember(){
  historyStack.push(brush.getImageData(0,0,1200,1500));if(historyStack.length>9)historyStack.shift()
 }
-function persist(){sketched=true;updateInk();if(!save('sketch',ink.toDataURL()))notify('Storage full. Use the download button to keep your drawing.')}
+function persist(hasDrawing=true){
+ sketched=hasDrawing
+ updateInk()
+ if(!save('sketch',sketched?ink.toDataURL():''))notify('Storage full. Use the download button to keep your drawing.')
+}
 function pickColor(c){
  erasing=!c;if(c)color=c
  $$('#swatches button').forEach((b,i)=>b.setAttribute('aria-pressed',String(swatches[i]===c)))
@@ -107,8 +118,13 @@ swatches.forEach((c,i)=>{
 })
 pickColor(color);restoreInk()
 $('#erase').onclick=()=>pickColor(erasing?color:null)
-$('#clear').onclick=()=>{remember();brush.clearRect(0,0,1200,1500);persist()}
-$('#undo').onclick=()=>{if(historyStack.length){brush.putImageData(historyStack.pop(),0,0);persist()}}
+$('#clear').onclick=()=>{remember();brush.clearRect(0,0,1200,1500);persist(false)}
+$('#undo').onclick=()=>{
+ const previous=historyStack.pop()
+ if(!previous)return
+ brush.putImageData(previous,0,0)
+ persist(hasInk(previous))
+}
 $('#download').onclick=()=>{
  const page=paint(1200,1500,g=>{g.fillStyle='#fffdf8';g.fillRect(0,0,1200,1500);g.drawImage(ink,0,0)})
  const a=document.createElement('a');a.download='Daydesk-sketch.png';a.href=page.toDataURL();a.click()
@@ -122,7 +138,7 @@ function stroke(e){
 }
 ink.onpointerdown=e=>{if(pen!==null)return;ink.setPointerCapture(e.pointerId);pen=e.pointerId;lastPoint=null;remember();stroke(e)}
 ink.onpointermove=stroke
-ink.onlostpointercapture=e=>{if(e.pointerId===pen){pen=null;persist()}}
+ink.onlostpointercapture=e=>{if(e.pointerId===pen){pen=null;persist(!erasing||hasInk(brush.getImageData(0,0,1200,1500)))}}
 let wallpaper=Number(read('background',0)),printNo=(wallpaper+1)%5
 const captions=['Last ferry','Alpine air','Midnight lines','Coast road','Red valley']
 function picture(el,i){

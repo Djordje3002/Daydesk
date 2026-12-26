@@ -96,7 +96,14 @@ function settle(){
   if(pending){const id=pending;pending='';visit(id)}
  }
 }
+// The only motion on a desk at rest is a fine wisp of steam.
+let activeUntil=0
 function frame(ms){
+ if(roomOK&&!mode&&!transition&&!reduced.matches&&ms>activeUntil&&ms-lastTick<82&&
+    Math.abs(nightAmount-Number(dark))<.01&&Math.hypot(cursor.x-drift.x,cursor.y-drift.y)<.004){
+  loop=requestAnimationFrame(frame)
+  return
+ }
  if(transition){
   const duration=(to?1080:840)*Math.max(.24,Math.abs(to-from))
   const f=reduced.matches||!roomOK?1:Math.max(0,Math.min(1,(ms-started)/duration))
@@ -110,7 +117,7 @@ function frame(ms){
  else loop=0
 }
 let loop
-function wake(){if(!loop)loop=requestAnimationFrame(frame)}
+function wake(){activeUntil=performance.now()+950;if(!loop)loop=requestAnimationFrame(frame)}
 window.addEventListener('click',wake,true)
 function compact(){
  for(const el of $$('.surface')){

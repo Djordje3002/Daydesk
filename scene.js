@@ -72,7 +72,7 @@ function shade(p,x,z,w,d,opacity=.6,y=.008){
  const a=face(p,w,d,new T.MeshBasicMaterial({map:smudge,transparent:true,opacity,depthWrite:false}),x,y,z)
  a.receiveShadow=false;return a
 }
-const scene=new T.Scene(),camera=new T.PerspectiveCamera(30,1,.02,80)
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(30,1,.38,95)
 const objects={},surfaces={},spots={},ray=new T.Raycaster()
 let renderer,hemi,sun,bulb,bounce,hinge,cover,steam,steamInk,screen,leafGroup
 let nightAmount=0,bookAmount=0,portrait=false,roomOK=false,touchMode=false
@@ -116,7 +116,7 @@ function desk(oak){
  extension.map=top.material.map.clone()
  extension.map.wrapS=extension.map.wrapT=T.RepeatWrapping
  extension.map.repeat.set(5,5)
- face(scene,125,83.35,extension,0,-.003,0)
+ face(scene,125,83.35,extension,0,-.058,0)
 }
 function laptop(){
  const p=item('laptop',0,.8)
@@ -126,7 +126,7 @@ function laptop(){
  box(p,4.6,.08,2.98,.039,edge,0,.055,0)
  box(p,4.18,.036,1.6,.018,edge,0,.193,-.49)
  box(p,1.85,.014,1.07,.006,edge,0,.195,.917)
- box(p,1.824,.015,1.045,.007,silver,0,.197,.917)
+ box(p,1.824,.015,1.045,.007,silver,0,.201,.917)
  box(p,.83,.052,.039,.014,edge,0,.174,1.545)
  const keys=group(p),keyMat=mat(0x202129,.37),labels=paint(2048,790,(g)=>{
   const rows=['esc ☀ ◌ ▥ ⌕ ◉ ◐ ⏮ ▷ ⏭ ◁ − + ●','~ 1 2 3 4 5 6 7 8 9 0 – + delete','tab Q W E R T Y U I O P [ ] |','caps A S D F G H J K L : " return','shift Z X C V B N M , . / shift','fn ⌃ ⌥ ⌘ _ ⌘ ⌥ ◀ ▲ ▼ ▶']
@@ -185,7 +185,7 @@ function notebook(){
   g.beginPath();g.arc(393,548,55,0,2*PI);g.fill()
   g.font='22px Courier New';g.fillText('IDEAS  +  PROCESS',360,936)
  })
- face(cover,w-.034,h-.035,deco(design),w/2,.034,0)
+ face(cover,w-.034,h-.035,deco(design),w/2,.038,0)
  box(cover,.079,.085,h+.01,.018,0x0a211e,w-.214,0,0)
  box(cover,.032,.069,h-.042,.014,0x0d231d,.095,0,0)
  box(cover,w-.094,.019,h-.094,.009,pages,w/2,-.041,0)
@@ -287,7 +287,13 @@ function plant(){
  cylinder(p,.806,.966,mat(0xd6b690,.75),0,.486,0,.622)
  cylinder(p,.788,.077,0x291c10,0,.977,0)
  ring(p,.799,.052,ivory,0,1.014,0)
- for(let i=0;i<52;i++)ring(p,.68+.0008*i,.019,0xe5c9a1,0,.106+.016*i,0).scale.setScalar(.95+i*.003)
+ // One continuous ribbed surface avoids rendering dozens of overlapping rings.
+ const ribs=[]
+ for(let i=0;i<=52*3;i++){
+  const k=i/3
+  ribs.push([(.68+.0008*k)*(.95+k*.003)+(i%3?.019:.011),.106+.016*k])
+ }
+ turned(p,ribs,mat(0xe5c9a1))
  leafGroup=group(p,0,1,0)
  const greens=[0x355e33,0x3a6a46,0x547631,0x618538,0x1d472a,0x809441].map(c=>mat(c,.46,0,{side:T.DoubleSide}))
  for(let i=0;i<43;i++){
@@ -334,7 +340,7 @@ function layout(){
  const ratio=innerWidth/innerHeight
  portrait=ratio<1.03;touchMode=ratio<=.76
  const settings=portrait?{
-  laptop:[0,-.01,0],journal:[-2.57,3.503,.11],sketch:[1.48,3.67,-.103],lamp:[-3.054,-3.42],timer:[-2.992,-1.182,.18],coffee:[2.919,-2.77,.12],phone:[3.109,.193,-.18],gallery:[-1.48,5.89],arcade:[1.095,5.859],plant:[3.723,-5.22]
+  laptop:[0,-.01,0],journal:[-2.57,3.503,.11],sketch:[1.48,3.67,-.103],lamp:[-3.26,-3.6],timer:[-3.225,-1.43,.18],coffee:[3.113,-2.88,.12],phone:[3.109,.193,-.18],gallery:[-1.48,5.89],arcade:[1.095,5.859],plant:[3.723,-5.22]
  }:{
   laptop:[0,.8,0],journal:[-3.95,1.03,.195],sketch:[3.79,1.78,-.143],lamp:[-5.96,-2.39],timer:[-3.697,-2.5,.14],coffee:[3.484,-1.803,.29],phone:[5.5,-1.04,-.25],gallery:[-3.14,3.338,-.119],arcade:[1.24,3.568,-.197],plant:[5.62,-4.72]
  }
@@ -418,7 +424,7 @@ function drawRoom(ms,name,t,dark){
  for(const [id,data] of Object.entries(surfaces)){
   if(id==='journal'&&name!=='journal')continue
   if(touchMode&&id===name&&document.body.classList.contains('ready')&&['laptop','journal'].includes(id)){data.el.style.visibility='';continue}
-  if(id!==name&&chosen&&t>.94){data.el.style.visibility='hidden';continue}
+  if(id!==name&&chosen&&t>.94&&!(name==='laptop'&&id==='timer'&&!touchMode)){data.el.style.visibility='hidden';continue}
   data.el.style.visibility=''
   projectDOM(data)
  }
