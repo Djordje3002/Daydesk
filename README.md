@@ -12,6 +12,10 @@
 
 ## The devices
 
+[![The Belgrade-inspired skyline outside the office window](skyline.jpg)](https://djordje3002.github.io/Daydesk/)
+
+*The view from the office. Switch the lamp on the desk to see how the room changes after dark.*
+
 Select the **iPhone 18** on the desk and swipe up on its lock screen. Open **Notes**, change a line in **Goals**, then go back to the desk and open the physical notebook. The change follows you there and into Notes on the MacBook.
 
 | Action | Phone | MacBook |
@@ -50,6 +54,10 @@ Click an object, choose its **+** marker or use the **Index**. Press **I** at th
 
 ## Apex GP
 
+<img align="right" src="apex.jpg" width="22%" alt="Apex GP racing print from the office">
+
+Open the orange disk on the desk or choose **Apex GP** on either device. Use the first lap to learn the corners, then change the chase camera and try to beat your time.
+
 Race four computer drivers on an original closed circuit. The car accelerates automatically. Brake before a bend, steer into it and save the rechargeable boost for a straight. The timing display tracks position, lap and race time. Your fastest lap stays in this browser.
 
 | Action | Keyboard | Touch |
@@ -60,6 +68,8 @@ Race four computer drivers on an original closed circuit. The car accelerates au
 | Pause or resume | Space | Pause and Resume |
 
 Use the camera button to switch between two chase distances. On browsers without WebGL, the game uses an overhead view.
+
+<br clear="right">
 
 [![Last ferry, the sunset wallpaper on the Daydesk laptop](wall.jpg)](https://djordje3002.github.io/Daydesk/)
 
