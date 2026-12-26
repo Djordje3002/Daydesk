@@ -8,6 +8,11 @@ const projects=[
  ['Veyra Aviation','Creative web','A scroll-driven journey from an aircraft window to a globe of destinations.','VeyraAviation','VeyraAviation/','jet']
 ]
 const icons={
+ bible:'M12 6Q6 2 2 4v15q6-2 10 1 5-3 10-1V4q-5-2-10 2v14M6 10h3M7.5 8v6',
+ calendar:'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18m-13 4h1m5 0h1m-7 3h1',
+ calc:'M5 2h14v20H5zM8 6h8M9 11h1m4 0h1m-6 4h1m4 0h1m-6 3h1m4 0h1',
+ lock:'M5 10h14v11H5zM8 9V6a4 4 0 0 1 8 0v3M12 14v3',
+ pen:'M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4',
  search:'M17 17l5 5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
  controls:'M6 3h12a4 4 0 0 1 0 8H6a4 4 0 1 1 0-8M6 7h.1M6 14h12a4 4 0 0 1 0 8H6a4 4 0 1 1 0-8M18 18h.1',
  note:'M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2M8 7h8M8 12h8M8 17h4',
@@ -34,48 +39,6 @@ function connect(){
  $$('[data-link]').forEach(el=>{el.href=links[el.dataset.link];if(el.dataset.link!=='mail'){el.target='_blank';el.rel='noopener'}})
 }
 connect()
-$('#copy').onclick=async()=>{
- const mail=links.mail.slice(7)
- try{await navigator.clipboard.writeText(mail);notify('Email copied')}
- catch{$('#copy').textContent=mail}
-}
-const spreads=[
- [['01 / Profile','Hi, I’m Djordje.','I’m a developer in Serbia. I build AI tools, web experiences and native iOS apps.','I like interfaces that tell you something about the system underneath. Take this desk. Each object is a shortcut to something I make or use.'],
- ['02 / Interests','What I build','AI engineering|Retrieval, agents, model evaluation','Full stack|Interactive 3D and background jobs','iOS|SwiftUI and on-device inference']],
- [['03 / Field test','Can a model fill a gap?','For TerrainLab, I took elevation maps, cut out regions and trained a network to reconstruct the missing ground.','The fun part was putting the predictions back into a 3D landscape. A ridge in the wrong place is hard to miss.'],
- ['04 / Results','TerrainLab','20 held-out tiles · mean error','18.87 m|Interpolation baseline','16.47 m|Neural reconstruction']],
- [['05 / On process','Make it tangible.','When I designed Cove, changing the pool length had to feel like moving a wall. I kept the camera still and let the water follow the new outline.','Small details matter. An overhead view lets you see what an extra half metre buys you.'],
- ['06 / Desk map','Things to try','MacBook|Edit my portfolio in Code or play Slipstream.','Paper|Leave a sketch on this device.','Prints|Pick a new desktop background.','Phone|Say hello or find my code.']]
-]
-let spread=0,turning=false
-function pageHTML(i,side){
- const [num,title,...lines]=spreads[i][side]
- return '<article class="page"><small>'+num+'</small><h2>'+title+'</h2>'+lines.map(line=>line.includes('|')?'<p><strong>'+line.split('|')[0]+'</strong>'+line.split('|')[1]+'</p>':'<p>'+line+'</p>').join('')+(side===0?'<div class="signature">Djordje K.</div>':'<div class="folio">DK</div>')+'</article>'
-}
-function pages(step=0){
- if(turning||spread+step<0||spread+step>=spreads.length)return
- const old=spread;spread+=step
- const host=$('#spread');host.scrollTop=0
- host.innerHTML=pageHTML(spread,0)+pageHTML(spread,1)
- $('#pagenum').textContent=(spread+1)+' / '+spreads.length
- $('#prevpage').disabled=!spread;$('#nextpage').disabled=spread===spreads.length-1
- if(!step||reduced.matches||touchMode)return
- sound(280);turning=true
- const leaf=document.createElement('div')
- leaf.className='turn '+(step>0?'forward':'reverse')
- leaf.innerHTML=pageHTML(old,step>0?1:0)+pageHTML(spread,step>0?0:1)
- host.append(leaf)
- const flip=leaf.animate([{transform:'rotateY(0)'},{transform:'rotateY('+(-step*180)+'deg)'}],{duration:630,easing:'cubic-bezier(.5,0,.18,1)'})
- flip.onfinish=()=>{leaf.remove();turning=false}
-}
-$('#prevpage').onclick=()=>pages(-1);$('#nextpage').onclick=()=>pages(1);pages()
-let fingerX
-$('#spread').onpointerdown=e=>fingerX=e.clientX
-$('#spread').onpointerup=e=>{
- if(fingerX==null)return
- const dx=e.clientX-fingerX;fingerX=null
- if(Math.abs(dx)>36)pages(dx<0?1:-1)
-}
 const ink=$('#ink'),brush=ink.getContext('2d'),swatches=['#212326','#ee502a','#1363bb','#29804f','#edac1f','#9553c6']
 let color=swatches[0],erasing=false,pen=null,historyStack=[],lastPoint,sketched=false
 const doodle=paint(1200,1500,g=>{
@@ -143,20 +106,14 @@ function stroke(e){
 ink.onpointerdown=e=>{if(pen!==null)return;ink.setPointerCapture(e.pointerId);pen=e.pointerId;lastPoint=null;remember();stroke(e)}
 ink.onpointermove=stroke
 ink.onlostpointercapture=e=>{if(e.pointerId===pen){pen=null;persist(!erasing||hasInk(brush.getImageData(0,0,1200,1500)))}}
-let wallpaper=Number(read('background',0)),printNo=(wallpaper+1)%5
+let wallpaper=Number(read('background',0))
 const captions=['Last ferry','Alpine air','Midnight lines','Coast road','Red valley']
 function picture(el,i){
  el.style.backgroundImage='url('+(i?'prints':'wall')+'.jpg)'
  el.style.backgroundSize=i?'202% 202%':'cover'
  el.style.backgroundPosition=i?[(i-1)%2?'100%':'0%',i>2?'100%':'0%'].join(' '):'center'
 }
-function showPrint(step){
- printNo=(printNo+step+5)%5;picture($('#art'),printNo);$('#caption').textContent=captions[printNo]
- if(step&&!reduced.matches)$('#print').animate([{transform:'rotate(-5deg) scale(.94)'},{transform:'rotate(-1deg)'}],{duration:360})
-}
-picture($('#desktop'),wallpaper);showPrint(0)
-$('#nextart').onclick=()=>showPrint(1);$('#prevart').onclick=()=>showPrint(-1)
-$('#apply').onclick=()=>{wallpaper=printNo;save('background',wallpaper);picture($('#desktop'),wallpaper);notify('Wallpaper updated');home()}
+picture($('#desktop'),wallpaper)
 let remaining=1500,duration=1500,running=0,showTimer=false
 const hhmm=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Belgrade',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
 const nowDate=new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Belgrade',weekday:'short',month:'short',day:'numeric'})
@@ -186,104 +143,7 @@ $('#start').onclick=()=>{
 }
 setInterval(tick,500);tick()
 
-// Slipstream — an original two-control arcade game on the laptop.
-let game=null,raf=0
-function stopGame(){cancelAnimationFrame(raf);game=null}
-function race(){
- const cv=$('#race'),g=cv.getContext('2d'),btn=$('#launch')
- let x=0,distance=0,items=[],score=0,spawn=0,stage='start',direction=0,prev=0,best=+read('best','0')
- const horizon=211
- const sky=paint(960,540,c=>{
-  const grad=c.createLinearGradient(0,0,0,255)
-  ;['#130e38','#643178','#ea4c68','#ffa448'].forEach((s,i)=>grad.addColorStop(i/3,s))
-  c.fillStyle=grad;c.fillRect(0,0,960,540)
-  for(let i=0;i<90;i++){c.fillStyle='#fff9';c.fillRect(random()*960,random()*150,2,2)}
-  c.fillStyle='#ffdb87';c.beginPath();c.arc(480,152,97,0,2*PI);c.fill()
-  c.fillStyle='#e1556d'
-  for(let i=0;i<8;i++)c.fillRect(366,116+i*13,227,2+i*.54)
-  for(let i=0;i<3;i++){
-   c.fillStyle=['#762759','#4c2259','#221841'][i];c.beginPath();c.moveTo(0,212)
-   for(let j=0;j<=960;j+=30)c.lineTo(j,210-Math.abs(j-480)*(.28-.056*i)*(random()*.6+.55))
-   c.lineTo(960,212);c.fill()
-  }
-  c.fillStyle='#211635';c.fillRect(0,211,960,329)
- })
- const bend=v=>Math.sin(distance*.47+v)*86*(1-v)
- function polygon(points,color){
-  g.fillStyle=color;g.beginPath();points.forEach(([x,y])=>g.lineTo(x,y));g.closePath();g.fill()
- }
- function track(n,y){return [480+bend(y)+n*(26+397*y),horizon+329*y]}
- function draw(){
-  g.drawImage(sky,0,0)
-  for(let i=0;i<75;i++){
-   const a=i/75,b=(i+1)/75,k=Math.floor(Math.sqrt(a)*30-distance*19)
-   g.fillStyle='#51305e';if(k%3===0)g.fillRect(0,horizon+329*a,960,1)
-   for(const [l,r,col] of [[-1,1,k%2?'#2e2448':'#30274a'],[-1.055,-1,k%2?'#fe6a79':'#fff3ca'],[1,1.055,k%2?'#fe6a79':'#fff3ca'],[-.34,-.321,k%4?'#fff7ca85':''],[.32,.34,k%4?'#fff7ca85':'']]){
-    if(col)polygon([track(l,a),track(r,a),track(r,b),track(l,b)],col)
-   }
-  }
-  for(const o of [...items].reverse()){
-   const d=o.z**2,[X,Y]=track(o.lane,d),s=.14+d
-   g.save();g.translate(X,Y);g.scale(s,s)
-   if(o.bonus){
-    g.shadowColor='#4efbdd';g.shadowBlur=24
-    polygon([[0,-90],[27,-60],[0,-25],[-27,-60]],'#6affea')
-    polygon([[0,-78],[13,-60],[0,-39],[-13,-60]],'#139790')
-   }else{
-    g.fillStyle='#0f0e27';g.fillRect(-54,-26,108,26)
-    g.fillStyle='#ff593d';g.fillRect(-65,-67,130,48)
-    for(let i=-61;i<56;i+=42)polygon([[i,-23],[i+18,-63],[i+37,-63],[i+19,-23]],'#ffeaba')
-   }
-   g.restore()
-  }
-  const cx=480+x*335
-  g.save();g.translate(cx,478);g.rotate(.043*direction)
-  g.fillStyle='#110a23';g.fillRect(-69,-21,138,24)
-  polygon([[-74,-7],[-71,-41],[-48,-68],[48,-68],[71,-41],[74,-7]],'#ff602c')
-  polygon([[-52,-44],[-39,-63],[39,-63],[52,-44]],'#35204c')
-  g.fillStyle='#fa325f';g.fillRect(-75,-36,150,18);g.fillStyle='#fff4ae'
-  g.fillRect(-68,-33,43,10);g.fillRect(25,-33,43,10);g.fillStyle='#24162f';g.fillRect(-18,-26,36,14)
-  g.restore()
-  g.font='bold 24px monospace';g.fillStyle='#fff';g.textAlign='left';g.fillText('PTS '+String(score).padStart(4,0),24,38)
-  g.textAlign='right';g.fillText('BEST '+Math.max(best,score),936,38)
- }
- function prompt(title,label){
-  stage=title;direction=0;btn.hidden=false;btn.innerHTML='<b>'+title+'</b><span>Steer with ← → or hold either side.<br>Collect diamonds. Dodge barriers.</span><strong>'+label+' &nbsp;▶</strong>'
- }
- function loop(ts){
-  if(!game)return
-  const dt=Math.min(.055,(ts-prev)/1000);prev=ts
-  if(stage==='run'){
-   x=Math.max(-.89,Math.min(.89,x+direction*dt*1.97))
-   const speed=.42+Math.min(.46,distance/85)
-   distance+=dt*speed;spawn-=dt*speed
-   if(spawn<=0){items.push({z:0,lane:(Math.floor(Math.random()*3)-1)*.67,bonus:Math.random()<.4});spawn=.39}
-   for(const o of items){
-    o.z+=dt*speed
-    if(o.z>=.869&&!o.done){
-     o.done=true
-     if(Math.abs(o.lane-x)<.316){
-      if(o.bonus){score+=10;o.gone=true;sound(880)}
-      else{best=Math.max(best,score);save('best',best);sound(112);prompt('Run over · '+score,'Try again');break}
-     }else if(!o.bonus)score+=2
-    }
-   }
-   items=items.filter(o=>o.z<1.14&&!o.gone)
-  }
-  draw()
-  if(stage==='run')raf=requestAnimationFrame(loop)
- }
- function launch(){
-  if(stage==='run'){prompt('Paused','Resume');cancelAnimationFrame(raf);return}
-  if(stage!=='Paused'){items=[];score=0;distance=0;spawn=.17;x=0}
-  stage='run';btn.hidden=true;prev=performance.now();raf=requestAnimationFrame(loop)
- }
- game={steer:n=>direction=n,toggle:launch,pause:()=>{if(stage==='run')launch()}}
- cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);cv.onpointermove(e)}
- cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId))direction=e.clientX<cv.getBoundingClientRect().left+cv.getBoundingClientRect().width/2?-1:1}
- cv.onlostpointercapture=()=>direction=0
- btn.onclick=launch
- $('#pause').onclick=launch
- prompt('Slipstream','Play');draw()
-}
+let game=null
+function stopGame(){game?.destroy();game=null}
 window.addEventListener('blur',()=>game?.pause())
+document.addEventListener('visibilitychange',()=>{if(document.hidden)game?.pause()})

@@ -2,48 +2,66 @@
 
 <h1 align="center">Daydesk</h1>
 
-<p align="center">Explore my portfolio from a desk. Open the laptop, flip through Field Notes or sketch something of your own.</p>
+<p align="center">My interactive portfolio in a Belgrade office. Unlock the phone, write code on the laptop or race an open-wheel car.</p>
 
 <p align="center"><a href="https://djordje3002.github.io/Daydesk/"><strong>Explore the desk ↗</strong></a> &nbsp; · &nbsp; Three.js · AI engineering · Full stack · iOS</p>
 
-[![Daydesk object guide. Field Notes opens the notebook, the laptop shows six projects, the sketchpad exports a drawing and the orange disk launches Slipstream.](docs/desk-map.svg)](https://djordje3002.github.io/Daydesk/)
+[![Daydesk guide with the notebook, laptop, Apex GP disk and sketchpad](docs/desk-map.svg)](https://djordje3002.github.io/Daydesk/)
 
-[How it works](#inside-the-scene) · [Run locally](#run-locally)
+[The devices](#the-devices) · [The desk](#the-desk) · [Race controls](#apex-gp) · [Selected projects](#selected-projects) · [Run locally](#run-locally)
 
-## Start with the laptop
+## The devices
 
-Open **Projects** to browse six builds in Finder, or open **index.html** to edit a working portfolio page. Press **Esc** to step back. Pick up the notebook for the story behind the work, or select the orange disk to play **Slipstream**. The **Index** takes you straight to any object.
+Select the **iPhone 18** on the desk and swipe up on its lock screen. Open **Notes**, change a line in **Goals**, then go back to the desk and open the physical notebook. The change follows you there and into Notes on the MacBook.
 
-## Explore
+| Action | Phone | MacBook |
+| --- | --- | --- |
+| Open an app | Tap a home screen icon or a widget | Use the Dock or the app menu by the monogram |
+| Find something | Pull down on Home or tap Search | Click the magnifying glass |
+| Switch apps | Tap the black island at the top to see recent apps | Use the Dock, drag the title bar or tile windows from View |
+| Go home | Swipe up from the home bar or tap it | Use the yellow minimize button or **Show desktop** |
+| Change the wallpaper | Open Photos, or Settings → Change wallpaper | Open Photos from the Dock or View menu |
+| Leave | **Back to desk** | **Back to desk** |
 
-Select an object or its **+** marker. The **Index** opens the same destinations from a list. Press **Esc** to close an app, then again to leave the object.
+Press **⌘ K** or **Ctrl K** for search. **Esc** steps back through the active view. The desktop has resizable windows, a larger display mode and a Control Center. Narrow screens use one app at a time.
+
+### Twelve apps on both screens
+
+- **Projects / Finder** filters six projects by discipline and keyword, with live demos and repository links.
+- **Code** opens `index.html`, `style.css` and `script.js`. Change the starter portfolio and press **Run**, **⌘ Enter** or **Ctrl Enter**. Try **Shuffle project** in the sandboxed preview. The download button exports a standalone HTML file.
+- **Notes** shares eight editable pages with the physical journal and exports plain text.
+- **Terminal** provides a portfolio command line with history. Try `help`, `ls`, `cat style.css`, `code script.js` or `projects`.
+- **Calendar** stores a plan for each day. **Clock** includes Belgrade time, a stopwatch and a focus timer shared with the desk clock.
+- **Calculator** accepts touch and keyboard input. **Photos** has five wallpapers. **Settings** changes display brightness, room lighting and sound.
+- **Contacts** exports a vCard and links to my profiles. **Mail** saves a draft locally and hands it to your email app.
+- **Apex GP** opens a three-lap race, also available from the orange disk on the desk.
+
+## The desk
+
+Click an object, choose its **+** marker or use the **Index**. Press **I** at the desk to open the index from the keyboard.
 
 | Object | Try this |
 | --- | --- |
-| MacBook | Drag windows, minimize an app, zoom with the green button or use **View → Larger display**. Search apps and projects with **⌘ K** or **Ctrl K**. |
-| Field Notes | Turn through three spreads about my work, terrain reconstruction and interaction design. Use the page buttons, swipe, or press the arrow keys. |
-| Sketchpad | Draw with a finger, mouse or pen. Try six colours, brush size, eraser, undo, clear and PNG export. |
-| Orange disk | Launch **Slipstream**, an original arcade driving game. Steer with ← and → or hold either side of the road. Collect diamonds and avoid barriers. Space pauses or resumes. |
-| iPhone 18 concept | Copy my public email, visit GitHub and LinkedIn or download my contact card. |
-| Art prints | Browse five wallpapers and set one on the laptop. |
-| Desk clock | Start a 25-minute focus session or a five-minute break. The clock shows Belgrade time outside a session. |
-| Lamp and mug | Switch to warm night lighting or take a sip of coffee. |
+| Notebook | Open the charcoal cover. Edit goals, Python, calculus or racing notes. Turn pages with the arrows, swipe or use the keyboard. Phones show one page at a time. |
+| Holy Bible | Read all 31 chapters of Proverbs in the King James Version. Select a chapter, change the type size with **Aa**, tap verse numbers to bookmark them and open **☆** to review your saved verses. |
+| Sketchpad | Draw with a finger, pen or mouse. Use six ink colours, adjust the stroke width, erase, undo or export a PNG. |
+| Clock | Start a 25-minute focus session or five-minute break. |
+| Lamp and coffee | Switch the office to warm night lighting or take a sip. |
 
-## On the laptop
+## Apex GP
 
-The MacBook-style desktop runs entirely in your browser. Use the Dock to switch apps. Reopen a minimized app to return to the same view.
+Race four computer drivers on an original closed circuit. The car accelerates automatically. Brake before a bend, steer into it and save the rechargeable boost for a straight. The timing display tracks position, lap and race time. Your fastest lap stays in this browser.
 
-- **Finder** filters six projects by discipline and keyword, with live demos and repository links.
-- **Code** opens a local three-file web project. Edit `index.html`, `style.css` and `script.js`, then click **Run** or press **⌘ Enter** or **Ctrl Enter**. The preview runs inside a sandboxed frame. Click **Shuffle project** in the starter page to see the JavaScript at work. Use the download arrow for a standalone HTML file. Your edits stay on this device.
-- **Notes** saves three editable notes locally and exports plain text.
-- **Terminal** supports history and portfolio commands. Try `ls`, `cat style.css`, `code script.js`, `projects` or `whoami`.
-- **Photos** changes the wallpaper. **Contacts** exports a vCard. **Arcade** opens Slipstream.
+| Action | Keyboard | Touch |
+| --- | --- | --- |
+| Steer | ← → or A D | Hold the left or right arrow |
+| Brake | ↓ or S | Brake |
+| Boost | ↑ or W | Boost |
+| Pause or resume | Space | Pause and Resume |
 
-The room uses a generated Belgrade-inspired skyline behind modeled window frames. The hardware and desktop are interactive design concepts.
+Use the camera button to switch between two chase distances. On browsers without WebGL, the game uses an overhead view.
 
-**Last ferry** · One of five original laptop wallpapers. Select the art prints on the desk to change the background.
-
-[![Last ferry, the original sunset wallpaper on the Daydesk laptop](wall.jpg)](https://djordje3002.github.io/Daydesk/)
+[![Last ferry, the sunset wallpaper on the Daydesk laptop](wall.jpg)](https://djordje3002.github.io/Daydesk/)
 
 ## Selected projects
 
@@ -58,19 +76,22 @@ The room uses a generated Belgrade-inspired skyline behind modeled window frames
 
 ## Inside the scene
 
-The desk uses Three.js and WebGL. The model is constructed at runtime from rounded boxes, lathed profiles, swept curves and custom leaf geometry. A directional light, hemisphere light, warm lamp and soft contact shadows give the objects depth.
+The desk uses Three.js and WebGL. The window looks out over a generated skyline inspired by Belgrade. Rounded geometry, textured covers and soft shadows give the objects depth. The camera eases into position as a book opens. Each page curls in strips around its spine.
 
-The laptop, book and phone use real HTML controls. A projection matrix maps the corners of each interface onto a surface in the 3D scene. Moving the camera into alignment lets text stay selectable and controls respond to normal browser input. Portrait phones get a larger reading view. A compact menu handles browsers without WebGL.
+The laptop, books and phone are HTML controls projected into the 3D scene. Both simulated devices use the same app windows, so you can switch devices without losing a draft. On small screens the book and laptop expand into dedicated reading and working views. A compact object grid is available when WebGL is unavailable.
 
 | File | Responsibility |
 | --- | --- |
-| [scene.js](scene.js) | Models, lights, materials, camera, hit testing and HTML projection |
-| [desk.js](desk.js) | Navigation, focus transitions, sound effects, accessibility and lighting state |
-| [apps.js](apps.js) | Project data, notebook, clock, sketchpad, gallery and game |
-| [mac.js](mac.js) · [mac.css](mac.css) | Desktop, app windows, Finder, Notes, Terminal, Spotlight and phone |
-| [editor.js](editor.js) | Editable local web project, isolated preview and single-file export |
-| [desk.css](desk.css) | Responsive interfaces, paper turns and reduced motion |
-| [index.html](index.html) | Semantic controls and application surfaces |
+| [scene.js](scene.js) | Office geometry, materials, lighting, cameras, hit testing and HTML projection |
+| [desk.js](desk.js) | Navigation, focus, keyboard input, lighting and sound effects |
+| [apps.js](apps.js) | Project data, icons, clock, sketchpad and wallpaper assets |
+| [mac.js](mac.js) · [mac.css](mac.css) | Shared app windows, desktop, Finder, Notes, Terminal and search |
+| [devices.js](devices.js) | Handset gestures and widgets, Calculator, Calendar, Clock, Mail and Settings |
+| [editor.js](editor.js) | Editable web project, sandboxed preview and single-file export |
+| [books.js](books.js) · [proverbs.js](proverbs.js) | Journal entries, page turns, chapter navigation and verse data |
+| [apex.js](apex.js) | Circuit geometry, vehicles, AI drivers, input and race simulation |
+| [desk.css](desk.css) · [studio.css](studio.css) | Responsive layout, handset, books, game and reduced motion |
+| [index.html](index.html) | Semantic controls and display surfaces |
 | [three.min.js](three.min.js) | Locally bundled Three.js r188 subset and geometry utilities, under the [MIT license](THREE-LICENSE.txt) |
 
 ## Run locally
@@ -87,15 +108,20 @@ Open [localhost on port 8000](http://localhost:8000/). There is no build step, p
 
 ### Personalise
 
-- Change `links`, `projects` and `spreads` in [apps.js](apps.js). Update the name in [index.html](index.html) as well.
-- Replace [wall.jpg](wall.jpg) with a landscape wallpaper. [prints.jpg](prints.jpg) contains four landscapes arranged in two rows. The oak texture and illustrations were generated for this project.
-- Adjust object positions for landscape and portrait separately in `layout()` inside [scene.js](scene.js).
+- Change `links` and `projects` in [apps.js](apps.js), then update the name and contact card in [index.html](index.html) and [mac.js](mac.js).
+- Edit the starter pages in [books.js](books.js). A locally edited page takes precedence over its starter text.
+- Replace [wall.jpg](wall.jpg) with a landscape wallpaper. [prints.jpg](prints.jpg) contains four more landscapes in a two-by-two grid.
+- Adjust object positions for landscape and portrait in `layout()` in [scene.js](scene.js).
 
-### Storage and controls
+### Privacy and design notes
 
-Code drafts, notes, sketches, the best game score, lighting and wallpaper preferences stay in this browser’s local storage. Export important drawings before clearing browser data. The terminal accepts a small set of portfolio commands and has no shell access. Audio effects are opt-in. The interface respects reduced motion and supports keyboard navigation through the Index.
+The devices are browser simulations. The phone unlock gesture is part of the interface. The site has no carrier, mailbox or operating system access. The terminal runs preset portfolio commands. Mail opens the visitor’s email application to review and send a draft.
 
-[![Four alternate wallpapers on the desk](prints.jpg)](https://djordje3002.github.io/Daydesk/)
+Notes, code, plans, email drafts, sketches, reading preferences, bookmarks, lap records, lighting and wallpaper choices use this browser’s local storage. Other visitors see the starter content. Export important work before clearing site data. Audio effects are opt-in and the interface respects reduced motion.
+
+The skyline, oak texture, wallpaper illustrations and [Apex racing print](apex.jpg) were generated for Daydesk. The local reader uses [Proverbs from aruljohn/Bible-kjv](https://github.com/aruljohn/Bible-kjv/blob/master/Proverbs.json). Apex GP uses an original circuit and fictional liveries.
+
+[![Four alternate wallpapers in Photos](prints.jpg)](https://djordje3002.github.io/Daydesk/)
 
 <p align="center"><a href="https://github.com/Djordje3002">GitHub</a> &nbsp; · &nbsp; <a href="https://www.linkedin.com/in/djordjekartaljevic/">LinkedIn</a></p>
 

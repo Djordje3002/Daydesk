@@ -2,8 +2,9 @@
 const desktop=$('#desktop'), dock=$('#dock'), popover=$('#popover')
 const catalog={
  work:['Finder','folder','Projects'],code:['Code','code','Portfolio'],notes:['Notes','note','Notes'],
- terminal:['Terminal','terminal','Terminal'],game:['Arcade','arcade','Slipstream'],prints:['Photos','gallery','Wallpapers'],mail:['Contacts','mail','Djordje Kartaljevic']
+ terminal:['Terminal','terminal','Terminal'],game:['Apex GP','arcade','Apex GP'],calendar:['Calendar','calendar','Calendar'],calc:['Calculator','calc','Calculator'],clock:['Clock','timer','Clock'],prefs:['Settings','controls','Settings'],compose:['Mail','mail','New message'],prints:['Photos','gallery','Wallpapers'],mail:['Contacts','person','Djordje Kartaljevic']
 }
+icons.person='M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 20a8 6 0 0 1 16 0Z'
 const windows=new Map()
 let zOrder=10
 const currentWindow=()=>[...windows.values()].filter(w=>!w.hidden).sort((a,b)=>b.style.zIndex-a.style.zIndex)[0]
@@ -20,25 +21,36 @@ async function copyMail(e){
  try{await navigator.clipboard.writeText(links.mail.slice(7));notify('Email copied')}
  catch{e.currentTarget?.blur();notify(links.mail.slice(7))}
 }
-$('#vcard').onclick=()=>downloadFile('Djordje-Kartaljevic.vcf',[
+const downloadContact=()=>downloadFile('Djordje-Kartaljevic.vcf',[
  'BEGIN:VCARD','VERSION:3.0','FN:Djordje Kartaljevic','N:Kartaljevic;Djordje;;;','TITLE:Developer',
  'EMAIL:'+links.mail.slice(7),'URL:'+links.github,'END:VCARD',''
 ].join('\r\n'),'text/vcard')
-$('.phoneHome').onclick=()=>home()
+// Keep the calendar's day consistent with the desk and lock screen in every timezone.
+function deskDate(){
+ const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Belgrade',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date())
+ const value=key=>Number(parts.find(p=>p.type===key).value)
+ return new Date(value('year'),value('month')-1,value('day'),12)
+}
 function dockArt(id){
+ if(id==='calendar'){
+  const d=deskDate()
+  return '<span class="calIcon"><small>'+d.toLocaleString('en',{month:'short'}).toUpperCase()+'</small>'+d.getDate()+'</span>'
+ }
+ if(id==='game')return '<img src="apex.jpg" alt="">'
+
  if(id==='work')return '<svg viewBox="0 0 64 64"><path d="M35 1Q25 15 24 36H34Q32 49 36 64H64V0Z" fill="#e5f2ff"/><path d="M16 19v6m30-6v6M14 43q18 13 36-1" fill="none" stroke="#153755" stroke-width="3" stroke-linecap="round"/></svg>'
  if(id==='code')return '<svg viewBox="0 0 64 64"><path fill="#50c5ff" d="M41 6 54 12V52L41 58 9 25 15 19 41 39Z"/><path fill="#0696ec" d="M9 39 41 6V25L15 45Z"/><path fill="#1082c4" d="M41 6 54 12V52L41 58Z"/></svg>'
  if(id==='prints')return '<svg viewBox="0 0 64 64">'+['#fb466b','#ff9134','#ebc626','#7bc232','#28ba9b','#38a4fa','#7a60dc','#b742ce'].map((c,i)=>'<ellipse fill="'+c+'" opacity=".82" cx="32" cy="17" rx="9" ry="13" transform="rotate('+i*45+' 32 32)"/>').join('')+'</svg>'
  return icon(catalog[id][1])
 }
-dock.innerHTML=Object.entries(catalog).map(([id,[name]])=>'<button data-open="'+id+'" aria-label="'+name+'"><span>'+dockArt(id)+'</span><b>'+name+'</b></button>').join('')
+dock.innerHTML=Object.entries(catalog).filter(([id])=>!['clock','prefs'].includes(id)).map(([id,[name]])=>'<button data-open="'+id+'" aria-label="'+name+'"><span>'+dockArt(id)+'</span><b>'+name+'</b></button>').join('')
 function syncMac(){
  const top=activeMac()
  if(top!=='game')game?.pause()
  $('#active-app').textContent=top?catalog[top][0]:'Finder'
  for(const [id,w] of windows){
   w.classList.toggle('front',id===top)
-  dockButton(id).classList.add('running')
+  dockButton(id)?.classList.add('running')
  }
  desktop.classList.toggle('fills',!!currentWindow()?.classList.contains('max'))
 }
@@ -52,7 +64,8 @@ function closeMac(w=currentWindow()){
  if(!w)return
  const id=w.dataset.app
  if(id==='game')stopGame()
- w.remove();windows.delete(id);dockButton(id).classList.remove('running')
+ if(w.cleanup)w.cleanup()
+ w.remove();windows.delete(id);dockButton(id)?.classList.remove('running')
  syncMac()
 }
 function minimize(w=currentWindow()){
@@ -75,6 +88,7 @@ function macEscape(){
  return true
 }
 function fitMac(){
+ if(mode==='phone')return
  const W=desktop.clientWidth,H=desktop.clientHeight
  if(W<670||!H)return
  for(const w of windows.values()){
@@ -95,7 +109,7 @@ function maximize(w=currentWindow()){
 }
 function manipulate(el,w,resize=false){
  el.onpointerdown=e=>{
-  if(e.button||e.target.closest('button')||w.classList.contains('max')||narrowMac())return
+  if(mode==='phone'||e.button||e.target.closest('button')||w.classList.contains('max')||narrowMac())return
   const r=desktop.getBoundingClientRect(),W=desktop.clientWidth,H=desktop.clientHeight
   const x=e.clientX,y=e.clientY,l=w.offsetLeft,t=w.offsetTop,a=w.offsetWidth,b=w.offsetHeight
   el.setPointerCapture(e.pointerId)
@@ -117,6 +131,13 @@ function openApp(id){
  popover.hidden=true
  if(!Object.hasOwn(catalog,id))return
  sound(460)
+ const handheld=mode==='phone',target=handheld?$('#appHost'):desktop
+ if(handheld){
+  dismissPhoneSearch()
+  $('#springboard').inert=true
+  for(const other of windows.values())other.hidden=true
+  $('#device').classList.add('inApp')
+ }
  let w=windows.get(id)
  if(!w){
   w=document.createElement('section')
@@ -124,16 +145,16 @@ function openApp(id){
   w.setAttribute('aria-label',name+' window')
   w.className='macWindow '+id+(['code','game'].includes(id)?' max':'')
   w.dataset.app=id
-  const [a,b]={terminal:[750,425],mail:[620,492],notes:[816,488],prints:[900,515]}[id]||[1050,584]
+  const [a,b]={calendar:[840,546],clock:[655,498],calc:[368,543],compose:[720,542],prefs:[630,521],terminal:[750,425],mail:[620,492],notes:[816,488],prints:[900,515]}[id]||[1050,584]
   const offset=(windows.size%4)*18
   w.style.cssText='width:'+a+'px;height:'+b+'px;left:'+((1200-a)/2+offset)+'px;top:'+(64+offset)+'px'
   w.innerHTML='<div class="macTitle"><div class="lights"><button aria-label="Close '+name+'" title="Close">×</button><button aria-label="Minimize '+name+'" title="Minimize">−</button><button aria-label="Maximize '+name+'" title="Zoom">⤢</button></div><b>'+title+'</b></div><div class="macBody"></div><div class="handle"></div>'
-  desktop.append(w)
+  target.append(w)
   windows.set(id,w)
   w.onpointerdown=()=>raise(w)
   w.addEventListener('focusin',()=>{if(!w.hidden&&w!==currentWindow())raise(w)})
   const bar=w.firstElementChild
-  bar.ondblclick=e=>{if(!e.target.closest('button'))maximize(w)}
+  bar.ondblclick=e=>{if(mode!=='phone'&&!e.target.closest('button'))maximize(w)}
   const lights=bar.querySelectorAll('button')
   lights[0].onclick=()=>closeMac(w)
   lights[1].onclick=()=>minimize(w)
@@ -141,34 +162,33 @@ function openApp(id){
   manipulate(bar,w);manipulate(w.lastElementChild,w,true)
   raise(w);fitMac()
   const panel=w.querySelector('.macBody')
-  ;({work:finder,code:createEditor,notes:notesApp,mail:contactApp,prints:photosApp,game:gameApp,terminal:terminalApp})[id](panel)
+  ;({calendar:calendarApp,clock:clockApp,calc:calculatorApp,compose:composeApp,prefs:settingsApp,work:finder,code:createEditor,notes:notesApp,mail:contactApp,prints:photosApp,game:gameApp,terminal:terminalApp})[id](panel)
  }else{
-  raise(w);fitMac()
+  if(w.parentElement!==target)target.append(w)
+  raise(w);fitMac();w.refresh?.()
  }
  if(id==='terminal')$('#cmd').focus({preventScroll:true})
-}
-function gameApp(panel){
- panel.innerHTML='<canvas id="race" width="960" height="540"></canvas><button id="launch"></button><button id="pause" aria-label="Pause or resume">Ⅱ</button>'
- race()
 }
 function contactApp(panel){
  panel.innerHTML='<img width="79" src="mark.svg?v=3" alt=""><h2>Djordje Kartaljevic</h2><p>Developer in Belgrade, Serbia</p><p>AI engineering · Full stack · iOS</p><div><a data-link="mail">'+icon('mail')+' Email</a><a data-link="github">GitHub ↗</a><a data-link="linkedin">LinkedIn ↗</a></div><button>Copy email</button><button>Save contact</button>'
  connect()
  const buttons=panel.querySelectorAll('button')
- buttons[0].onclick=copyMail;buttons[1].onclick=()=>$('#vcard').click()
+ buttons[0].onclick=copyMail;buttons[1].onclick=downloadContact
 }
 function photosApp(panel){
- const select=i=>{
-  wallpaper=i;picture(desktop,i);save('background',i)
-  panel.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
- }
+ const refresh=()=>panel.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===(mode==='phone'?phoneWall:wallpaper)))
+ panel.closest('.macWindow').refresh=refresh
  captions.forEach((text,i)=>{
   const b=document.createElement('button')
   b.innerHTML='<span></span>'+text
-  picture(b.firstChild,i);b.onclick=()=>select(i)
-  b.setAttribute('aria-pressed',i===wallpaper)
+  picture(b.firstChild,i);b.onclick=()=>{
+   if(mode==='phone'){phoneWall=i;save('phoneWall',i);applyPhoneWall()}
+   else{wallpaper=i;save('background',i);picture(desktop,i)}
+   refresh();notify('Wallpaper updated')
+  }
   panel.append(b)
  })
+ refresh()
 }
 function finder(panel){
  const labels=['All projects','AI & ML','Web','iOS']
@@ -186,25 +206,30 @@ function finder(panel){
  render()
 }
 function notesApp(panel){
- panel.innerHTML='<aside><button>About Djordje</button><button>Project ideas</button><button>Scratchpad</button></aside><div><div class="noteBar"><b></b><button>'+icon('save')+' Export</button></div><textarea aria-label="Write a note" placeholder="Write a note…"></textarea></div>'
- const field=panel.querySelector('textarea'),state=panel.querySelector('b')
- const defaults=['Hi, I’m Djordje.\n\nI’m a developer in Belgrade. I build tools with AI, design interactive sites and write native iOS apps.\n\nFor TerrainLab I trained a neural network to reconstruct missing terrain. For Cove I built an interactive pool designer.\n\n'+links.github+'\n'+links.mail.slice(7),'Ideas to explore\n\n• Try a new colour palette in Code.\n• Sketch an interface on the desk.\n• Explore the 3D projects in Finder.','']
- const buttons=panel.querySelectorAll('aside button')
+ panel.innerHTML='<aside></aside><div><div class="noteBar"><b></b><button>'+icon('save')+' Export</button></div><textarea aria-label="Write a note" placeholder="Write a note…"></textarea></div>'
+ const field=panel.querySelector('textarea'),state=panel.querySelector('b'),aside=panel.querySelector('aside')
  let active=0
- buttons.forEach((b,i)=>b.onclick=()=>{
-  active=i;buttons.forEach(el=>el.classList.toggle('selected',el===b))
-  field.value=read('note'+i,defaults[i]);state.textContent=b.textContent
+ notes.forEach((note,i)=>{
+  const b=document.createElement('button')
+  b.textContent=note[1]
+  b.onclick=()=>{
+   active=i;Array.from(aside.children).forEach(el=>el.classList.toggle('selected',el===b))
+   field.value=noteValue(i);field.dataset.note=i;state.textContent=note[1]
+  }
+  aside.append(b)
  })
- field.oninput=()=>state.textContent=save('note'+active,field.value)?'Saved on this device':'Storage full · Export to keep'
- panel.querySelector('.noteBar button').onclick=()=>downloadFile(buttons[active].textContent+'.txt',field.value)
- buttons[0].click()
+ field.oninput=()=>{writeNote(active,field.value);updateWidgets()}
+ panel.querySelector('.noteBar button').onclick=()=>downloadFile(notes[active][1]+'.txt',field.value)
+ panel.closest('.macWindow').selectGoals=()=>aside.firstChild.click()
+ aside.firstChild.click()
 }
 function terminalApp(panel){
  panel.innerHTML='<div id="log"></div><form id="cli"><label for="cmd">dk ~ %</label><input autocomplete="off" autocapitalize="off" spellcheck="false" id="cmd" placeholder="help"></form>'
  const input=$('#cmd'),history=[]
  let pos=0
  const print=s=>{const line=document.createElement('div');line.textContent=s;$('#log').append(line);panel.scrollTop=panel.scrollHeight}
- const help='help  whoami  projects  ls  cat  code  notes  play  time  contact  clear'
+ const launch={play:'game',projects:'work',notes:'notes',code:'code',calendar:'calendar',clock:'clock',calc:'calc',mail:'compose',contacts:'mail',photos:'prints',settings:'prefs'}
+ const help='help  whoami  ls  cat  time  contact  clear\nApps   '+Object.keys(launch).join('  ')
  print('Daydesk  /  Djordje’s portfolio terminal');print(help)
  input.onkeydown=e=>{
   if(!['ArrowUp','ArrowDown'].includes(e.key))return
@@ -216,7 +241,6 @@ function terminalApp(panel){
   if(!line)return
   history.push(line);pos=history.length
   const [key,arg]=line.split(/\s+/)
-  const launch={play:'game',projects:'work',notes:'notes',code:'code'}
   if(key==='clear')$('#log').textContent=''
   else if(Object.hasOwn(launch,key)){openApp(launch[key]);if(key==='code'&&scriptFiles.includes(arg))selectSource(arg)}
   else if(key==='ls')print(scriptFiles.join('    '))
@@ -250,6 +274,19 @@ function spotlight(){
  field.onkeydown=e=>{if(e.key==='Enter')results.querySelector('button')?.click()}
  field.oninput();field.focus({preventScroll:true})
 }
+function showDesktop(){for(const w of windows.values())w.hidden=true;syncMac()}
+function tileMac(side){
+ const w=currentWindow()
+ if(!w||narrowMac())return
+ w.classList.remove('max')
+ const width=desktop.clientWidth/2-5
+ Object.assign(w.style,{left:(4+side*(width+2))+'px',top:'44px',width:width+'px',height:(desktop.clientHeight-150)+'px'})
+ syncMac()
+}
+desktop.addEventListener('contextmenu',e=>{
+ if(e.target.closest('.macWindow'))return
+ e.preventDefault();macMenu('view')
+})
 function macMenu(key){
  if(!popover.hidden&&popover.dataset.key===key){popover.hidden=true;return}
  game?.pause()
@@ -266,14 +303,14 @@ function macMenu(key){
   slider.oninput=()=>{desktop.dataset.brightness=slider.value;desktop.style.filter='brightness('+slider.value+'%)'}
   popover.append(l)
  }else if(key==='calendar'){
-  popover.className='rightPanel';actionMenu([['Start a focus session',()=>visit('timer'),'timer']])
+  popover.className='rightPanel';actionMenu([launch('calendar'),launch('clock'),['Start a focus session',()=>visit('timer'),'timer']])
   const label=document.createElement('p');label.textContent=today.format(new Date())+' · Belgrade';popover.prepend(label)
  }else if(key==='about'){
-  actionMenu([['About Djordje',()=>openApp('mail'),'laptop'],['Browse projects',()=>openApp('work'),'folder'],['Back to desk',()=>home(),'left']])
+  actionMenu([['About Djordje',()=>openApp('mail'),'laptop'],['Browse projects',()=>openApp('work'),'folder'],['Settings',()=>openApp('prefs'),'controls'],['Show desktop',showDesktop,'laptop'],['Back to desk',()=>home(),'left']])
  }else if(key==='apps')actionMenu(Object.keys(catalog).map(launch))
- else if(key==='file')actionMenu([['Open portfolio code',()=>openApp('code'),'code'],launch('notes'),['Close window',()=>closeMac(),'x']])
- else if(key==='go')actionMenu([launch('work'),launch('terminal'),['Open notebook',()=>visit('journal'),'journal'],['Draw on paper',()=>visit('sketch'),'sketch']])
- else if(key==='view')actionMenu([[$('#laptop').classList.contains('immersive')?'Exit large display':'Larger display',toggleWorkspace,'expand'],launch('prints'),...(currentWindow()?[['Minimize window',()=>minimize()],['Zoom window',()=>maximize()]]:[])])
+ else if(key==='file')actionMenu([['Open portfolio code',()=>openApp('code'),'code'],launch('compose'),launch('notes'),['Close window',()=>closeMac(),'x']])
+ else if(key==='go')actionMenu([launch('work'),launch('terminal'),launch('prefs'),['Open notebook',()=>visit('journal'),'journal'],['Draw on paper',()=>visit('sketch'),'sketch'],['Book of Proverbs',()=>visit('bible'),'bible']])
+ else if(key==='view')actionMenu([[$('#laptop').classList.contains('immersive')?'Exit large display':'Larger display',toggleWorkspace,'expand'],launch('prints'),...(currentWindow()?[['Minimize window',()=>minimize()],...(narrowMac()?[]:[['Zoom window',()=>maximize()],['Tile left',()=>tileMac(0)],['Tile right',()=>tileMac(1)]])]:[])])
 }
 desktop.addEventListener('click',e=>{
  const target=e.target.closest('[data-menu],[data-open]')

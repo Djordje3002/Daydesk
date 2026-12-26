@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#211911">
 <title>Daydesk — Djordje Kartaljevic</title>
-<meta name="description" content="Explore Djordje Kartaljevic's interactive desk. Browse AI, iOS and web projects, flip through field notes, draw a sketch or play a round of Slipstream.">
-<link rel="icon" href="mark.svg?v=3">
-<link rel="stylesheet" href="desk.css?v=3">
-<link rel="stylesheet" href="mac.css?v=3">
+<meta name="description" content="Explore Djordje Kartaljevic's interactive desk. Browse AI, iOS and web projects, unlock the phone, read Proverbs, make notes or race in Apex GP.">
+<link rel="icon" href="mark.svg?v=5">
+<link rel="stylesheet" href="desk.css?v=5">
+<link rel="stylesheet" href="mac.css?v=5">
+<link rel="stylesheet" href="studio.css?v=5">
 </head>
 <body>
 <div id="room" aria-hidden="true"></div>
@@ -17,7 +18,7 @@
  <section id="laptop" class="surface" aria-label="Laptop">
   <div id="desktop" class="wall">
    <div class="menubar">
-    <div><button data-menu="about" aria-label="Daydesk menu"><img src="mark.svg?v=3" alt=""></button><button id="active-app" data-menu="apps">Finder</button><button data-menu="file">File</button><button data-menu="view">View</button><button data-menu="go">Go</button></div>
+    <div><button data-menu="about" aria-label="Daydesk menu"><img src="mark.svg?v=5" alt=""></button><button id="active-app" data-menu="apps">Finder</button><button data-menu="file">File</button><button data-menu="view">View</button><button data-menu="go">Go</button></div>
     <div class="sensor"></div>
     <div><i data-i="wifi"></i><i data-i="battery"></i><button data-menu="search" aria-label="Spotlight search" data-i="search"></button><button data-menu="settings" aria-label="Control Center" data-i="controls"></button><button data-menu="calendar"><span id="weekday"></span> <time></time></button></div>
    </div>
@@ -30,26 +31,40 @@
    <div id="popover" hidden></div>
   </div>
  </section>
- <section id="journal" class="surface" aria-label="Field notes">
+ <section id="journal" class="surface book" aria-label="Personal notebook">
   <div id="spread"></div><nav><button id="prevpage" data-i="left" aria-label="Previous page"></button><div id="pagenum"></div><button id="nextpage" data-i="right" aria-label="Next page"></button></nav>
  </section>
+ <section id="bible" class="surface book" aria-label="Bible, Book of Proverbs">
+  <div class="readerTop"><strong>Proverbs</strong><select id="chapter" aria-label="Chapter"></select><button id="fontSize" aria-label="Text size">Aa</button><button id="bookmarks" aria-label="Saved verses">☆</button></div>
+  <div id="verses" tabindex="0"></div>
+  <nav><button id="prevChap" data-i="left" aria-label="Previous chapter"></button><span id="edition">KING JAMES VERSION</span><button id="nextChap" data-i="right" aria-label="Next chapter"></button></nav>
+ </section>
  <section id="sketch" class="surface" aria-label="Drawing paper"><canvas width="1200" height="1500" id="ink"></canvas></section>
- <section id="phone" class="surface" aria-label="Contact phone">
-  <div class="wall">
-   <div class="phoneStatus"><b>Belgrade</b><div class="notch"></div><i data-i="wifi"></i><i data-i="battery"></i></div>
-   <div id="date"></div><time></time>
-   <div id="contacts"><img src="mark.svg?v=3" alt=""><strong>Djordje Kartaljevic</strong><small>AI engineering · Full stack · iOS</small>
-    <a data-link="mail"><i data-i="mail"></i>Email me<i data-i="out"></i></a><a data-link="github"><i data-i="code"></i>GitHub<i data-i="out"></i></a><a data-link="linkedin"><i data-i="link"></i>LinkedIn<i data-i="out"></i></a>
-    <button id="copy">Copy email</button><button id="vcard">Save contact</button>
+ <section id="phone" class="surface" aria-label="iPhone 18 concept">
+  <div id="device" class="locked">
+   <div id="mobileBG" class="wall"></div>
+   <div class="phoneStatus"><time></time><button class="notch" aria-label="Phone app switcher"></button><button id="controlPhone" aria-label="Phone settings"><i data-i="wifi"></i><i data-i="battery"></i></button></div>
+   <div id="springboard">
+    <div class="widgets"><button data-open="calendar" id="dateWidget"></button><button data-open="notes" id="memoWidget"></button></div>
+    <div id="phoneGrid"></div>
+    <button id="findPhone"><i data-i="search"></i> Search</button>
+    <div id="phoneDock"></div>
    </div>
-   <button class="phoneHome" aria-label="Return to desk"><span class="homebar"></span></button>
+   <div id="appHost"></div>
+   <div id="phoneSearch" hidden><label><i data-i="search"></i><input id="phoneQuery" type="search" aria-label="Search phone" placeholder="Search apps and projects"></label><div></div></div>
+   <div id="lock">
+    <div class="lockGlyph"></div><div id="date"></div><time></time>
+    <button id="lockContact"><img src="mark.svg?v=5" alt=""><span><strong>Djordje Kartaljevic</strong><small>View contact card</small></span><i data-i="right"></i></button>
+    <button id="unlock">Swipe up to unlock</button>
+   </div>
+   <button id="phoneHome" aria-label="Home"><span></span></button>
   </div>
  </section>
  <section id="timer" class="surface" aria-label="Desk clock"><div id="clockface"><span>00</span><b>:</b><span>00</span></div></section>
 </div>
 <div id="hotspots"></div>
 <header>
- <div id="identity"><img src="mark.svg?v=3" alt=""><div><strong>Djordje Kartaljevic</strong><small>Developer &nbsp;·&nbsp; Belgrade <time></time></small></div></div>
+ <div id="identity"><img src="mark.svg?v=5" alt=""><div><strong>Djordje Kartaljevic</strong><small>Developer &nbsp;·&nbsp; Belgrade <time></time></small></div></div>
  <button id="back" class="glass" hidden><i data-i="left"></i> Back to desk</button>
  <div class="actions"><button id="audio" class="glass" aria-label="Sound effects" aria-pressed="false"></button><button id="theme" class="glass" aria-label="Night mode" aria-pressed="false"></button><button class="glass" id="index" aria-expanded="false" aria-controls="list"><i data-i="grid"></i> Index</button></div>
 </header>
@@ -59,15 +74,18 @@
  <button id="erase" data-i="erase" aria-label="Eraser"></button><button id="undo" data-i="undo" aria-label="Undo"></button><button id="clear" data-i="trash" aria-label="Clear page"></button><button id="download" data-i="save" aria-label="Save drawing as PNG"></button>
 </div>
 <div id="clocktools" class="tray glass" hidden><button id="focus">25 min</button><button id="break">5 min</button><button id="start">Start</button><button id="reset" data-i="undo" aria-label="Reset timer"></button></div>
-<section id="gallery" hidden><div id="print"><div id="art" class="wall"></div><div><button data-i="left" aria-label="Previous print" id="prevart"></button><em id="caption"></em><button data-i="right" aria-label="Next print" id="nextart"></button></div></div><button class="glass" id="apply">Set laptop wallpaper</button></section>
 <div id="toast" role="status"></div>
 <div id="curtain" hidden></div><nav id="list" aria-label="Desk index" hidden></nav>
-<div id="loading"><img src="mark.svg?v=3" alt=""><div>DAYDESK</div><span></span></div>
+<div id="loading"><img src="mark.svg?v=5" alt=""><div>DAYDESK</div><span></span></div>
 <noscript>Explore <a href="https://github.com/Djordje3002">Djordje's projects on GitHub</a>. Enable JavaScript to visit the desk.</noscript>
 <script src="three.min.js"></script>
-<script src="scene.js?v=4"></script>
-<script src="apps.js?v=3"></script>
-<script src="editor.js?v=3"></script>
-<script src="mac.js?v=3"></script>
-<script src="desk.js?v=3"></script>
+<script src="scene.js?v=5"></script>
+<script src="apps.js?v=5"></script>
+<script src="editor.js?v=5"></script>
+<script src="mac.js?v=5"></script>
+<script src="proverbs.js?v=5"></script>
+<script src="books.js?v=5"></script>
+<script src="devices.js?v=5"></script>
+<script src="apex.js?v=5"></script>
+<script src="desk.js?v=5"></script>
 </body></html>

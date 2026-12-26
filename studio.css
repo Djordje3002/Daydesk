@@ -1,0 +1,290 @@
+/* Handset */
+#phone{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:white;background:#14161c;box-shadow:0 0 0 4px #08090d,inset 0 1px 0 #fff6}
+#device,#mobileBG,#springboard,#lock,#appHost,#phoneSearch{position:absolute;inset:0}
+#device{isolation:isolate;border-radius:inherit;overflow:hidden;container-type:inline-size}
+#device:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1000010;border-radius:inherit;border:1px solid #fff6}
+#mobileBG{z-index:-2}
+#springboard{background:linear-gradient(#15101a48,#27152616,#08091980);transition:opacity .28s,transform .56s cubic-bezier(.18,.82,.25,1);padding:73px 23px 32px;display:flex;flex-direction:column;align-items:center}
+#device:is(.locked,.inApp) #springboard{opacity:0;transform:scale(1.24);pointer-events:none;visibility:hidden}
+.phoneStatus{position:absolute;top:0;left:0;right:0;height:58px;z-index:900000;display:flex;align-items:center;justify-content:space-between;padding:0 27px 0 35px;font-size:16px;font-weight:700}
+.phoneStatus button{gap:6px}.phoneStatus i{width:21px;height:21px}
+.phoneStatus .notch{width:102px;height:29px;border-radius:27px;background:black;position:absolute;left:50%;transform:translateX(-50%);transition:width .25s;box-shadow:0 0 0 1px #fff1}
+.phoneStatus .notch:hover{width:118px}
+.locked .phoneStatus time{visibility:hidden}
+#lock{z-index:800000;background:linear-gradient(#120c1d45,#10142200 65%,#11141f96),radial-gradient(circle at 12% 108%,#191f3d 17%,#36708a 49%,#beeff5 50%,#72b1cb 51%,transparent 54%),radial-gradient(ellipse at 108% 100%,#ed623f 0%,#ffb583 55%,#f9d89d 56%,#79525a 57%,#254557 78%);transition:transform .55s cubic-bezier(.2,.8,.18,1),visibility .55s;touch-action:none;display:flex;align-items:center;flex-direction:column}
+#device:not(.locked) #lock{transform:translateY(-101%);visibility:hidden}
+.lockGlyph{width:19px;height:16px;background:#fff;border-radius:4px;position:relative;margin:77px auto 20px}
+.lockGlyph:before{content:"";position:absolute;left:2px;top:-10px;width:15px;height:15px;border:3px solid white;border-radius:10px}
+#date{font-weight:530;font-size:19px}
+#lock time{font-size:96px;letter-spacing:-6px;font-weight:640;line-height:1.06;color:#fffaf0ea}
+#lockContact{position:absolute;width:calc(100% - 36px);bottom:122px;left:18px;right:18px;border-radius:24px;padding:16px;background:#1d263861;backdrop-filter:blur(22px);border:1px solid #fff5;text-align:left;justify-content:start;gap:12px}
+#lockContact img{width:46px}#lockContact i{margin-left:auto}
+#lockContact strong,#lockContact small{display:block}#lockContact small{opacity:.85;font-size:14px}
+#unlock{position:absolute;bottom:37px;width:100%;height:55px;font-size:17px;font-weight:600;animation:nudge 3.8s infinite}
+@keyframes nudge{0%,70%,100%{translate:0 0}82%{translate:0 -6px}}
+#phoneHome{position:absolute;width:100%;bottom:0;left:0;right:0;height:37px;touch-action:none;z-index:1000005;align-items:flex-end;padding-bottom:11px}
+#phoneHome span{display:block;height:5px;width:119px;background:#fff;border-radius:9px;box-shadow:0 0 3px #0004}
+.widgets{display:grid;grid-template-columns:1fr 1fr;gap:15px;width:100%;margin:0 0 30px}
+.widgets button{height:148px;border-radius:25px;align-items:start;justify-content:start;flex-direction:column;padding:16px 15px;text-align:left;gap:0;box-shadow:0 3px 18px #16102035;overflow:hidden}
+#dateWidget{background:#fffaf5;color:#272626}#dateWidget b{color:#df4328;font-size:13px;text-transform:uppercase}#dateWidget strong{font-size:45px;line-height:1.13;font-weight:500;letter-spacing:-2px;margin-bottom:9px}
+#memoWidget{background:#17191eb0;backdrop-filter:blur(20px);color:#fff}#memoWidget b{display:flex;gap:5px;color:#ffdb81;margin-bottom:9px}
+.widgets span{font-size:14px;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere;max-width:100%;line-height:1.28}
+#phoneGrid,#phoneDock{display:grid;grid-template-columns:repeat(4,1fr);gap:19px 12px;align-items:start;width:100%}
+#springboard [data-open]:not(.widgets button){flex-direction:column;gap:5px;min-width:0;text-shadow:0 1px 5px #0009}
+#phoneGrid [data-open]>span,#phoneDock [data-open]>span{height:62px;width:62px;border-radius:15px;display:grid;place-items:center;overflow:hidden;box-shadow:0 3px 9px #1b112335,inset 0 2px 3px #fff6;transition:scale .23s}
+#springboard [data-open]:active>span{scale:.86}
+#phoneGrid small{font-size:12px;font-weight:500}
+#springboard svg{width:60%;height:60%}
+#springboard :is([data-open=work],[data-open=code],[data-open=prints]) svg{width:100%;height:100%}
+#springboard [data-open=notes]>span{background:repeating-linear-gradient(white 0 11px,#eee 11px 12px);border-top:17px solid #ffc834}#phoneGrid [data-open=notes] svg{display:none}
+#springboard [data-open=terminal]>span{background:#161921}
+#springboard [data-open=work]>span{background:#1696ef}
+#springboard :is([data-open=code],[data-open=prints])>span{background:#fafafa}
+#springboard [data-open=clock]>span{background:#090b0f;color:#fff}
+#springboard [data-open=mail]>span{background:linear-gradient(#3fccc4,#057260)}
+#springboard [data-open=prefs]>span{background:linear-gradient(#e4e6e8,#747880);color:#333}
+:is(#springboard,#dock) [data-open=calc]>span{background:linear-gradient(90deg,#34373b 68%,#ff9620 68%)}
+:is(#springboard,#dock) [data-open=compose]>span{background:linear-gradient(#0179ed,#45caff)}
+:is(#springboard,#dock) [data-open=game] img{width:100%;height:100%;object-fit:cover;object-position:center bottom;display:block}
+:is(#springboard,#dock) [data-open=calendar] .calIcon{font-weight:500;letter-spacing:-2px;font-size:34px;background:white;color:#1d1e21;text-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;width:100%;height:100%;gap:4px}
+:is(#springboard,#dock) [data-open=calendar] .calIcon small{letter-spacing:0;color:#e93336;font-weight:bold;font-size:12px}
+#findPhone{border-radius:30px;background:#14101952;backdrop-filter:blur(18px);font-weight:550;margin:auto auto 21px;font-size:14px;padding:7px 14px;gap:4px}
+#findPhone i{width:19px;height:19px;display:grid;place-items:center}
+#phoneDock{width:344px;border-radius:29px;padding:15px;background:#fff5;backdrop-filter:blur(24px);border:1px solid #fff5}
+#phoneDock small{display:none}
+#appHost{text-align:left;top:58px;bottom:37px;pointer-events:none}
+#device.inApp{background:#10131b}
+#device.inApp #mobileBG{visibility:hidden}
+#appHost .macWindow{position:absolute;inset:0!important;width:auto!important;height:auto!important;border:none;border-radius:15px;pointer-events:auto;animation:appUp .38s cubic-bezier(.2,.78,.3,1)}
+#appHost .macTitle{height:44px;justify-content:center;font-size:17px}
+#appHost .lights,#appHost .handle{display:none}
+@keyframes appUp{from{opacity:.1;scale:.83;translate:0 8%}}
+#phoneSearch{z-index:950000;top:55px;bottom:39px;background:#171b27dd;backdrop-filter:blur(28px);padding:18px;overflow:auto;border-radius:18px;animation:pop .27s}
+#phoneSearch label,#phoneSearch div button{display:flex;padding:13px;gap:12px;align-items:center;justify-content:flex-start;width:100%}
+#phoneSearch label{border-radius:16px;background:#fff2;margin-bottom:14px}#phoneSearch input{border:none;outline:none;background:none;width:100%;font-size:18px}
+#phoneSearch div button{font-size:18px;border-bottom:1px solid #fff2}
+#phoneSearch div button:hover{background:#ffffff22}
+/* Native-size controls on each display */
+#dock{gap:11px;padding:9px 13px 15px}
+#dock button{width:min(6cqw,68px);height:min(6cqw,68px)}
+#dock button>span{display:grid;place-items:center}
+#popover{max-height:calc(100% - 60px);overflow:auto}
+#popover.searchbox{max-height:78%}
+.macBody aside{overflow:auto}
+.calc .macBody{background:#15161b;padding:15px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:minmax(60px,1fr) repeat(5,minmax(42px,1fr));gap:9px;user-select:none}
+.calc output{display:block;grid-column:1/-1;text-align:right;color:white;font-weight:400;padding-right:9px;align-self:end;letter-spacing:-1.3px;overflow:auto}
+.calc .macBody button{font-size:25px;color:#fff;background:#38393d;border-radius:35px}
+.calc .macBody button:nth-child(-n+4){background:#73737b}
+.calc .macBody button:nth-child(4n+1),.calc .macBody button:last-child{background:#f99726}
+.calc .macBody button:nth-last-child(3){grid-column:span 2}
+.calc .macBody button.chosen,.calc .macBody button:active{background:#fafafa;color:#16181e}
+.calendar .macBody{display:grid;grid-template-columns:1.8fr 1fr;background:#fff;color:#222}
+.month,.agenda{padding:24px 18px;min-width:0}
+.month>div:first-child{display:flex;align-items:center;justify-content:space-between;font-size:21px;margin-bottom:15px}
+.month>div:first-child button{color:#e33b27;width:36px;height:36px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:6px 2px}
+.days small{padding:7px 0;color:#787878}.days button{height:42px;position:relative;font-size:17px;border-radius:35px}
+.days button.chosen,.agenda button{background:#d33724;color:#fff;border-radius:22px}
+.days .hasPlan:after{content:"";background:currentColor;position:absolute;bottom:5px;width:4px;height:4px;border-radius:50%}
+.agenda{background:#f5f3f0;display:flex;flex-direction:column;text-align:left;gap:14px}.agenda b{font-size:18px}
+.agenda textarea,.compose textarea{border:0;resize:none;outline:none;background:none;min-height:70px;flex:1;font:17px/1.5 system-ui;color:#211e19}.agenda button{padding:10px}
+.clock .macBody{background:#11141d;color:#fefcf4;display:flex;flex-direction:column;gap:12px;padding:15px}
+.clock .macBody>div{background:#1f222e;padding:18px 22px;flex:1;border-radius:21px;display:flex;flex-direction:column;align-items:center}
+.clock small{letter-spacing:2px;text-transform:uppercase;opacity:.75}
+.clock :is(strong,output,time){font-size:34px;letter-spacing:-1px;font-weight:500;font-variant-numeric:tabular-nums}
+.clock .macBody>div>div{display:flex;gap:12px}
+.clock .macBody button{background:#3a4155;padding:8px 18px;border-radius:35px;font-size:16px;white-space:nowrap}
+.clock .macBody button:last-child{color:#ffc57b}
+.compose .macBody,.prefs .macBody{padding:21px;display:flex;flex-direction:column;gap:17px}
+.compose label,.compose footer,.prefs .macBody :is(button,label){display:flex;align-items:center;gap:14px;justify-content:space-between;font-size:16px;text-align:left}
+.compose label{border-bottom:1px solid #0001;padding:10px 0;color:#6a6c73;justify-content:start}
+.compose label b{font-size:15px;font-weight:500;color:#201f23}.compose input{border:0;background:none;color:#111;outline:none;width:100%}
+.compose a{display:inline-block;background:#1077da;color:#fff;border-radius:20px;padding:9px 17px;text-align:center}
+.prefs .macBody{background:#eeeff5;gap:7px}
+.prefs .macBody button,.prefs .macBody label{background:white;border-radius:12px;justify-content:start;padding:15px 14px;font-size:17px}
+.prefs .macBody button:after{content:attr(data-value);color:#1873d5;margin-left:auto}
+.prefs h2{font-size:26px;letter-spacing:-1px;margin:15px 0}
+@container(max-width:650px){
+ .calendar .macBody{display:block}
+ .month,.agenda{padding:14px}
+ .days button{height:34px}
+ .agenda{min-height:227px}
+ .clock .macBody>div{justify-content:center}
+ .clock .macBody button{padding:9px 14px}
+ .notes .macBody aside{flex-direction:row;min-height:49px}
+ .macBody aside button{flex:none}
+}
+@container(max-width:910px){
+ .menubar [data-menu=go],.menubar i,#weekday{display:none}
+ .sensor{width:84px;height:29px}
+ #dock{padding:8px 9px 13px;gap:1.2cqw;border-radius:18px}
+ #dock button{width:7.7cqw;height:7.7cqw}
+ #dock [data-open=calendar] .calIcon{font-size:4cqw;gap:1px}
+ #dock [data-open=calendar] .calIcon small{font-size:1.34cqw}
+}
+@container(max-width:669px){
+ .menubar{padding:0 5px}
+ .menubar button{padding:0 6px}
+ .lights button:last-child{display:none}
+ #dock{display:grid;grid-template-columns:repeat(5,1fr);gap:3cqw;padding:3cqw 4cqw}
+ #dock button{width:min(12cqw,55px);height:min(12cqw,55px)}
+ #dock .running:after{bottom:-5px;width:4px;height:4px}
+ #dock [data-open=calendar] .calIcon{font-size:6.4cqw}
+ #dock [data-open=calendar] .calIcon small{font-size:2cqw}
+ #dock button:is(:hover,:focus-visible) span{transform:none}
+ #dock b{display:none}
+ .notes .macBody>div{min-height:238px}
+}
+/* Bound books */
+.book{opacity:0;width:1180px;height:790px;color:#282622;isolation:isolate;border-radius:9px;box-shadow:0 2px 6px #0004;background:#fcf8eb}
+.book:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:5;background:linear-gradient(90deg,#60462b0c,transparent 5% 42%,#3a271408 45%,#33210d29 49.6%,#1c140d54 49.99%,#fff9eb33 50.2%,#2713030d 51%,transparent 58% 95%,#3422130a)}
+.book nav{position:absolute;bottom:17px;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:0 33px;z-index:10}
+.book nav button,.readerTop button{display:grid;place-items:center;width:54px;height:54px;border:1px solid #35200e22;border-radius:50%;font-size:25px}
+.book button:hover{background:#8c573119}.book button svg{width:27px;height:27px}
+#pagenum,#edition{font:18px monospace;letter-spacing:2px;background:#f8f3e4;box-shadow:0 0 0 1px #412a151b;border-radius:4px;padding:7px 14px}
+#spread{width:100%;height:100%;display:flex;position:relative;touch-action:pan-y;perspective:2400px}
+.paperLeaf{position:relative;border-radius:9px;overflow:hidden;padding:61px 54px 96px;width:50%;height:100%;background:#fbf8ee;display:flex;flex-direction:column}
+.paperLeaf small{font:18px monospace;letter-spacing:1.4px;color:#a1321a}
+.paperLeaf h2{font:italic 61px/1.13 Georgia,serif;letter-spacing:-2.7px;margin:21px 0 27px}
+.paperLeaf footer{font:italic 21px Georgia,serif;color:#6a5f4f;padding-top:16px}
+.paperLeaf textarea,.inkText{width:100%;border:none;outline:0;resize:none;flex:1;min-height:0;background:repeating-linear-gradient(transparent 0 31px,#49351b22 31px 32px);font:23px/32px Georgia,serif;color:#243653;padding:0;user-select:text;-webkit-user-select:text;white-space:pre-wrap;overflow-wrap:anywhere;overscroll-behavior:contain}
+.paperLeaf textarea:focus{box-shadow:-2px 0 #dd463e55}
+.n1 textarea,.n1 .inkText,.n2 textarea,.n2 .inkText{font:19px/32px Menlo,Consolas,monospace;letter-spacing:-.3px}
+.ticket{display:flex;align-items:center;gap:24px;height:159px;margin-bottom:17px}
+.ticket img{height:100%;rotate:-5deg;box-shadow:1px 3px 7px #0004}
+.ticket span{font:bold italic 130px/1 Arial;letter-spacing:-11px;color:#df4026}
+.curl{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none;z-index:6}
+.strip{position:absolute;left:0;top:0;height:100%;transform-style:preserve-3d}
+.strip>.paperLeaf,.reverseInk{backface-visibility:hidden;position:absolute;top:0}
+.strip>.paperLeaf{clip-path:inset(0 var(--right) 0 var(--left))}
+.reverseInk{inset:0;overflow:hidden;transform:rotateY(180deg)}
+.reverseInk>.paperLeaf{position:absolute}
+.inkText{overflow:hidden}
+#bible{padding:0 0 86px;font-family:Georgia,serif;background-color:#fcf6e8}
+.readerTop{height:107px;display:flex;gap:15px;align-items:center;justify-content:center;padding:0 51px;border-bottom:1px solid #553a2022}
+.readerTop strong{font-size:43px;font-weight:400;letter-spacing:-2px;margin-right:auto}
+.readerTop select{font:23px Georgia,serif;color:inherit;background:transparent;border-radius:10px;padding:10px;cursor:pointer;border:1px solid #543d2926}
+#bookmarks{font-size:33px;color:#8d4321}
+#verses{height:calc(100% - 107px);display:grid;grid-template-columns:1fr 1fr;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;align-items:start;user-select:text;-webkit-user-select:text}
+#verses>div{padding:20px 51px}
+#verses p{font-size:calc(25px * var(--size,1));line-height:1.54;margin:0 0 11px}
+#verses p.marked{background:#ead59572}
+#verses button{display:inline-block;color:#a04b25;font:600 .74em Arial;vertical-align:super;padding:4px 9px 4px 0}
+#verses>p{grid-column:1/3;padding:55px 98px}
+@media(max-aspect-ratio:1/1),(max-width:950px) and (max-height:560px){
+ body.ready #surfaces :is(#laptop,#journal,#bible):not([inert]){
+  transform:none!important;inset:max(70px,env(safe-area-inset-top)) 9px max(13px,env(safe-area-inset-bottom));height:auto;width:auto;animation:reveal .34s ease-out;display:block
+ }
+ body.ready #laptop{border:4px solid #19191b;border-radius:18px}
+ .book:after{display:none}.book{box-shadow:0 5px 0 #ebdfc6,0 10px 0 #262624;border-radius:12px}
+ .book nav{bottom:8px;padding:0 16px}
+ .book nav button,.readerTop button{width:40px;height:40px;font-size:17px}
+ .book nav button svg{width:21px;height:21px}
+ #pagenum,#edition{font-size:12px;letter-spacing:1px}
+ #spread{overflow:hidden}
+ .paperLeaf{width:100%;padding:29px 23px 63px}
+ .paperLeaf small{font-size:13px}.paperLeaf h2{font-size:41px;margin:12px 0 20px}
+ .paperLeaf textarea{font-size:18px;line-height:27px;background:repeating-linear-gradient(transparent 0 26px,#49351b20 26px 27px)}
+ .paperLeaf.n1 textarea,.paperLeaf.n2 textarea{font-size:16px}
+ .paperLeaf footer{font-size:17px}
+ .ticket{height:92px}.ticket span{font-size:80px}
+ #bible{padding-bottom:57px}
+ .readerTop{height:67px;padding:0 14px;gap:7px}.readerTop strong{font-size:25px;letter-spacing:-1px}
+ .readerTop select{font-size:16px;padding:8px 4px;min-width:0}
+ #bookmarks{font-size:25px}
+ #verses{height:calc(100% - 67px);display:block}
+ #verses>div,#verses>p{padding:14px 23px 0}
+ #verses>div+div{padding-top:0}
+ #verses p{font-size:calc(18px * var(--size,1))}
+ .macWindow .macTitle{touch-action:manipulation}
+}
+@keyframes reveal{from{opacity:0;scale:.975}to{opacity:1;scale:1}}
+#phone .sourceBox{--font:16px}
+#phone .macBody{text-align:left}
+#phone :is(input,textarea){font-size:16px}
+@media(max-width:420px){
+ #bible .readerTop{padding:0 10px;gap:4px}
+ #bible .readerTop strong{font-size:22px}
+ #bible .readerTop button{flex:none}
+ #verses button{min-width:28px;padding:5px 5px 5px 0}
+ #identity{gap:6px}#identity strong{font-size:12px}#identity small{letter-spacing:0}
+ #hint{max-width:88%}
+ #hotspots button{width:45px;height:45px}
+ #index{padding:0 9px}
+ #palette{padding:7px;gap:1px;border-radius:24px}
+ #swatches{width:100%;justify-content:center}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .inside #identity{display:none}
+ body.ready #surfaces :is(#laptop,#journal,#bible):not([inert]){inset:5px max(8px,env(safe-area-inset-right)) 5px max(54px,env(safe-area-inset-left))}
+ .paperLeaf{padding:18px 25px 55px}
+ .paperLeaf h2{font-size:30px;margin:7px 0}
+ .ticket,.paperLeaf footer{display:none}
+ .intro{top:26%;left:8%}.intro h1{font-size:18vh;letter-spacing:-.07em}.intro p{font-size:4vh}.intro small{font-size:2.7vh}
+ #dock{display:flex;gap:1.25cqw;padding:6px 10px 11px}#dock button{width:min(7.1cqw,12vh);height:min(7.1cqw,12vh)}
+ #dock [data-open=calendar] .calIcon{font-size:4vh}
+ #hotspots button{width:37px;height:37px}#hotspots button:before,#hotspots button:after{inset:9px}
+ #hint{display:none}
+}
+@media(prefers-reduced-motion:reduce){.curl{display:none}}
+
+/* Apex GP */
+.game .macBody{container-type:size;isolation:isolate;font:600 16px/1.25 -apple-system,BlinkMacSystemFont,Arial,sans-serif;text-align:left;color:#fffaf4}
+.skyTrack{position:absolute;inset:0;background:radial-gradient(ellipse at 85% 37%,#fff6d1,transparent 24%),linear-gradient(#528bc2,#a9cde2 25%,#fff2d9 43%,#b6b197 45%,#546b51 49%)}
+.gridScreen{position:absolute;inset:0;z-index:4;display:grid;grid-template-columns:49% 1fr;color:#fff9ef;background:radial-gradient(circle at 100% 100%,#352829,transparent 56%),#18191d;overflow:auto}
+.raceArt{position:relative;overflow:hidden;clip-path:polygon(0 0,100% 0,84% 100%,0 100%);background:#ebd4b0}
+.raceArt:before{content:"";position:absolute;bottom:0;width:100%;height:147%;background:url(apex.jpg) center 86% / cover}
+.gridScreen>div:last-child{padding:6cqh 5cqw 6cqh 1cqw;align-self:center}
+.gridScreen small,.raceHUD small{display:block;letter-spacing:.17em;font-size:clamp(11px,1.33cqw,17px);color:#ff754b;font-weight:800}
+.gridScreen h2{font:italic 950 clamp(38px,7.35cqw,118px)/.99 Arial,sans-serif;margin:3cqh 0 2cqh;letter-spacing:-.075em}
+.gridScreen p{color:#e2dfd7;font-weight:450;font-size:clamp(15px,1.6cqw,23px);line-height:1.5;max-width:32em}
+.gridScreen button{display:inline-flex;min-height:48px;border-radius:8px;margin:7px 7px 0 0;padding:12px 22px;background:#ff552c;font-weight:750;font-size:clamp(16px,1.7cqw,24px);color:#190e0d}
+#restart{background:#fff2;color:inherit}
+.raceHUD,.raceNav,.readout,#driving,#trackMap,#countdown{position:absolute}
+.game .macBody:not(.racing)>:not(.gridScreen){visibility:hidden}
+.raceHUD,.raceNav,#driving,.readout{display:flex;align-items:center;border-radius:10px}
+.raceHUD{left:2.4cqw;top:3cqh;background:#101822df;padding:12px 18px;gap:2.4cqw;font-size:clamp(16px,2.5cqw,30px);font-variant-numeric:tabular-nums}
+.raceHUD small{font-size:clamp(9px,1.1cqw,14px);letter-spacing:.08em}
+.raceNav{right:2.4cqw;top:3cqh;gap:7px}
+.raceNav button,#driving button{color:#fff;background:#121824cd;box-shadow:inset 0 0 0 1px #fff3,0 3px 7px #0001;border-radius:14px;min-width:42px;height:42px;touch-action:none}
+#trackMap{right:2cqw;top:calc(3cqh + 52px);width:clamp(74px,13cqw,162px);pointer-events:none}
+.readout{background:#10141ce8;bottom:5cqh;gap:7px;align-items:baseline;font-style:italic;padding:7px 16px 13px;overflow:hidden;font-variant-numeric:tabular-nums;font-size:13px}
+#gear{color:#ff7954;font-size:18px}
+#kmh{font-size:clamp(28px,4cqw,53px)}
+#energy{position:absolute;bottom:0;left:0;height:6px;width:100%;transform-origin:left center;background:#48e4d6}
+#driving{left:2.4cqw;right:2.4cqw;bottom:4cqh;gap:1cqw;pointer-events:none}
+#driving button{pointer-events:auto;width:clamp(62px,10cqw,110px);height:clamp(54px,10cqh,76px);font-size:clamp(15px,1.8cqw,23px)}
+#driving button:nth-child(-n+2){font-size:43px;padding-bottom:5px}
+#driving button:nth-child(3){margin-left:auto;background:#912e22de}
+#driving button:last-child{background:#006d6aec}
+#driving button:active{scale:.95;box-shadow:inset 0 0 0 2px #fff}
+#countdown{font:italic 950 min(25cqw,30cqh) Arial;text-shadow:0 .04em 0 #ee401f,0 5px 20px #0006;pointer-events:none}
+@container(max-width:640px) and (min-height:420px){
+ .gridScreen{grid-template-columns:100%;grid-template-rows:37% 1fr}
+ .raceArt{clip-path:polygon(0 0,100% 0,100% 89%,0 100%)}
+ .raceArt:before{background-position:50% 74%}
+ .gridScreen>div:last-child{padding:17px 24px 25px}
+ .gridScreen h2{font-size:clamp(41px,15cqw,70px);margin:14px 0}
+ .gridScreen p{margin:10px 0}
+ .raceHUD{padding:9px 12px;gap:3.6cqw}
+ .readout{bottom:calc(7cqh + 64px)}
+ #driving{gap:2cqw}
+ #driving button{width:21cqw;height:60px}
+}
+@container(max-height:419px){
+ .gridScreen{grid-template-columns:40% 1fr}
+ .gridScreen p{margin:7px 0;font-size:14px}
+ .gridScreen h2{font-size:min(7cqw,15cqh);margin:8px 0}
+ .gridScreen button{padding:8px 13px;min-height:40px}
+ .raceHUD{padding:6px 10px;font-size:16px}
+ .readout{bottom:4cqh;padding:4px 12px 8px}
+ #kmh{font-size:24px}
+ #trackMap{max-height:31cqh;width:auto}
+}
+@container(max-width:530px){
+ .readout{bottom:calc(6cqh + 60px)}
+ .raceNav{gap:4px}
+ .raceNav button{min-width:38px;height:38px}
+ .raceHUD{font-size:15px;gap:12px}
+ #driving button{width:21cqw}
+}

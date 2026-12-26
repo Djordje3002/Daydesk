@@ -74,8 +74,8 @@ function shade(p,x,z,w,d,opacity=.6,y=.008){
 }
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(30,1,.38,95)
 const objects={},surfaces={},spots={},ray=new T.Raycaster()
-let renderer,hemi,sun,bulb,bounce,hinge,cover,steam,steamInk,screen,leafGroup
-let nightAmount=0,bookAmount=0,portrait=false,roomOK=false,touchMode=false
+let renderer,hemi,sun,bulb,bounce,hinge,steam,steamInk,screen
+let nightAmount=0,portrait=false,roomOK=false,touchMode=false
 const canvasArt=()=>texture($('#ink'))
 function item(name,x,z,yaw=0){
  const o=group(scene,x,0,z);o.rotation.y=yaw;o.userData.id=name;objects[name]=o;return o
@@ -223,37 +223,56 @@ function laptop(){
  cablePort(p,-2,-4.08)
  box(p,.32,.088,.15,.023,metal,-2.47,.12,-1.14)
 }
-function notebook(){
- const p=item('journal',-3.95,1.03,.195),w=2.33,h=3.13
- shade(p,0,.06,3.63,4.43,.65)
- const green=mat(0x163c34,.7),pages=mat(0xefe0bb)
- box(p,w,.08,h,.038,green,0,.052,0)
- box(p,w-.078,.156,h-.095,.03,pages,-.012,.15,0)
- for(let i=0;i<7;i++)box(p,w-.074,.005,h-.087,0,0xb6a885,-.013,.108+i*.017,0)
- box(p,.092,.011,.48,0,0xca4816,.66,.135,1.52)
- box(p,.088,.25,h-.04,.033,green,-w/2+.035,.158,0)
- cover=group(p,-w/2,.248,0)
- box(cover,w,.066,h,.032,green,w/2,0,0)
- const design=paint(768,1024,(g,w,h)=>{
-  g.fillStyle='#143c35';g.fillRect(0,0,w,h)
-  for(let i=0;i<120000;i++){g.fillStyle=random()>.5?'#fff2':'#0003';g.fillRect(random()*w,random()*h,2,1)}
-  g.fillStyle=g.strokeStyle='#f3cc8a';g.lineWidth=2
-  g.textAlign='center';g.font='24px Courier New';g.fillText('D. K.    /    VOL. 01',357,138)
-  g.font='italic 113px Georgia,serif';g.fillText('Field',351,300);g.fillText('Notes',353,401)
-  for(let i=0;i<24;i++){
-   g.beginPath()
-   for(let x=85;x<631;x+=3)g.lineTo(x,708+i*7-125*Math.abs(Math.sin(.006*x+i*.039))**3-51*Math.cos(x*.026)*Math.sin(i*.025+2)-12*Math.sin(x*.045+i*.12))
-   g.stroke()
+const covers={}
+function boundBook(id){
+ const holy=id==='bible'
+ const p=item(id,0,0),w=holy?1.86:1.82,h=holy?2.45:2.47,th=holy?.356:.186
+ const hide=mat(holy?0x45291e:0x212427,.71),paper=mat(holy?0xeac67e:0xf5edda,.8)
+ shade(p,0,.04,w*1.48,h*1.34,.68)
+ box(p,w,.067,h,.032,hide,0,.051,0)
+ box(p,w-.071,th-.078,h-.08,.023,paper,-.012,th/2+.038,0)
+ for(let i=0;i<7;i++)box(p,w-.069,.004,h-.077,0,holy?brass:0xbba994,-.01,.085+i*(th-.095)/7,0)
+ box(p,.08,.009,.46,0,holy?0x733422:0xe43c24,w*.28,.104,h/2-.038)
+ box(p,.087,th,h-.033,.032,hide,-w/2+.036,th/2+.022,0)
+ const lid=covers[id]=group(p,-w/2,th+.03,0)
+ box(lid,w,.055,h,.027,hide,w/2,0,0)
+ const wrap=paint(768,1024,(g,W,H)=>{
+  const grad=g.createLinearGradient(0,10,W,H)
+  grad.addColorStop(0,holy?'#583325':'#35393a');grad.addColorStop(1,holy?'#2a1814':'#111518')
+  g.fillStyle=grad;g.fillRect(0,0,W,H)
+  for(let i=0;i<51000;i++){
+   g.fillStyle=random()>.5?'#fff1':'#0002'
+   g.fillRect(random()*W,random()*H,random()*4+1,1.8)
   }
-  g.beginPath();g.arc(393,548,55,0,2*PI);g.fill()
-  g.font='22px Courier New';g.fillText('IDEAS  +  PROCESS',360,936)
+  g.strokeStyle=holy?'#d2ab66':'#aba79c85';g.lineWidth=2
+  g.setLineDash([5,5]);g.beginPath();g.roundRect(24,20,W-48,H-40,19);g.stroke();g.setLineDash([])
+  g.fillStyle=holy?'#f4d693':'#f4e9d5'
+  if(holy){
+   g.textAlign='center'
+   g.strokeRect(48,45,W-96,H-90);g.lineWidth=4;g.strokeRect(57,54,W-114,H-108)
+   g.fillRect(374,200,24,250);g.fillRect(306,271,160,23)
+   g.font='bold 84px Georgia,serif';g.fillText('Holy Bible',384,605)
+   g.font='28px Georgia,serif';g.fillText('K I N G   J A M E S',384,688)
+   g.font='italic 38px Georgia,serif';g.fillText('Proverbs',384,885)
+  }else{
+   g.font='bold 28px monospace';g.fillText('D. K.    /    Nº 01',86,123)
+   g.font='italic 113px Georgia,serif';g.fillText('Notes',76,278)
+   g.fillStyle='#ef553a';g.fillRect(86,324,75,8)
+   g.font='24px monospace';g.fillStyle='#e3dac9';g.fillText('BELGRADE    26',86,930)
+   g.save();g.translate(342,670);g.rotate(-.26)
+   g.lineWidth=10;g.lineCap='round';g.strokeStyle='#bcbcb5'
+   g.beginPath();g.moveTo(-215,75);g.lineTo(70,75);g.bezierCurveTo(200,75,230,5,237,-45)
+   g.bezierCurveTo(243,-101,171,-104,122,-139);g.bezierCurveTo(70,-174,72,-46,9,-47)
+   g.lineTo(-93,-47);g.bezierCurveTo(-117,-47,-95,16,-146,16);g.lineTo(-214,16);g.bezierCurveTo(-258,16,-258,75,-215,75);g.stroke()
+   g.fillStyle='#fd5837';g.fillRect(-128,61,31,28);g.restore()
+  }
  })
- face(cover,w-.034,h-.035,deco(design),w/2,.038,0)
- box(cover,.079,.085,h+.01,.018,0x0a211e,w-.214,0,0)
- box(cover,.032,.069,h-.042,.014,0x0d231d,.095,0,0)
- box(cover,w-.094,.019,h-.094,.009,pages,w/2,-.041,0)
- hotspot('journal',p,-.71,.32,1.12)
- surface('journal',p,w*2-.18,h-.14,-w/2,.309,0)
+ face(lid,w-.018,h-.021,deco(wrap),w/2,.033,0)
+ if(!holy)box(lid,.056,.081,h+.013,.014,0x161719,w-.183,0,0)
+ box(lid,.022,.064,h-.026,.01,hide,.081,0,0)
+ box(lid,w-.078,.021,h-.078,.008,paper,w/2,-.037,0)
+ hotspot(id,p,holy?.6:-.52,th+.112,.83)
+ surface(id,p,w*2-.139,h-.107,-w/2,th+.082,0)
 }
 function pencil(p,x,z,rot){
  const q=group(p,x,.073,z);q.rotation.x=PI/2;q.rotation.z=rot
@@ -352,48 +371,6 @@ function cup(){
  }))
  for(let i=0;i<3;i++)face(steam,.42,1.15,new T.MeshBasicMaterial({map:vapour,transparent:true,depthWrite:false,side:T.DoubleSide}),i*.17-.17,.51,0,-.48)
 }
-function plant(){
- const p=item('plant',5.62,-4.72)
- shade(p,.06,0,3.65,2.96,.67)
- cylinder(p,.806,.966,mat(0xd6b690,.75),0,.486,0,.622)
- cylinder(p,.788,.077,0x291c10,0,.977,0)
- ring(p,.799,.052,ivory,0,1.014,0)
- // One continuous ribbed surface avoids rendering dozens of overlapping rings.
- const ribs=[]
- for(let i=0;i<=52*3;i++){
-  const k=i/3
-  ribs.push([(.68+.0008*k)*(.95+k*.003)+(i%3?.019:.011),.106+.016*k])
- }
- turned(p,ribs,mat(0xe5c9a1))
- leafGroup=group(p,0,1,0)
- const greens=[0x355e33,0x3a6a46,0x547631,0x618538,0x1d472a,0x809441].map(c=>mat(c,.46,0,{side:T.DoubleSide}))
- for(let i=0;i<43;i++){
-  const geo=new T.PlaneGeometry(1,1,6,14),pos=geo.attributes.position
-  const size=.91+random()*.92,lean=.12+1.38*(i/43),w=.134+random()*.168
-  for(let j=0;j<pos.count;j++){
-   const u=pos.getX(j)*2,v=pos.getY(j)+.5
-   const across=u*w*Math.pow(Math.sin(PI*v**1.38),.67)
-   pos.setXYZ(j,across,v*size-size*.33*v**3-Math.abs(across)*.25,Math.sin(v*PI)*.28+across*across*2)
-  }
-  geo.computeVertexNormals()
-  const q=mesh(leafGroup,geo,greens[i%6],0,0,0);q.rotation.order='YXZ';q.rotation.set(lean,i*2.4,random()*.43-.22)
-  q.position.x=.43*Math.sin(i*2.4);q.position.z=.43*Math.cos(i*2.4)
- }
- merge(leafGroup);merge(p)
-}
-function photos(img){
- const p=item('gallery',-3.14,3.338,-.119)
- for(let i=0;i<2;i++){
-  const q=group(p,i*.976-.583,.023+i*.052,.035+i*.134)
-  q.rotation.y=i?-.07:.45
-  shade(q,0,.03,2.31,2.164,.48,-.012)
-  box(q,1.685,.034,1.68,.016,0xfff6e5)
-  const art=paint(520,436,(g)=>g.drawImage(img,i*img.width/2+10,i*img.height/2+10,img.width*.5-22,img.height*.5-21,0,0,520,436))
-  face(q,1.508,1.259,deco(art),0,.019,-.101)
-
- }
- hotspot('gallery',p,.919,.152,-.307)
-}
 function disk(){
  const p=item('arcade',1.24,3.568,-.197)
  shade(p,0,.03,2.32,2.34,.6)
@@ -403,43 +380,43 @@ function disk(){
  face(p,1.26,.839,deco(paint(600,400,(g)=>{
   g.fillStyle='#f8eccd';g.fillRect(0,0,600,400)
   for(let i=0;i<4;i++){g.fillStyle=['#213441','#237968','#faa32a','#ee4d18'][i];g.fillRect(0,248+32*i,600,32)}
-  g.fillStyle='#192729';g.font='bold italic 102px Arial';g.fillText('ARCADE',56,148);g.font='bold 32px monospace';g.fillText('01    /    SLIPSTREAM',68,211)
+  g.fillStyle='#192729';g.font='bold italic 102px Arial';g.fillText('ARCADE',56,148);g.font='bold 32px monospace';g.fillText('26    /    APEX GP',68,211)
  })),0,.119,-.251)
  hotspot('arcade',p,.581,.176,-.546)
 }
 function layout(){
  const ratio=innerWidth/innerHeight
- portrait=ratio<1.03;touchMode=ratio<=.76
+ portrait=ratio<1.03;touchMode=matchMedia('(max-aspect-ratio: 1/1), (max-width: 950px) and (max-height: 560px)').matches
  officeMat.position.z=portrait?-.02:.79
  officeMat.scale.setScalar(portrait?.94:1)
  stationery.visible=!portrait
  const settings=portrait?{
-  laptop:[0,-.01,0],journal:[-2.57,3.503,.11],sketch:[1.48,3.67,-.103],lamp:[-3.26,-3.6],timer:[-3.225,-1.43,.18],coffee:[3.113,-2.88,.12],phone:[3.109,.193,-.18],gallery:[-1.48,5.89],arcade:[1.095,5.859],plant:[3.73,-4.23]
+  laptop:[0,-.01,0],journal:[-1.95,3.21,.125],sketch:[1.48,3.67,-.103],lamp:[-3.26,-3.6],timer:[-3.225,-1.43,.18],coffee:[3.113,-2.88,.12],phone:[3.109,.193,-.18],bible:[-1.78,5.97,-.1],arcade:[.74,6.19,-.107]
  }:{
-  laptop:[0,.8,0],journal:[-3.95,1.03,.195],sketch:[3.79,1.78,-.143],lamp:[-5.96,-2.39],timer:[-3.697,-2.5,.14],coffee:[3.484,-1.803,.29],phone:[5.5,-1.04,-.25],gallery:[-3.14,3.338,-.119],arcade:[1.24,3.568,-.197],plant:[5.91,-3.84]
+  laptop:[0,.8,0],journal:[-4.12,1.14,.155],sketch:[3.79,1.78,-.143],lamp:[-5.96,-2.39],timer:[-3.697,-2.5,.14],coffee:[3.48,-1.368,.29],phone:[5.43,-.435,-.197],bible:[5.24,-3.11,-.14],arcade:[-2.08,3.34,.151]
  }
  for(const [k,[x,z,yaw]] of Object.entries(settings)){
   const obj=objects[k]
   obj.position.set(x,0,z);if(yaw!==undefined)obj.rotation.y=yaw
-  obj.scale.setScalar(portrait?({journal:.87,lamp:.68,timer:.64,coffee:.72,plant:.84,sketch:.888,phone:.89,gallery:.85,arcade:.85}[k]||1):1)
+  obj.scale.setScalar(portrait?({journal:.87,lamp:.68,timer:.64,coffee:.72,bible:.915,sketch:.888,phone:.89,arcade:.85}[k]||1):1)
  }
  camera.aspect=ratio;camera.updateProjectionMatrix()
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.8,Math.sqrt(3100000/innerWidth/innerHeight)))
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.68,Math.sqrt(2280000/innerWidth/innerHeight)))
  renderer.setSize(innerWidth,innerHeight)
  renderer.shadowMap.needsUpdate=true
 }
 async function buildRoom(){
- const [oak,prints,view]=await Promise.all(['oak.jpg','prints.jpg','skyline.jpg'].map(async src=>{const image=new Image();image.src=src;await image.decode();return image}))
+ const [oak,view]=await Promise.all(['oak.jpg','skyline.jpg'].map(async src=>{const image=new Image();image.src=src;await image.decode();return image}))
  renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'})
  $('#room').append(renderer.domElement)
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false
  hemi=new T.HemisphereLight(0xfff8f2,0xc5b8b8,1.85)
  sun=new T.DirectionalLight(0xffe7c0,2.12);sun.position.set(-5,8,-4);sun.castShadow=true
  Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:.04,far:29})
- sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00018;sun.shadow.normalBias=.017;sun.shadow.radius=5
+ sun.shadow.mapSize.set(1536,1536);sun.shadow.bias=-.00018;sun.shadow.normalBias=.017;sun.shadow.radius=5
  bounce=new T.DirectionalLight(0xdde8ff,.52);bounce.position.set(2,4,6)
  scene.add(hemi,sun,bounce)
- desk(oak);office(view);laptop();notebook();paper();mobile();clock();lamp();cup();plant();photos(prints);disk()
+ desk(oak);office(view);laptop();boundBook('journal');boundBook('bible');paper();mobile();clock();lamp();cup();disk()
  layout();roomOK=true
 }
 // Each DOM surface shares its physical object's projection, even during camera motion.
@@ -458,7 +435,7 @@ const cursor={x:0,y:0}, drift={x:0,y:0}
 let lastTick=0
 function drawRoom(ms,name,t,dark){
  const dt=Math.min(.075,(ms-lastTick)*.001);lastTick=ms
- const ease=1-Math.exp(-dt*4)
+ const ease=1-Math.exp(-dt*5.1)
  nightAmount+=(+dark-nightAmount)*(reduced.matches?1:ease)
  const n=nightAmount
  hemi.intensity=1.91-n*1.39;sun.intensity=2.14-n*1.93;bounce.intensity=.48+n*.23
@@ -470,8 +447,16 @@ function drawRoom(ms,name,t,dark){
  steam.children.forEach((s,i)=>{
   const k=(time*.39+i*.333)%1;s.position.y=k*.85+.401;s.position.x=Math.sin(k*6.28+i*3)*.17;s.material.opacity=Math.sin(PI*k)*.61
  })
- const opening=name==='journal'?Math.max(0,Math.min(1,(t-.12)*1.32)):0
- if(bookAmount!==opening){bookAmount=opening;cover.rotation.z=bookAmount*PI;renderer.shadowMap.needsUpdate=true}
+ for(const id of ['journal','bible']){
+  const lid=covers[id],k=name===id?Math.max(0,Math.min(1,(t-.18)/.76)):0
+  const tilt=k*k*(3-2*k)*PI
+  if(lid.rotation.z!==tilt){
+   lid.rotation.z=tilt
+   if(!k||k===1||!lid.userData.next||ms>=lid.userData.next){
+    renderer.shadowMap.needsUpdate=true;lid.userData.next=ms+48
+   }
+  }
+ }
  const portraitH=Math.max(12,8.43/camera.aspect)
  const ht=portrait?portraitH:Math.max(7.75,13.15/camera.aspect)
  const direction=portrait?55:41
@@ -483,7 +468,7 @@ function drawRoom(ms,name,t,dark){
  skyline.position.x=-drift.x*.48-Math.max(0,1-camera.aspect)*7
  skyline.material.color.setRGB(1-.93*n,1-.89*n,1-.73*n)
  for(const k of ['x','y'])drift[k]+=((reduced.matches?0:cursor[k])-drift[k])*ease
- const aim=V(drift.x*.165,portrait?.32:.75,(portrait?1.39:0)+drift.y*.16)
+ const aim=V(drift.x*.145,portrait?.32:.75,(portrait?1.39:0)+drift.y*.16)
  const rot=new T.Quaternion().setFromAxisAngle(V(0,1,0),drift.x*.038).multiply(new T.Quaternion().setFromAxisAngle(V(1,0,0),-(direction+drift.y*1.45)*rad))
  const dist=2*Math.tan(camera.fov*rad/2)
  let frameHeight=ht
@@ -493,18 +478,20 @@ function drawRoom(ms,name,t,dark){
  if(chosen && t>0){
   const {w,h,obj}=chosen
   const scale=obj.getWorldScale(V()).x
-  const cap=name==='phone'?.792:name==='timer'?.41:name==='sketch'?Math.min(.754,1-202/Math.max(innerHeight,460)):name==='laptop'?Math.min(.874,1-132/Math.max(520,innerHeight)):.793
+  const cap=name==='phone'?Math.min(.88,1-125/Math.max(420,innerHeight)):name==='timer'?.41:name==='sketch'?Math.min(.754,1-202/Math.max(innerHeight,460)):name==='laptop'?Math.min(.874,1-132/Math.max(520,innerHeight)):.793
   const f=scale*Math.max(w/(camera.aspect*(portrait?.92:.91)),h/cap)
   const focus=obj.getWorldPosition(V()),q=obj.getWorldQuaternion(new T.Quaternion())
   if(name==='timer')focus.add(V(0,.073,0))
-  aim.lerp(focus,t);rot.slerp(q,t)
-  frameHeight=ht+(f-ht)*t
+  // Move above the object before completing the push toward its surface.
+  const land=t*t*(3-2*t)
+  aim.lerp(focus,t+.075*Math.sin(PI*t));rot.slerp(q,.75*t+.25*land)
+  frameHeight=ht+(f-ht)*t+.14*Math.sin(PI*t)
  }
  camera.quaternion.copy(rot);camera.position.copy(aim).add(V(0,0,frameHeight/dist).applyQuaternion(rot))
  renderer.render(scene,camera)
  for(const [id,data] of Object.entries(surfaces)){
-  if(id==='journal'&&name!=='journal')continue
-  if(touchMode&&id===name&&document.body.classList.contains('ready')&&['laptop','journal'].includes(id)){data.el.style.visibility='';continue}
+  if((id==='journal'||id==='bible')&&name!==id)continue
+  if(touchMode&&id===name&&document.body.classList.contains('ready')&&['laptop','journal','bible'].includes(id)){data.el.style.visibility='';continue}
   if(id!==name&&chosen&&t>.94&&!(name==='laptop'&&id==='timer'&&!touchMode)){data.el.style.visibility='hidden';continue}
   data.el.style.visibility=''
   projectDOM(data)
@@ -525,4 +512,3 @@ function pick(e){
   if(a)return a.userData.id
  }
 }
-

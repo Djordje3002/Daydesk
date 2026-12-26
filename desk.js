@@ -1,7 +1,7 @@
 const inventory={
- laptop:['MacBook','Projects, Code, Notes and more'],journal:['Field notes','About me and my process'],sketch:['Sketchpad','Draw and save a sketch'],phone:['iPhone 18','Contact card · Concept'],arcade:['Slipstream','Play the arcade game'],gallery:['Art prints','Change the wallpaper'],timer:['Clock','Start a focus timer'],lamp:['Desk lamp','Switch the lighting'],coffee:['Coffee','Take a sip']
+ laptop:['MacBook','Projects, Code, Notes and more'],journal:['Notebook','Goals, code and maths'],sketch:['Sketchpad','Draw and save a sketch'],phone:['iPhone 18','Swipe to unlock your apps'],arcade:['Apex GP','Race an open-wheel car'],bible:['Holy Bible','Read the Book of Proverbs'],timer:['Clock','Start a focus timer'],lamp:['Desk lamp','Switch the lighting'],coffee:['Coffee','Take a sip']
 }
-icons.lamp=icons.sun
+icons.lamp=icons.sun;icons.bible=icons.bible||icons.journal
 let dark=read('mode')==='night',audioFX=false,audioContext,statusTimer,mode='',transition='',progress=0,from=0,to=0,started=0,pending='',appNext=null,previousFocus,coffeeCount=0
 const body=document.body,menu=$('#list')
 function notify(text){
@@ -51,14 +51,14 @@ function home(){
  sound(280)
  if(mode==='timer')showTimer=!!running||remaining!==duration
  if(mode==='sketch'&&!sketched)introPaper()
- sleepMac()
- ;['#palette','#gallery','#clocktools'].forEach(k=>$(k).hidden=true)
+ if(mode==='phone')lockPhone()
+ if(mode==='laptop'||mode==='phone')sleepMac()
+ ;['#palette','#clocktools'].forEach(k=>$(k).hidden=true)
  body.classList.remove('ready');$('#surfaces').inert=true
  animateTo(0)
 }
 function visit(id){
  if(!menu.hidden){toggleMenu(false);$('#index').focus({preventScroll:true})}
- if(id==='plant'){notify('Remember to water the plants.');return}
  if(id==='lamp'){$('#theme').click();return}
  if(id==='coffee'){
   coffeeCount++;sound(370)
@@ -81,6 +81,9 @@ function visit(id){
  body.dataset.mode=mode;body.classList.add('inside')
  $('#hotspots').inert=true
  $('#back').hidden=false;$('#back').focus({preventScroll:true})
+ if(mode==='phone')lockPhone()
+ if(mode==='journal')renderNotes()
+ if(mode==='bible')renderBible()
  if(mode==='timer'){showTimer=true;if(!running&&remaining===duration)setTimer(duration);tick()}
  if(mode==='sketch'&&!sketched){brush.clearRect(0,0,1200,1500);updateInk()}
  animateTo(1)
@@ -91,7 +94,6 @@ function settle(){
   body.classList.add('ready');$('#surfaces').inert=false
   $$('.surface').forEach(el=>el.inert=el.id!==mode)
   if(mode==='sketch')$('#palette').hidden=false
-  if(mode==='gallery')$('#gallery').hidden=false
   if(mode==='timer')$('#clocktools').hidden=false
   if(appNext)openApp(appNext)
   if(mode==='laptop')fitMac()
@@ -105,17 +107,17 @@ function settle(){
 // The only motion on a desk at rest is a fine wisp of steam.
 let activeUntil=0
 function frame(ms){
- if(roomOK&&!mode&&!transition&&!reduced.matches&&ms>activeUntil&&ms-lastTick<82&&
+ if(roomOK&&!mode&&!transition&&!reduced.matches&&ms>activeUntil&&ms-lastTick<64&&
     Math.abs(nightAmount-Number(dark))<.01&&Math.hypot(cursor.x-drift.x,cursor.y-drift.y)<.004){
   loop=requestAnimationFrame(frame)
   return
  }
  if(transition){
-  const duration=(to?1080:840)*Math.max(.24,Math.abs(to-from))
+  const duration=(to?1190:960)*Math.max(.24,Math.abs(to-from))
   const f=reduced.matches||!roomOK?1:Math.max(0,Math.min(1,(ms-started)/duration))
   progress=from+(to-from)*(f*f*f*(f*(f*6-15)+10))
   $('#shadow').style.setProperty('--focus',progress)
-  $('#journal').style.opacity=mode==='journal'?Math.min(1,Math.max(0,(progress-.81)*5.27)):0
+  for(const id of ['journal','bible'])$('#'+id).style.opacity=mode===id?Math.min(1,Math.max(0,(progress-.86)/.135)):0
   if(f===1)settle()
  }
  if(roomOK)drawRoom(ms,mode,progress,dark)
@@ -131,32 +133,40 @@ function compact(){
   el.style.setProperty('--fit',Math.max(.15,scale))
  }
 }
-window.addEventListener('resize',()=>{if(roomOK)layout();else compact();fitMac();wake()})
+window.addEventListener('resize',()=>{
+ if(roomOK)layout();else compact()
+ if(mode==='journal'&&$('#spread').querySelectorAll(':scope > .paperLeaf').length!==(singlePage()?1:2))renderNotes()
+ fitMac();wake()
+})
 reduced.addEventListener?.('change',wake)
 window.addEventListener('keydown',e=>{
  wake()
  if(e.defaultPrevented)return
  if(e.key==='Escape'){
   if(!menu.hidden){toggleMenu(false);$('#index').focus()}
+  else if(mode==='phone'&&phoneBack())return
   else if(mode==='laptop'&&macEscape())return
   else home()
   return
  }
- if(e.target.matches('input,textarea,[contenteditable]')||!menu.hidden)return
+ if(e.target.matches('input,textarea,select,[contenteditable]')||!menu.hidden)return
  if(!mode&&e.key.toLowerCase()==='i'){toggleMenu(true);return}
  if(transition)return
  const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0
  if(d&&mode==='journal')pages(d)
- if(d&&mode==='gallery')showPrint(d)
- if(game&&activeMac()==='game'&&(d||e.code==='Space')){e.preventDefault();if(d)game.steer(d);else if(!e.repeat)game.toggle()}
+ if(d&&mode==='bible')changeChapter(d)
+ if(game&&activeMac()==='game'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','Space'].includes(e.code)){
+  e.preventDefault();if(e.code==='Space'){if(!e.repeat)game.toggle()}else game.control(e.code,true)
+ }
  if(mode==='sketch'&&(e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('#undo').click()}
 })
-window.addEventListener('keyup',e=>{if(e.key.startsWith('Arrow'))game?.steer(0)})
+window.addEventListener('keyup',e=>game?.control(e.code,false))
 let hover=null
 window.addEventListener('pointermove',e=>{
  if(e.pointerType!=='mouse')return
  cursor.x=e.clientX/innerWidth*2-1;cursor.y=e.clientY/innerHeight*2-1
- const id=!mode&&e.target.closest('#room')?pick(e):null
+ if(mode)return
+ const id=e.target.closest('#room')?pick(e):null
  if(hover!==id){
   $('#hot-'+hover)?.classList.remove('hover');hover=id
   $('#hot-'+id)?.classList.add('hover');$('#room').style.cursor=id?'pointer':''
@@ -175,4 +185,3 @@ async function boot(){
  body.classList.add('loaded');wake()
 }
 boot()
-
