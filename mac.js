@@ -55,6 +55,7 @@ function syncMac(){
  desktop.classList.toggle('fills',!!currentWindow()?.classList.contains('max'))
 }
 function raise(w){
+ cancelMinimize(w)
  if(w.hidden||w!==currentWindow()||!w.style.zIndex){
   w.style.zIndex=++zOrder;w.hidden=false
  }
@@ -62,6 +63,7 @@ function raise(w){
 }
 function closeMac(w=currentWindow()){
  if(!w)return
+ cancelMinimize(w)
  const id=w.dataset.app
  if(id==='game')stopGame()
  if(w.cleanup)w.cleanup()
@@ -70,11 +72,12 @@ function closeMac(w=currentWindow()){
 }
 function minimize(w=currentWindow()){
  if(!w)return
- w.hidden=true
- syncMac()
+ minimizeToDock(w)
 }
 function sleepMac(){
  popover.hidden=true
+ $('#tileGuide').hidden=true
+ for(const w of windows.values())cancelMinimize(w)
  $('#laptop').classList.remove('immersive')
  for(const w of windows.values())w.hidden=true
  stopPreview()
@@ -112,6 +115,7 @@ function manipulate(el,w,resize=false){
   if(mode==='phone'||e.button||e.target.closest('button')||w.classList.contains('max')||narrowMac())return
   const r=desktop.getBoundingClientRect(),W=desktop.clientWidth,H=desktop.clientHeight
   const x=e.clientX,y=e.clientY,l=w.offsetLeft,t=w.offsetTop,a=w.offsetWidth,b=w.offsetHeight
+  let snap=null
   el.setPointerCapture(e.pointerId)
   el.onpointermove=m=>{
    if(!el.hasPointerCapture(m.pointerId))return
@@ -122,9 +126,18 @@ function manipulate(el,w,resize=false){
    }else{
     w.style.left=clamp(l+dx,0,W-a)+'px'
     w.style.top=clamp(t+dy,41,H-b)+'px'
+    const X=(m.clientX-r.left)*W/r.width,Y=(m.clientY-r.top)*H/r.height
+    snap=X<24?'left':X>W-24?'right':Y<47?'max':null
+    const guide=$('#tileGuide')
+    guide.hidden=!snap
+    guide.dataset.edge=snap||''
    }
   }
-  el.onlostpointercapture=()=>{el.onpointermove=null}
+  el.onpointerup=()=>{
+   if(snap==='max')maximize(w)
+   else if(snap)tileMac(snap==='left'?0:1)
+  }
+  el.onlostpointercapture=()=>{el.onpointermove=null;$('#tileGuide').hidden=true}
  }
 }
 function openApp(id){
@@ -139,6 +152,7 @@ function openApp(id){
   $('#device').classList.add('inApp')
  }
  let w=windows.get(id)
+ if(!handheld&&(!w||w.hidden))dockLaunch(id)
  if(!w){
   w=document.createElement('section')
   const [name,,title]=catalog[id]
@@ -274,7 +288,7 @@ function spotlight(){
  field.onkeydown=e=>{if(e.key==='Enter')results.querySelector('button')?.click()}
  field.oninput();field.focus({preventScroll:true})
 }
-function showDesktop(){for(const w of windows.values())w.hidden=true;syncMac()}
+function showDesktop(){for(const w of windows.values()){cancelMinimize(w);w.hidden=true}syncMac()}
 function tileMac(side){
  const w=currentWindow()
  if(!w||narrowMac())return
@@ -285,38 +299,53 @@ function tileMac(side){
 }
 desktop.addEventListener('contextmenu',e=>{
  if(e.target.closest('.macWindow'))return
- e.preventDefault();macMenu('view')
+ e.preventDefault()
+ const app=e.target.closest('[data-open]')?.dataset.open
+ if(app)dockMenu(app,e)
+ else{macMenu('view');positionMenu(e)}
 })
 function macMenu(key){
  if(!popover.hidden&&popover.dataset.key===key){popover.hidden=true;return}
  game?.pause()
  popover.dataset.key=key;popover.hidden=false
  popover.className=''
+ popover.style.left='';popover.style.top=''
  const launch=id=>[catalog[id][0],()=>openApp(id),catalog[id][1]]
  if(key==='search')return spotlight()
- if(key==='settings'){
-  popover.className='rightPanel'
-  actionMenu([[dark?'Daylight':'Night mode',()=>$('#theme').click(),dark?'sun':'moon'],[audioFX?'Mute sound':'Enable sounds',()=>$('#audio').click(),audioFX?'mute':'audio'],launch('prints')])
-  const l=document.createElement('label')
-  l.innerHTML='Display brightness<input type="range" min="50" max="115" aria-label="Display brightness">'
-  const slider=l.lastElementChild;slider.value=desktop.dataset.brightness||100
-  slider.oninput=()=>{desktop.dataset.brightness=slider.value;desktop.style.filter='brightness('+slider.value+'%)'}
-  popover.append(l)
- }else if(key==='calendar'){
-  popover.className='rightPanel';actionMenu([launch('calendar'),launch('clock'),['Start a focus session',()=>visit('timer'),'timer']])
-  const label=document.createElement('p');label.textContent=today.format(new Date())+' · Belgrade';popover.prepend(label)
+ if(key==='settings')return controlCenter()
+ if(key==='calendar')return todayPanel()
+ if(key==='windows'){
+  const apps=[...windows.values()].sort((a,b)=>b.style.zIndex-a.style.zIndex)
+  const list=apps.map(w=>[catalog[w.dataset.app][0]+(w.hidden?'  ·  Minimized':''),()=>openApp(w.dataset.app),catalog[w.dataset.app][1]])
+  if(currentWindow()){
+   list.unshift(['Minimize',()=>minimize()],['Show desktop',showDesktop])
+   if(!narrowMac())list.unshift(['Tile left',()=>tileMac(0)],['Tile right',()=>tileMac(1)],['Zoom',()=>maximize()])
+  }
+  actionMenu(list.length?list:[launch('work'),launch('code'),launch('notes')])
  }else if(key==='about'){
-  actionMenu([['About Djordje',()=>openApp('mail'),'laptop'],['Browse projects',()=>openApp('work'),'folder'],['Settings',()=>openApp('prefs'),'controls'],['Show desktop',showDesktop,'laptop'],['Back to desk',()=>home(),'left']])
+  actionMenu([['About this Mac',systemPanel,'laptop'],['About Djordje',()=>openApp('mail'),'laptop'],['Browse projects',()=>openApp('work'),'folder'],['Settings',()=>openApp('prefs'),'controls'],['Show desktop',showDesktop,'laptop'],['Back to desk',()=>home(),'left']])
  }else if(key==='apps')actionMenu(Object.keys(catalog).map(launch))
  else if(key==='file')actionMenu([['Open portfolio code',()=>openApp('code'),'code'],launch('compose'),launch('notes'),['Close window',()=>closeMac(),'x']])
  else if(key==='go')actionMenu([launch('work'),launch('terminal'),launch('prefs'),['Open notebook',()=>visit('journal'),'journal'],['Draw on paper',()=>visit('sketch'),'sketch'],['Book of Proverbs',()=>visit('bible'),'bible']])
- else if(key==='view')actionMenu([[$('#laptop').classList.contains('immersive')?'Exit large display':'Larger display',toggleWorkspace,'expand'],launch('prints'),...(currentWindow()?[['Minimize window',()=>minimize()],...(narrowMac()?[]:[['Zoom window',()=>maximize()],['Tile left',()=>tileMac(0)],['Tile right',()=>tileMac(1)]])]:[])])
+ else if(key==='view')actionMenu([[$('#laptop').classList.contains('immersive')?'Exit large display':'Larger display',toggleWorkspace,'expand'],launch('prints'),[$('#deskWidgets').hidden?'Show widgets':'Hide widgets',toggleWidgets,'grid'],...(currentWindow()?[['Minimize window',()=>minimize()],...(narrowMac()?[]:[['Zoom window',()=>maximize()],['Tile left',()=>tileMac(0)],['Tile right',()=>tileMac(1)]])]:[])])
 }
 desktop.addEventListener('click',e=>{
  const target=e.target.closest('[data-menu],[data-open]')
- if(target?.dataset.open)return openApp(target.dataset.open)
- if(target?.dataset.menu)return macMenu(target.dataset.menu)
- if(!popover.contains(e.target))popover.hidden=true
+ if(target?.dataset.open){
+  openApp(target.dataset.open)
+  if(target.closest('#deskWidgets')&&target.dataset.open==='calendar')currentWindow().selectToday()
+  return
+ }
+ if(target?.dataset.menu){
+  const key=target.dataset.menu
+  macMenu(key)
+  if(!popover.hidden&&!['search','calendar','settings'].includes(key)){
+   const desk=desktop.getBoundingClientRect(),rect=target.getBoundingClientRect()
+   popover.style.left=clamp((rect.left-desk.left)*desktop.clientWidth/desk.width,7,desktop.clientWidth-popover.offsetWidth-7)+'px'
+  }
+  return
+ }
+ if(!e.composedPath().includes(popover))popover.hidden=true
 })
 window.addEventListener('keydown',e=>{
  if(mode!=='laptop'||!body.classList.contains('ready')||!menu.hidden)return

@@ -183,7 +183,15 @@ function laptop(){
  box(p,1.985,.014,1.09,.006,edge,0,.195,.917)
  box(p,1.959,.015,1.065,.007,silver,0,.201,.917)
  box(p,.83,.052,.039,.014,edge,0,.174,1.545)
- const keys=group(p),keyMat=mat(0x202129,.37),labels=paint(2048,790,(g)=>{
+ // Polished rim around the trackpad and the recessed opening lip.
+ box(p,1.83,.003,.009,.001,mat(0xf3f4f7,.21,.5),0,.209,1.445)
+ box(p,.77,.014,.015,.005,mat(0x3d4146,.48),0,.171,1.565)
+ for(const s of [-1,1]){
+  box(p,.021,.023,2.77,.008,silver,s*2.345,.17,0)
+  box(p,.22,.095,.11,.028,edge,s*2.052,.204,-1.426)
+  for(let j=0;j<3;j++)box(p,.056,.014,.012,.003,black,s*(1.93+j*.1),.094,1.542)
+ }
+ const keys=group(p),keyMat=mat(0x1b1c21,.39),labels=paint(2048,790,(g)=>{
   const rows=['esc ☀ ◌ ▥ ⌕ ◉ ◐ ⏮ ▷ ⏭ ◁ − + ●','~ 1 2 3 4 5 6 7 8 9 0 – + delete','tab Q W E R T Y U I O P [ ] |','caps A S D F G H J K L : " return','shift Z X C V B N M , . / shift','fn ⌃ ⌥ ⌘ _ ⌘ ⌥ ◀ ▲ ▼ ▶']
   const lengths=[[1.4],[1,1,1,1,1,1,1,1,1,1,1,1,1,1.7],[1.5],[1.8,1,1,1,1,1,1,1,1,1,1,1,1.8],[2.2,1,1,1,1,1,1,1,1,1,1,2.2],[1,1,1,1.25,5.4,1.25,1,.7,.7,.7,.7]]
   rows.forEach((row,i)=>{
@@ -192,6 +200,8 @@ function laptop(){
    names.forEach((k,j)=>{
     let w=weights[j]/sum
     box(keys,w*4.126-.026,.063,.228,.028,keyMat,(x+w/2-.5)*4.126,.228,-.49+((i+.5)/6-.5)*1.552)
+    if(i===3&&j===0){g.fillStyle='#787984';g.beginPath();g.arc(28,(i+.5)*790/6,6,0,2*PI);g.fill()}
+    if(i===3&&(k==='F'||k==='J')){g.fillStyle='#a3a4ac';g.fillRect((x+w/2)*2048-14,(i+.5)*790/6+39,28,3)}
     g.fillStyle='#eae9ec';g.textAlign='center';g.font=(k.length>1?26:i?39:32)+'px Arial'
     if(k!=='_')g.fillText(k,(x+w/2)*2048,(i+.5)*790/6+11)
     x+=w
@@ -213,6 +223,11 @@ function laptop(){
  for(const s of [-1,1]){
   for(let j=0;j<2;j++)box(p,.013,.047,.131,.006,black,s*2.357,.115,-.76+.267*j)
   box(p,.013,.048,.35,.006,black,s*2.357,.115,.014)
+  for(let j=0;j<2;j++)box(p,.014,.016,.096,.004,edge,s*2.36,.115,-.76+.267*j)
+  if(s===1){
+   const port=cylinder(p,.031,.015,black,2.36,.112,.447)
+   port.rotation.z=PI/2
+  }
  }
  cylinder(p,.099,.009,mat(0x15171b,.19),1.92,.263,-1.138)
  ring(p,.089,.005,metal,1.92,.271,-1.138)
@@ -456,6 +471,12 @@ function drawRoom(ms,name,t,dark){
     renderer.shadowMap.needsUpdate=true;lid.userData.next=ms+48
    }
   }
+ }
+ // The lid opens the last few degrees as the camera approaches the screen.
+ const tiltLid=-.405+(name==='laptop'?.133*t:0)
+ if(hinge.rotation.x!==tiltLid){
+  hinge.rotation.x=tiltLid
+  if(t===1||t===0)renderer.shadowMap.needsUpdate=true
  }
  const portraitH=Math.max(12,8.43/camera.aspect)
  const ht=portrait?portraitH:Math.max(7.75,13.15/camera.aspect)

@@ -160,17 +160,6 @@
 .reverseInk{inset:0;overflow:hidden;transform:rotateY(180deg)}
 .reverseInk>.paperLeaf{position:absolute}
 .inkText{overflow:hidden}
-#bible{padding:0 0 86px;font-family:Georgia,serif;background-color:#fcf6e8}
-.readerTop{height:107px;display:flex;gap:15px;align-items:center;justify-content:center;padding:0 51px;border-bottom:1px solid #553a2022}
-.readerTop strong{font-size:43px;font-weight:400;letter-spacing:-2px;margin-right:auto}
-.readerTop select{font:23px Georgia,serif;color:inherit;background:transparent;border-radius:10px;padding:10px;cursor:pointer;border:1px solid #543d2926}
-#bookmarks{font-size:33px;color:#8d4321}
-#verses{height:calc(100% - 107px);display:grid;grid-template-columns:1fr 1fr;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;align-items:start;user-select:text;-webkit-user-select:text}
-#verses>div{padding:20px 51px}
-#verses p{font-size:calc(25px * var(--size,1));line-height:1.54;margin:0 0 11px}
-#verses p.marked{background:#ead59572}
-#verses button{display:inline-block;color:#a04b25;font:600 .74em Arial;vertical-align:super;padding:4px 9px 4px 0}
-#verses>p{grid-column:1/3;padding:55px 98px}
 @media(max-aspect-ratio:1/1),(max-width:950px) and (max-height:560px){
  body.ready #surfaces :is(#laptop,#journal,#bible):not([inert]){
   transform:none!important;inset:max(70px,env(safe-area-inset-top)) 9px max(13px,env(safe-area-inset-bottom));height:auto;width:auto;animation:reveal .34s ease-out;display:block
@@ -188,14 +177,6 @@
  .paperLeaf.n1 textarea,.paperLeaf.n2 textarea{font-size:16px}
  .paperLeaf footer{font-size:17px}
  .ticket{height:92px}.ticket span{font-size:80px}
- #bible{padding-bottom:57px}
- .readerTop{height:67px;padding:0 14px;gap:7px}.readerTop strong{font-size:25px;letter-spacing:-1px}
- .readerTop select{font-size:16px;padding:8px 4px;min-width:0}
- #bookmarks{font-size:25px}
- #verses{height:calc(100% - 67px);display:block}
- #verses>div,#verses>p{padding:14px 23px 0}
- #verses>div+div{padding-top:0}
- #verses p{font-size:calc(18px * var(--size,1))}
  .macWindow .macTitle{touch-action:manipulation}
 }
 @keyframes reveal{from{opacity:0;scale:.975}to{opacity:1;scale:1}}
@@ -203,10 +184,6 @@
 #phone .macBody{text-align:left}
 #phone :is(input,textarea){font-size:16px}
 @media(max-width:420px){
- #bible .readerTop{padding:0 10px;gap:4px}
- #bible .readerTop strong{font-size:22px}
- #bible .readerTop button{flex:none}
- #verses button{min-width:28px;padding:5px 5px 5px 0}
  #identity{gap:6px}#identity strong{font-size:12px}#identity small{letter-spacing:0}
  #hint{max-width:88%}
  #hotspots button{width:45px;height:45px}

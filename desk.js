@@ -52,6 +52,7 @@ function home(){
  if(mode==='timer')showTimer=!!running||remaining!==duration
  if(mode==='sketch'&&!sketched)introPaper()
  if(mode==='phone')lockPhone()
+ if(mode==='bible')closeReader()
  if(mode==='laptop'||mode==='phone')sleepMac()
  ;['#palette','#clocktools'].forEach(k=>$(k).hidden=true)
  body.classList.remove('ready');$('#surfaces').inert=true
@@ -95,6 +96,7 @@ function settle(){
   $$('.surface').forEach(el=>el.inert=el.id!==mode)
   if(mode==='sketch')$('#palette').hidden=false
   if(mode==='timer')$('#clocktools').hidden=false
+  if(mode==='bible')renderBible()
   if(appNext)openApp(appNext)
   if(mode==='laptop')fitMac()
  }else{
@@ -154,7 +156,10 @@ window.addEventListener('keydown',e=>{
  if(transition)return
  const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0
  if(d&&mode==='journal')pages(d)
- if(d&&mode==='bible')changeChapter(d)
+ if(mode==='bible'){
+  const dir=d||(e.key==='PageDown'?1:e.key==='PageUp'?-1:0)
+  if(dir){e.preventDefault();turnBible(dir)}
+ }
  if(game&&activeMac()==='game'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','Space'].includes(e.code)){
   e.preventDefault();if(e.code==='Space'){if(!e.repeat)game.toggle()}else game.control(e.code,true)
  }

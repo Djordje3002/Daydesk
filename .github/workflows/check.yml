@@ -1,0 +1,23 @@
+name: Daydesk browser checks
+on:
+  push:
+    branches: [main]
+    paths: ['*.js', '*.css', 'index.html', 'tests/**', '.github/workflows/check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test desktop and mobile interactions
+        run: |
+          npm install --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.56.1
+          python3 -m http.server 8000 --bind 127.0.0.1 >/dev/null 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          node tests/desk.mjs

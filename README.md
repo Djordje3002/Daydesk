@@ -27,7 +27,7 @@ Select the **iPhone 18** on the desk and swipe up on its lock screen. Open **Not
 | Change the wallpaper | Open Photos, or Settings → Change wallpaper | Open Photos from the Dock or View menu |
 | Leave | **Back to desk** | **Back to desk** |
 
-Press **⌘ K** or **Ctrl K** for search. **Esc** steps back through the active view. The desktop has resizable windows, a larger display mode and a Control Center. Narrow screens use one app at a time.
+Press **⌘ K** or **Ctrl K** for search. **Esc** steps back through the active view. Drag a title bar against the left or right edge to snap the window into place, or to the top to fill the display. Right-click a Dock icon for app controls. Open **Window** or press **F3** to see running apps. Use **View** to hide the clock and calendar widgets, or click **Control Center** to adjust brightness, lighting, focus and sound. Narrow screens use one app at a time.
 
 ### Twelve apps on both screens
 
@@ -47,7 +47,7 @@ Click an object, choose its **+** marker or use the **Index**. Press **I** at th
 | Object | Try this |
 | --- | --- |
 | Notebook | Open the charcoal cover. Edit goals, Python, calculus or racing notes. Turn pages with the arrows, swipe or use the keyboard. Phones show one page at a time. |
-| Holy Bible | Read all 31 chapters of Proverbs in the King James Version. Select a chapter, change the type size with **Aa**, tap verse numbers to bookmark them and open **☆** to review your saved verses. |
+| Holy Bible | Read all 31 chapters of Proverbs in the King James Version. Drag a page by its outer margin, tap the edge, swipe on mobile or use the arrow keys. Short drags settle back. Select a chapter, change type size with **Aa**, tap verse numbers to bookmark them and open **☆** to review your saved verses. |
 | Sketchpad | Draw with a finger, pen or mouse. Use six ink colours, adjust the stroke width, erase, undo or export a PNG. |
 | Clock | Start a 25-minute focus session or five-minute break. |
 | Lamp and coffee | Switch the office to warm night lighting or take a sip. |
@@ -58,7 +58,15 @@ Click an object, choose its **+** marker or use the **Index**. Press **I** at th
 
 Open the orange disk on the desk or choose **Apex GP** on either device. Use the first lap to learn the corners, then change the chase camera and try to beat your time.
 
-Race four computer drivers on an original closed circuit. The car accelerates automatically. Brake before a bend, steer into it and save the rechargeable boost for a straight. The timing display tracks position, lap and race time. Your fastest lap stays in this browser.
+Pick a city and race four computer drivers for three laps. These are original street circuits inspired by each location.
+
+| Circuit | Setting | Driving line |
+| --- | --- | --- |
+| Las Vegas · 1.75 km | Night, neon hotels and a glowing observation wheel | Carry speed through sweeping corners and boost down the straights. |
+| Singapore · 1.84 km | Twilight, a bayfront skyline and a floodlit bridge | Brake early before the linked corners and leave room for the exit. |
+| Monaco · 1.68 km | Daylight, yachts, waterfront apartments and a tunnel | Slow down for tight turns and accelerate as the steering straightens. |
+
+The car accelerates automatically. Brake before a bend, steer into it and save the rechargeable boost for a straight. The timing display tracks position, lap and race time. Look for a turn arrow and a recommended entry speed. A red **BRAKE** cue means you are approaching too quickly. Excess speed makes the car run wide and lose grip. The timing screen keeps a separate personal best for each city. Pause and choose **Change circuit** to return to the map selector.
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |
@@ -95,12 +103,12 @@ The laptop, books and phone are HTML controls projected into the 3D scene. Both 
 | [scene.js](scene.js) | Office geometry, materials, lighting, cameras, hit testing and HTML projection |
 | [desk.js](desk.js) | Navigation, focus, keyboard input, lighting and sound effects |
 | [apps.js](apps.js) | Project data, icons, clock, sketchpad and wallpaper assets |
-| [mac.js](mac.js) · [mac.css](mac.css) | Shared app windows, desktop, Finder, Notes, Terminal and search |
+| [mac.js](mac.js) · [desktop.js](desktop.js) · [mac.css](mac.css) | Shared app windows, desktop, Finder, Notes, Terminal and search |
 | [devices.js](devices.js) | Handset gestures and widgets, Calculator, Calendar, Clock, Mail and Settings |
 | [editor.js](editor.js) | Editable web project, sandboxed preview and single-file export |
-| [books.js](books.js) · [proverbs.js](proverbs.js) | Journal entries, page turns, chapter navigation and verse data |
-| [apex.js](apex.js) | Circuit geometry, vehicles, AI drivers, input and race simulation |
-| [desk.css](desk.css) · [studio.css](studio.css) | Responsive layout, handset, books, game and reduced motion |
+| [books.js](books.js) · [reader.js](reader.js) · [proverbs.js](proverbs.js) | Journal entries, page turns, chapter navigation and verse data |
+| [apex.js](apex.js) · [circuits.js](circuits.js) | Circuit geometry, vehicles, AI drivers, input and race simulation |
+| [desk.css](desk.css) · [studio.css](studio.css) · [details.css](details.css) | Responsive layout, handset, books, game and reduced motion |
 | [index.html](index.html) | Semantic controls and display surfaces |
 | [three.min.js](three.min.js) | Locally bundled Three.js r188 subset and geometry utilities, under the [MIT license](THREE-LICENSE.txt) |
 
@@ -116,6 +124,17 @@ python3 -m http.server 8000
 
 Open [localhost on port 8000](http://localhost:8000/). There is no build step, package install or API key. GitHub Pages serves the root of `main`. All runtime assets use relative URLs.
 
+### Browser checks
+
+With the local server running and Chrome installed, use Node.js 20 or newer in a second terminal at the repository root.
+
+```sh
+npm install --no-save --ignore-scripts playwright-core@1.56.1
+node tests/desk.mjs
+```
+
+The checks open an isolated browser session and exercise the Bible, window controls, each circuit and the phone layout.
+
 ### Personalise
 
 - Change `links` and `projects` in [apps.js](apps.js), then update the name and contact card in [index.html](index.html) and [mac.js](mac.js).
@@ -129,7 +148,7 @@ The devices are browser simulations. The phone unlock gesture is part of the int
 
 Notes, code, plans, email drafts, sketches, reading preferences, bookmarks, lap records, lighting and wallpaper choices use this browser’s local storage. Other visitors see the starter content. Export important work before clearing site data. Audio effects are opt-in and the interface respects reduced motion.
 
-The skyline, oak texture, wallpaper illustrations and [Apex racing print](apex.jpg) were generated for Daydesk. The local reader uses [Proverbs from aruljohn/Bible-kjv](https://github.com/aruljohn/Bible-kjv/blob/master/Proverbs.json). Apex GP uses an original circuit and fictional liveries.
+The skyline, oak texture, wallpaper illustrations and [Apex racing print](apex.jpg) were generated for Daydesk. The local reader uses [Proverbs from aruljohn/Bible-kjv](https://github.com/aruljohn/Bible-kjv/blob/master/Proverbs.json). Apex GP uses original circuits and fictional liveries.
 
 [![Four alternate wallpapers in Photos](prints.jpg)](https://djordje3002.github.io/Daydesk/)
 

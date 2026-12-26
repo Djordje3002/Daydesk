@@ -1,33 +1,9 @@
 // Apex GP — closed course, measured in metres. Forward is local -Z.
-function createCircuit(){
- const path=new T.CatmullRomCurve3([
-  [0,125],[0,-72],[19,-167],[84,-198],[146,-174],[153,-103],
-  [83,-21],[107,27],[240,10],[306,65],[270,155],[215,214],
-  [163,194],[112,157],[39,208],[5,184]
- ].map(([x,z])=>V(x,0,z)),true)
- path.arcLengthDivisions=1400
- const length=path.getLength(),n=Math.round(length/2)
- const points=Array.from({length:n},(_,i)=>{
-  const p=path.getPointAt(i/n),t=path.getTangentAt(i/n)
-  return {x:p.x,z:p.z,dx:t.x,dz:t.z}
- })
- function sample(d,lane=0){
-  const q=((d%length+length)%length)*n/length,i=Math.floor(q),f=q-i
-  const a=points[i],b=points[(i+1)%n]
-  const dx=a.dx+(b.dx-a.dx)*f,dz=a.dz+(b.dz-a.dz)*f
-  return {x:a.x+(b.x-a.x)*f-dz*lane,z:a.z+(b.z-a.z)*f+dx*lane,dx,dz,angle:Math.atan2(-dx,-dz)}
- }
- function bend(d){
-  const a=sample(d),b=sample(d+20)
-  return (a.dx*b.dz-a.dz*b.dx)/20
- }
- return {length,n,points,sample,bend}
-}
-function makeArena(cv,course){
- const gpu=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,powerPreference:'high-performance'})
- const world=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.09,490)
- const day=new T.HemisphereLight(0xfff6ea,0xa2b8d2,1.75)
- const sunLight=new T.DirectionalLight(0xfff3e3,2.6)
+function makeArena(cv,course,gpu){
+ const city=course.city,daylight=city.key==='monaco'
+ const world=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.09,800)
+ const day=new T.HemisphereLight(daylight?0xfff6ea:0xd4d9ff,0xa2b8d2,1.75)
+ const sunLight=new T.DirectionalLight(daylight?0xfff3e3:0xffddfa,daylight?2.6:1.9)
  sunLight.position.set(-3,7,-4)
  world.add(day,sunLight)
  // Static course and grandstands share one vertex-colour buffer.
@@ -45,18 +21,18 @@ function makeArena(cv,course){
   quad(point(d,x1,y1),point(d,x2,y2),point(d+h,x2,y2),point(d+h,x1,y1),color)
  }
  const snow=0xfff9e9,red=0xe44028,navy=0x122737
- quad([-500,-.3,-600],[700,-.3,-600],[700,-.3,600],[-500,-.3,600],0x65735d)
+ quad([-500,-.3,-600],[700,-.3,-600],[700,-.3,600],[-500,-.3,600],daylight?0x499eb8:0x282539)
  for(let i=0;i<n;i++){
   const d=i*step
-  strip(d,step,-7,7,0,0,i%4===0?0x4d5156:0x4f5358)
+  strip(d,step,-7,7,0,0,daylight?(i%4===0?0x56585d:0x585a60):(i%4===0?0x32323f:0x343541))
   for(const side of [-1,1]){
    const band=(a,b,y,y2,tint)=>strip(d,step,a*side,b*side,y,y2,tint)
-   band(2.1,2.68,.006,.006,0x484c51);band(4,4.48,.005,.005,0x494d52)
+   band(2.1,2.68,.006,.006,daylight?0x4e5156:0x2e2e3a);band(4,4.48,.005,.005,daylight?0x4e5156:0x2e2e3a)
    band(6.77,7.03,.015,.015,snow)
    band(7,7.85,0,.082,i%4<2?red:snow)
-   band(7.85,11.2,.02,.02,0x218c8f);band(9.25,9.48,.03,.03,0xafd6c6)
+   band(7.85,11.2,.02,.02,city.kerb);band(9.25,9.48,.03,.03,0xafd6c6)
    band(11,11,0,1.19,Math.floor(i/9)%2?navy:0xe3dfd7)
-   band(11,11,1.19,1.36,red);band(11,11.35,1.36,1.36,0xb0b4b9)
+   band(11,11,1.19,1.36,daylight?red:city.hue);band(11,11.35,1.36,1.36,0xb0b4b9)
    if(i%4===0)strip(d,.12,side*11.21,side*11.21,1.34,3.68,0x3b434e)
    for(const y of [1.85,2.75,3.6])band(11.22,11.22,y,y+.055,0x454d55)
    if(i%8===0)strip(d,4,side*6,side*6.14,.018,.018,0xe6dfda)
@@ -76,7 +52,7 @@ function makeArena(cv,course){
     strip(d,step-.15,13.91,13.91,4.32,7.56,0x21404e)
     strip(d,step-.26,13.95,13.95,.11,3.9,0x222830)
     band(13,14,7.91,7.91,0x29364c)
-   }else if(i%6===0){
+   }else if(daylight&&i%6===0&&course.points[i].x<245){
     const h=3+random()*9,x=side*(16+random()*5)
     for(let k=0;k<3;k++)strip(d+k*.21,.84,x,x,0,h*(1-Math.abs(1-k)*.15),k===0?0x233f3d:0x476559)
    }
@@ -88,14 +64,15 @@ function makeArena(cv,course){
   strip(d,.12,x-1.3,x+1.3,.015,.015,snow)
   for(const s of [-1,1])strip(d-1.4,1.4,x+1.3*s,x+1.3*s+.1,.014,.014,snow)
  }
+ cityScene(course,quad,strip)
  const geom=new T.BufferGeometry()
  geom.setAttribute('position',new T.Float32BufferAttribute(pts,3));geom.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
  mesh(world,geom,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),0,0,0,false)
  const banner=deco(paint(1024,130,g=>{
   g.fillStyle='#111d2a';g.fillRect(0,0,1024,130)
-  g.fillStyle='#ff512b';g.fillRect(0,117,1024,13)
+  g.fillStyle='#'+city.hue.toString(16).padStart(6,'0');g.fillRect(0,117,1024,13)
   g.font='italic 900 78px Arial';g.fillStyle='white';g.fillText('APEX',180,86);g.fillStyle='#ff5930';g.fillText('GP',409,86)
-  g.font='bold 28px monospace';g.fillStyle='white';g.fillText('D A Y D E S K   /   2 6',535,74)
+  g.font='bold 28px monospace';g.fillStyle='white';g.fillText(city.name.toUpperCase().split('').join(' ')+'   /   26',531,74)
  }),false)
  const steel=mat(0x273442)
  for(const d of [54,length*.35,length*.67]){
@@ -156,12 +133,12 @@ function makeArena(cv,course){
   cam.aspect=w/h
   for(let i=0;i<cars.length;i++){
    const car=cars[i],r=racers[i],v=sample(r.d,r.lane)
-   car.position.set(v.x,0,v.z);car.rotation.y=v.angle-Math.atan2(r.lateral||0,speed+27)*.34
+   car.position.set(v.x,0,v.z);car.rotation.y=v.angle-(r.yaw||0)*.73
   }
   const driver=racers[0],v=sample(driver.d,driver.lane),ahead=sample(driver.d+11,driver.lane*.86)
-  const narrow=w/h<1,back=view?3.7:narrow?9:6.92
+  const narrow=w/h<1,back=view?3.77:narrow?8.5:6.98
   cam.position.set(v.x-v.dx*back,(view?1.72:2.85)+wobble,v.z-v.dz*back)
-  look.set(ahead.x,.51,ahead.z)
+  look.set(ahead.x+v.dz*(driver.yaw||0)*-2,.51,ahead.z+v.dx*(driver.yaw||0)*2)
   cam.fov=(view?61:52)+(narrow?18:0)+speed*.094
   cam.updateProjectionMatrix();cam.lookAt(look)
   gpu.render(world,cam)
@@ -173,39 +150,73 @@ function makeArena(cv,course){
    used.add(o.geometry);used.add(o.material)
    if(o.material.map&&o.material.map!==smudge)used.add(o.material.map)
   })
-  used.forEach(o=>o.dispose());gpu.dispose()
+  used.forEach(o=>o.dispose())
  }
  return {render,dispose}
 }
 function gameApp(panel){
- panel.innerHTML='<div class="skyTrack"></div><canvas id="race"></canvas><div class="raceHUD"><div><small>POSITION</small><b id="place"></b></div><div><small>LAP</small><b id="lap"></b></div><div><small>TIME</small><b id="splits"></b></div></div><canvas id="trackMap" width="232" height="260"></canvas><div class="readout"><small id="gear"></small><strong id="kmh"></strong> km/h<div id="energy"></div></div><div class="raceNav"><button id="camera" aria-label="Switch camera">'+icon('laptop')+'</button><button id="pause" aria-label="Pause race">Ⅱ</button></div><div id="driving"><button data-key="ArrowLeft" aria-label="Steer left">‹</button><button data-key="ArrowRight" aria-label="Steer right">›</button><button data-key="ArrowDown">Brake</button><button data-key="ArrowUp">Boost</button></div><strong id="countdown"></strong><div class="gridScreen"><div class="raceArt"></div><div><small>DAYDESK RACING &nbsp; / &nbsp; 26</small><h2>Apex GP</h2><p></p><button id="launch">Start race</button><button id="restart" hidden>Restart race</button></div></div>'
- const cv=$('#race'),course=createCircuit(),L=course.length,grid=panel.querySelector('.gridScreen'),start=$('#launch')
+ panel.innerHTML='<div class="skyTrack"></div><canvas id="race"></canvas><div class="raceHUD"><div><small>POSITION</small><b id="place"></b></div><div><small>LAP</small><b id="lap"></b></div><div><small>TIME</small><b id="splits"></b></div></div><canvas id="trackMap" width="232" height="260"></canvas><div class="readout"><small id="gear"></small><strong id="kmh"></strong> km/h<div id="energy"></div></div><div class="raceNav"><button id="camera" aria-label="Switch camera">'+icon('laptop')+'</button><button id="pause" aria-label="Pause race">Ⅱ</button></div><div id="driving"><button data-key="ArrowLeft" aria-label="Steer left">‹</button><button data-key="ArrowRight" aria-label="Steer right">›</button><button data-key="ArrowDown">Brake</button><button data-key="ArrowUp">Boost</button></div><strong id="countdown"></strong><div id="braking"></div><div class="gridScreen"><div class="raceArt"></div><div><small>DAYDESK RACING &nbsp; / &nbsp; 26</small><h2>Apex GP</h2><div id="circuits" role="group" aria-label="Choose circuit"></div><div id="circuitStats"></div><p></p><button id="launch">Start race</button><button id="restart" hidden>Restart</button><button id="pickCity" hidden>Change circuit</button></div></div>'
+ let cv=$('#race'),course,L,gpu,arena,overhead
+ const grid=panel.querySelector('.gridScreen'),start=$('#launch')
  const map=$('#trackMap').getContext('2d'),status=$('#countdown'),keys=new Set()
- let arena
- try{arena=makeArena(cv,course)}catch(e){console.warn('Using overhead race view',e)}
- let stage='grid',view=false,time=0,prev=0,frameId=0,power=1,damage=0,t0=0,bestLap=+read('fastestLap'),lapEnd=0
+ const tracks=venues.map(createCircuit)
+ function loadTrack(){
+  arena?.dispose();arena=null
+  if(!overhead){
+   try{
+    gpu??=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,powerPreference:'high-performance'})
+    arena=makeArena(cv,course,gpu)
+   }catch(e){
+    console.warn('Using overhead race view',e)
+    gpu?.dispose();gpu=null
+    const c=document.createElement('canvas');c.id='race';cv.replaceWith(c);cv=c
+    c.width=960;c.height=620;overhead=c.getContext('2d')
+    $('#camera').hidden=true
+   }
+  }
+ }
+ let stage='grid',view=false,time=0,prev=0,frameId=0,power=1,damage=0,t0=0,bestLap=0,lapEnd=0
  const player={d:0,speed:0,lane:-1.5,lateral:0}
  const racers=[player,...[1,2,3,4].map(i=>({d:i*9,speed:0,lane:i%2?2:-2}))]
  const fmt=t=>Math.floor(t/60)+':'+pad(Math.floor(t%60))+'.'+pad(Math.floor((t%1)*100))
  const rank=()=>1+racers.slice(1).filter(r=>r.d>player.d).length
  const lap=()=>Math.min(3,Math.floor(player.d/L)+1)
- function trace(g,color,width){
-  g.beginPath();course.points.forEach(p=>g.lineTo(p.x,p.z));g.closePath();g.lineWidth=width;g.strokeStyle=color;g.stroke()
- }
+ const trace=(g,color,width)=>circuitLine(g,course,color,width)
  function minimap(){
   map.clearRect(0,0,232,260)
-  map.save();map.translate(29,129);map.scale(.539,.539)
+  map.save();mapTransform(map,course)
   trace(map,'#14213399',21);trace(map,'#f9fafb',9)
   racers.slice().reverse().forEach(r=>{
    const p=course.sample(r.d)
    map.beginPath();map.arc(p.x,p.z,r===player?15:9,0,PI*2);map.fillStyle=r===player?'#ff481e':'#242b40';map.fill()
   });map.restore()
  }
- let overhead
- if(!arena){
-  const c=document.createElement('canvas');c.id='race';cv.replaceWith(c)
-  c.width=960;c.height=620;overhead=c.getContext('2d')
-  $('#camera').hidden=true
+ const chooser=$('#circuits'),stats=$('#circuitStats')
+ function choose(c){
+  if(stage==='run'||stage==='lights')return
+  course=c;L=c.length;stage='grid'
+  const city=c.city
+  panel.dataset.city=city.key
+  save('lastCity',city.key)
+  bestLap=Number(read('lap.'+city.key))
+  Array.from(chooser.children).forEach((b,i)=>b.setAttribute('aria-pressed',tracks[i]===course))
+  stats.textContent=city.label+'  ·  '+city.session+'  ·  '+(L/1000).toFixed(2)+' km'+(bestLap?'  ·  PB '+fmt(bestLap):'')
+  show('Apex GP','3 laps  /  5 cars. Auto throttle. Steer with ← → or A / D. Brake with ↓ before tight turns and boost with ↑ on straights.','Start race')
+ }
+ for(const c of tracks){
+  const b=document.createElement('button')
+  b.innerHTML='<canvas width="232" height="260"></canvas><strong>'+c.city.name+'</strong><span>'+c.city.level+'</span>'
+  const ctx=b.firstChild.getContext('2d')
+  mapTransform(ctx,c);circuitLine(ctx,c,'#'+c.city.hue.toString(16).padStart(6,'0'),11)
+  b.onclick=()=>choose(c);chooser.append(b)
+ }
+ function cue(){
+  const v=player.speed,advice=course.advice(player.d+9)
+  const hint=$('#braking'),urgent=v>advice.speed*1.06
+  const bend=advice.turn>0?'↱':'↰'
+  const msg=stage!=='run'?'':Math.abs(player.lane)>7.8?'OFF TRACK':urgent?'BRAKE  '+bend:advice.apex<v*.95&&advice.speed<v+14?bend+'  '+Math.round(advice.apex*3.6)+' km/h':''
+  if(hint.textContent!==msg)hint.textContent=msg
+  hint.classList.toggle('urgent',urgent)
  }
  function draw(){
   if(arena)arena.render(racers,view,player.speed,reduced.matches?0:damage*Math.sin(time*57)*.074)
@@ -220,7 +231,7 @@ function gameApp(panel){
    }
    g.restore()
   }
-  minimap();$('#place').textContent=rank()+' / 5';$('#lap').textContent=lap()+' / 3'
+  cue();minimap();$('#place').textContent=rank()+' / 5';$('#lap').textContent=lap()+' / 3'
   $('#splits').textContent=fmt(time);$('#kmh').textContent=Math.round(player.speed*3.6)
   $('#gear').textContent='G'+Math.max(1,Math.min(8,Math.ceil(player.speed/11)))
   $('#energy').style.transform='scaleX('+power+')'
@@ -229,10 +240,15 @@ function gameApp(panel){
   grid.querySelector('h2').textContent=title;grid.querySelector('p').textContent=line
   start.textContent=button;grid.hidden=false;$('#restart').hidden=!allowRestart
   keys.clear();panel.classList.remove('racing')
+  chooser.hidden=stage==='pause'
+  $('#pickCity').hidden=!allowRestart
+  $('#braking').textContent=''
+  muteMotor()
  }
  function begin(){
   cancelAnimationFrame(frameId)
-  racers.forEach((r,i)=>{r.d=9*i;r.lane=i?(i%2?2:-2):-1.5;r.speed=r.lateral=0})
+  if(loaded!==course){loadTrack();loaded=course}
+  racers.forEach((r,i)=>{r.d=9*i;r.lane=i?(i%2?2:-2):-1.5;r.speed=r.lateral=r.scrub=r.yaw=r.wheel=r.slip=0})
   time=0;damage=0;power=1;lapEnd=0;stage='lights';t0=performance.now()
   resume()
  }
@@ -258,21 +274,13 @@ function gameApp(panel){
   const gas=keys.has('ArrowUp')||keys.has('KeyW'),brake=keys.has('ArrowDown')||keys.has('KeyS')
   const steer=Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'))
   const boost=gas&&!brake&&power>.01
-  const curve=course.bend(p.d+2),outside=Math.abs(p.lane)>7
-  const target=brake?16:outside?32:boost?87:67
-  p.speed+=(target-p.speed)*(1-Math.exp(-dt*(brake?2.8:outside?1.88:boost?1.4:.69)))
-  power=clamp(power+dt*(boost?-.28:gas?0:.104),0,1)
-  const slide=steer*(7.5+p.speed*.084)-curve*p.speed*p.speed*.044
-  p.lateral+=(slide-p.lateral)*(1-Math.exp(-dt*8))
-  p.lane+=p.lateral*dt
+  const lapNo=Math.floor(p.d/L)
   damage=Math.max(0,damage-dt*3)
-  if(Math.abs(p.lane)>9.64){p.lane=Math.sign(p.lane)*9.6;p.speed*=.68;p.lateral*=-.54;damage=1}
+  if(driveCar(p,course,dt,steer,brake,boost))damage=1
+  power=clamp(power+dt*(boost?-.32:gas?0:brake?.17:.082),0,1)
   for(let i=1;i<racers.length;i++){
    const r=racers[i]
-   const pace=45+3.6*i-Math.min(11,Math.abs(course.bend(r.d+18))*295)
-   r.speed+=(pace-r.speed)*(1-Math.exp(-dt*.79))
-   r.d+=r.speed*dt
-   r.lane=(i%2?1:-1)*(1.56+.79*Math.sin(r.d*.021+i))
+   driveOpponent(r,i,course,dt)
    const diff=((r.d-p.d+L*5.5)%L)-L/2
    if(Math.abs(diff)<4.53&&Math.abs(r.lane-p.lane)<2.09){
     const dir=p.lane>r.lane?1:-1
@@ -281,11 +289,10 @@ function gameApp(panel){
     damage=.9
    }
   }
-  const lapNo=Math.floor(p.d/L)
-  time+=dt;p.d+=p.speed*dt
+  time+=dt
   if(Math.floor(p.d/L)>lapNo){
    const last=time-lapEnd;lapEnd=time
-   if(!bestLap||bestLap>last){bestLap=last;save('fastestLap',last)}
+   if(!bestLap||bestLap>last){bestLap=last;save('lap.'+course.city.key,last)}
    sound(720)
    if(p.d>=3*L){
     stage='finish'
@@ -304,7 +311,7 @@ function gameApp(panel){
    if(time>.65)status.textContent=''
    while(dt>0&&stage==='run'){const tick=Math.min(dt,1/90);step(tick);dt-=tick}
   }
-  draw()
+  motor();draw()
   if(stage==='run'||stage==='lights')frameId=requestAnimationFrame(loop)
  }
  function control(code,down){
@@ -315,10 +322,28 @@ function gameApp(panel){
   button.onlostpointercapture=()=>control(button.dataset.key,false)
  })
  start.onclick=toggle;$('#pause').onclick=pause;$('#restart').onclick=begin
+ $('#pickCity').onclick=()=>choose(course)
  $('#camera').onclick=()=>{view=!view}
- const observer=new ResizeObserver(()=>{if(panel.clientWidth&&stage!=='run')draw()})
+ let loaded,engine,volume
+ function muteMotor(){
+  if(!engine)return
+  volume.gain.setTargetAtTime(0,audioContext.currentTime,.02)
+  engine.stop(audioContext.currentTime+.09);engine=null
+ }
+ function motor(){
+  if(!audioFX||stage!=='run'){muteMotor();return}
+  if(!audioContext)return
+  if(!engine){
+   engine=audioContext.createOscillator();engine.type='triangle'
+   volume=audioContext.createGain();volume.gain.value=0
+   engine.connect(volume);volume.connect(audioContext.destination);engine.start()
+  }
+  const v=player.speed,t=audioContext.currentTime
+  engine.frequency.setTargetAtTime(60+v*2.05+v%11*8,t,.063)
+  volume.gain.setTargetAtTime(.029+v*.00042,t,.05)
+ }
+ const observer=new ResizeObserver(()=>{if(panel.clientWidth&&stage==='pause'&&loaded)draw()})
  observer.observe(panel)
- game={control,pause,toggle,destroy(){cancelAnimationFrame(frameId);observer.disconnect();arena?.dispose()}}
- show('Apex GP','Three laps. Five cars. Auto throttle. Steer with ← → or A / D. Brake with ↓ and boost with ↑. Touch controls appear on track.'+(bestLap?'   Best lap '+fmt(bestLap):''),'Start race')
- draw()
+ game={control,pause,toggle,destroy(){cancelAnimationFrame(frameId);muteMotor();observer.disconnect();arena?.dispose();gpu?.dispose()}}
+ choose(tracks.find(t=>t.city.key===read('lastCity'))||tracks[0])
 }
