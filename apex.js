@@ -249,7 +249,9 @@ function gameApp(panel){
   cancelAnimationFrame(frameId)
   if(loaded!==course){loadTrack();loaded=course}
   racers.forEach((r,i)=>{r.d=9*i;r.lane=i?(i%2?2:-2):-1.5;r.speed=r.lateral=r.scrub=r.yaw=r.wheel=r.slip=0})
-  time=0;damage=0;power=1;lapEnd=0;stage='lights';t0=performance.now()
+  time=0;damage=0;power=1;lapEnd=0;stage='lights'
+  $('#kmh').textContent='0';$('#splits').textContent=fmt(0)
+  status.textContent='';t0=performance.now()
   resume()
  }
  function resume(){
