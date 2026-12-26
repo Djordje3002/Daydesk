@@ -13,25 +13,9 @@ try{
   await click('#hot-'+id)
   await page.locator('body.ready').waitFor({state:'attached'})
  }
- // Small rendered previews from the isolated fixture for layout review.
- async function proof(id){
-  const capture=await page.screenshot({type:'jpeg',quality:57})
-  const jpg=await page.evaluate(async src=>{
-   const im=new Image()
-   im.src='data:image/jpeg;base64,'+src;await im.decode()
-   const canvas=document.createElement('canvas')
-   canvas.width=Math.min(im.width,1040);canvas.height=canvas.width*im.height/im.width
-   canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height)
-   return canvas.toDataURL('image/jpeg',.7).split(',')[1]
-  },capture.toString('base64'))
-  console.log('::group::Layout '+id)
-  for(const chunk of jpg.match(/.{1,3000}/g))console.log('review-'+id+' '+chunk)
-  console.log('::endgroup::')
- }
  await page.goto('http://127.0.0.1:8000/')
  await page.locator('body.loaded').waitFor({state:'attached'})
  assert.equal(await page.locator('#hot-arcade').count(),0)
- await proof('desk')
  await click('#hot-lamp')
  assert.equal(await page.locator('#theme').getAttribute('aria-pressed'),'true')
  await click('#hot-lamp')
@@ -44,8 +28,10 @@ try{
   assert.ok(paper.every(([w,h,sw,sh])=>sw<=w+1&&sh<=h+1))
  }
  await checkPicker()
- await proof('picker')
- await click('[data-ch="0"]')
+ await page.locator('[data-ch="0"]').press('ArrowRight')
+ assert.equal(await page.locator(':focus').getAttribute('data-ch'),'1')
+ await page.keyboard.press('Home')
+ await page.keyboard.press('Enter')
  const firstNumber=()=>page.locator('#verses > .scripture [data-verse]').first().getAttribute('data-verse')
  assert.equal(await firstNumber(),'0')
  await click('[data-verse="0"]')
@@ -66,6 +52,12 @@ try{
  await page.keyboard.press('ArrowLeft')
  await page.locator('.fold').waitFor({state:'detached'})
  assert.equal(await firstNumber(),'0')
+ await click('#chapter')
+ await page.locator('.fold').waitFor({state:'detached'})
+ await checkPicker()
+ await click('[data-ch="29"]')
+ await page.locator('.fold').waitFor({state:'detached'})
+ assert.equal(await firstNumber(),'2900')
  await page.emulateMedia({reducedMotion:'reduce'})
  for(const [width,height] of [[1440,900],[390,844],[320,568],[844,390]]){
   await page.setViewportSize({width,height})
@@ -86,9 +78,10 @@ try{
  assert.equal(await firstNumber(),'3000')
  await click('#back')
  await open('laptop')
+ const bar=await page.locator('.menubar').boundingBox(),toolbar=await page.locator('header').boundingBox()
+ assert.ok(bar.y>toolbar.y+toolbar.height,'Keep the menu bar clear of site controls')
  await click('[data-menu=settings]')
  await page.locator('#hubAudio').waitFor()
- await proof('mac')
  await click('#cc-wifi')
  assert.equal(await page.locator('#cc-wifi small').textContent(),'Off')
  await click('#cc-wifi')

@@ -223,6 +223,9 @@
  .chapters button{min-height:clamp(30px,12cqh,43px)}
 }
 
+/* The physical clock is behind the display during the laptop zoom. */
+body[data-mode=laptop] #laptop:not(.immersive){z-index:1;box-shadow:0 0 0 10px #141317}
+body[data-mode=laptop] #laptop.immersive{z-index:1}
 /* Mac status strip */
 .menubar .statusTray{white-space:nowrap;font-size:17px;font-weight:550;gap:1px;text-shadow:0 1px 3px #25183742}
 .menubar .statusTray button{padding:0 7px;gap:6px}

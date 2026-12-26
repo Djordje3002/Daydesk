@@ -273,6 +273,16 @@ function endDrag(e){
  }else if(e.type==='pointerup'&&s.edge&&Math.hypot(s.x-e.clientX,s.y-e.clientY)<7)turnBible(s.edge)
 }
 for(const type of ['pointerup','pointercancel','lostpointercapture'])paperStack.addEventListener(type,endDrag)
+// Arrow keys move between numbered chapters while the picker has focus.
+paperStack.addEventListener('keydown',e=>{
+ if(!bookView?.contents||turn||!e.target.matches('[data-ch]'))return
+ const cols=getComputedStyle(e.target.parentElement).gridTemplateColumns.split(' ').length
+ const i=+e.target.dataset.ch
+ const next={ArrowRight:i+1,ArrowLeft:i-1,ArrowDown:i+cols,ArrowUp:i-cols,Home:0,End:proverbs.length-1}[e.key]
+ if(next===undefined)return
+ e.preventDefault()
+ paperStack.querySelector('[data-ch="'+clamp(next,0,proverbs.length-1)+'"]').focus()
+})
 paperStack.onclick=e=>{
  if(turn)return
  if(bookView.contents)return chooseChapter(e)

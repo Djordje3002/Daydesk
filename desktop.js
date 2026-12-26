@@ -121,7 +121,7 @@ function controlCenter(){
   pressed($('#hubTheme'),dark);pressed($('#hubAudio'),audioFX)
   $('#hubAudio').innerHTML=icon(audioFX?'audio':'mute')
   pressed($('#hubFocus'),running)
-  $('#hubFocus small').textContent=running?'Pause timer':remaining&&remaining!==duration?'Resume':''
+  $('#hubFocus small').textContent=running?pad(Math.floor(remaining/60))+':'+pad(remaining%60):remaining&&remaining!==duration?'Resume':''
   pressed($('#ccPanels'),!deskWidgets.hidden)
   pressed($('#ccSpace'),$('#laptop').classList.contains('immersive'))
  }

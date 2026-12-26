@@ -25,7 +25,11 @@ function modeIcons(){
 }
 modeIcons()
 $('#theme').onclick=()=>{dark=!dark;save('mode',dark?'night':'day');modeIcons();sound(dark?330:550)}
-$('#audio').onclick=()=>{audioFX=!audioFX;modeIcons();sound(670);notify('Sound effects '+(audioFX?'on':'off'))}
+$('#audio').onclick=()=>{
+ audioFX=!audioFX
+ if(audioFX&&!deskVolume)deskVolume=localPlayer.volume=.7
+ modeIcons();sound(670);notify('Sound effects '+(audioFX?'on':'off'))
+}
 function toggleMenu(open){
  menu.hidden=$('#curtain').hidden=!open;$('#index').setAttribute('aria-expanded',open)
  if(open){game?.pause();menu.querySelector('button').focus({preventScroll:true})}

@@ -132,6 +132,8 @@ function tick(){
  if(running){
   remaining=Math.max(0,Math.ceil((running-Date.now())/1000))
   if(remaining===0){running=0;noticeEnd();$('#start').textContent='Start'}
+  const focus=$('#hubFocus')
+  if(focus){focus.setAttribute('aria-pressed',!!running);focus.querySelector('small').textContent=running?pad(Math.floor(remaining/60))+':'+pad(remaining%60):''}
  }
  const parts=showTimer?[pad(Math.floor(remaining/60)),pad(remaining%60)]:now.split(':')
  $$('#clockface span').forEach((el,i)=>{if(el.textContent!==parts[i])el.textContent=parts[i]})

@@ -543,7 +543,7 @@ function drawRoom(ms,name,t,dark){
  if(chosen && t>0){
   const {w,h,obj}=chosen
   const scale=obj.getWorldScale(V()).x
-  const cap=name==='phone'?Math.min(.88,1-125/Math.max(420,innerHeight)):name==='timer'?.41:name==='sketch'?Math.min(.754,1-202/Math.max(innerHeight,460)):name==='laptop'?Math.min(.874,1-132/Math.max(520,innerHeight)):.793
+  const cap=name==='phone'?Math.min(.88,1-125/Math.max(420,innerHeight)):name==='timer'?.41:name==='sketch'?Math.min(.754,1-202/Math.max(innerHeight,460)):name==='laptop'?Math.min(.874,1-2*(clamp(.0235*innerWidth,17,44)+56)/Math.max(520,innerHeight)):.793
   const f=scale*Math.max(w/(camera.aspect*(portrait?.92:.91)),h/cap)
   const focus=obj.getWorldPosition(V()),q=obj.getWorldQuaternion(new T.Quaternion())
   if(name==='timer')focus.add(V(0,.073,0))
