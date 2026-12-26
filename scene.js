@@ -122,7 +122,7 @@ let skyline,officeMat,stationery
 function office(view){
  // The skyline sits behind the solid window supports and a recessed sill.
  scene.add(camera)
- const city=paint(1760,590,g=>{g.filter='blur(2.6px)';g.drawImage(view,-8,-8,1776,606)})
+ const city=paint(1760,590,g=>{g.filter='blur(1.65px)';g.drawImage(view,-8,-8,1776,606)})
  skyline=face(camera,1,1,deco(city,false),0,0,-55,0)
  skyline.receiveShadow=false
  const trim=mat(0x3f4140,.32,.36),rim=mat(0x958d84,.33,.27)
@@ -168,6 +168,10 @@ function office(view){
  box(ruler,.24,1.72,.032,.011,metal,0,.72,0)
  for(let i=0;i<35;i++)box(ruler,i%5?.045:.09,.008,.004,0,black,.076,.20+i*.039,.018)
  merge(ruler)
+}
+function cablePort(p,x,z){
+ cylinder(p,.168,.025,metal,x,.014,z)
+ cylinder(p,.131,.029,black,x,.018,z)
 }
 function laptop(){
  const p=item('laptop',0,.8)
@@ -215,7 +219,8 @@ function laptop(){
  box(p,.084,.008,.028,.004,new T.MeshBasicMaterial({color:0x68eb64}),-2.48,.167,-1.14)
  hotspot('laptop',hinge,1.84,.55,.104)
  // The power lead exits on the left.
- pipe(p,[[-2.26,.125,-1.14],[-2.72,.072,-1.14],[-2.92,.047,-1.33],[-2.88,.052,-2.0],[-2.55,.048,-3.0],[-2.3,.049,-6],[-2.86,.049,-14]],.033,ivory)
+ pipe(p,[[-2.26,.125,-1.14],[-2.72,.072,-1.14],[-2.92,.047,-1.33],[-2.88,.052,-2.0],[-2.55,.048,-3.0],[-2.06,.053,-3.79],[-2,.042,-4.05],[-2,.006,-4.08]],.033,ivory)
+ cablePort(p,-2,-4.08)
  box(p,.32,.088,.15,.023,metal,-2.47,.12,-1.14)
 }
 function notebook(){
@@ -277,8 +282,10 @@ function paper(){
 function mobile(){
  const p=item('phone',5.5,-1.04,-.25)
  shade(p,0,.04,1.86,3.03,.68)
- box(p,1.092,.132,2.204,.064,mat(0xe1dac9,.19,.47),0,.088,0)
- box(p,1.072,.103,2.184,.049,black,0,.126,0)
+ const shell=box(p,1.092,.324,2.204,.16,mat(0xe1dac9,.19,.47),0,.088,0)
+ shell.scale.y=.132/.324
+ const glass=box(p,1.072,.29,2.184,.144,black,0,.126,0)
+ glass.scale.y=.103/.29
  for(let i=0;i<2;i++)box(p,.032,.05,.209,.015,metal,-.54,.101,-.457+i*.256)
  box(p,.032,.048,.299,.015,metal,.548,.1,-.22)
  box(p,.022,.039,.213,.011,black,.548,.1,.61)
@@ -303,7 +310,8 @@ function clock(){
 function lamp(){
  const p=item('lamp',-5.96,-2.39)
  shade(p,0,0,2.68,2.45,.8)
- pipe(p,[[-.41,.1,.07],[-1.52,.06,.12],[-2.04,.06,-.55],[-1.76,.06,-1.84],[-2,.06,-3],[-4,.06,-4]],.034,black)
+ pipe(p,[[-.41,.1,.07],[-1.52,.06,.12],[-2.04,.06,-.55],[-1.85,.06,-1.13],[-1.5,.055,-1.36],[-1.44,.016,-1.38]],.034,black)
+ cablePort(p,-1.44,-1.38)
  turned(p,[[0,.045],[.82,.045],[.88,.084],[.86,.164],[.8,.197],[.443,.242],[.213,.3],[.128,.42],[.11,1.76],[0,1.76]],orange)
  ring(p,.17,.033,brass,0,.335,0)
  const hood=group(p,0,1.37,0)
@@ -405,7 +413,6 @@ function layout(){
  officeMat.position.z=portrait?-.02:.79
  officeMat.scale.setScalar(portrait?.94:1)
  stationery.visible=!portrait
- skyline.scale.set(Math.max(31.6*ratio,30),Math.max(31.6*ratio/3,26),1)
  const settings=portrait?{
   laptop:[0,-.01,0],journal:[-2.57,3.503,.11],sketch:[1.48,3.67,-.103],lamp:[-3.26,-3.6],timer:[-3.225,-1.43,.18],coffee:[3.113,-2.88,.12],phone:[3.109,.193,-.18],gallery:[-1.48,5.89],arcade:[1.095,5.859],plant:[3.73,-4.23]
  }:{
@@ -468,8 +475,12 @@ function drawRoom(ms,name,t,dark){
  const portraitH=Math.max(12,8.43/camera.aspect)
  const ht=portrait?portraitH:Math.max(7.75,13.15/camera.aspect)
  const direction=portrait?55:41
- skyline.position.y=15.7-skyline.scale.y*.5+t*1.4+.26*drift.y
- skyline.position.x=-drift.x*.48
+ // Preserve the photograph's aspect ratio. Zoom to fill the revealed window area.
+ const photoAspect=1760/590
+ const viewHeight=Math.max(16+7*t,31.6*camera.aspect/photoAspect)
+ skyline.scale.set(viewHeight*photoAspect,viewHeight,1)
+ skyline.position.y=15.7-viewHeight*.5+.26*drift.y
+ skyline.position.x=-drift.x*.48-Math.max(0,1-camera.aspect)*7
  skyline.material.color.setRGB(1-.93*n,1-.89*n,1-.73*n)
  for(const k of ['x','y'])drift[k]+=((reduced.matches?0:cursor[k])-drift[k])*ease
  const aim=V(drift.x*.165,portrait?.32:.75,(portrait?1.39:0)+drift.y*.16)
