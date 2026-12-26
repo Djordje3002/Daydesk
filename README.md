@@ -1,11 +1,18 @@
 <p align="center"><img src="./mark.svg" width="64" alt="Daydesk sun"></p>
+
 <h1 align="center">Daydesk</h1>
-<p align="center"><strong>Djordje Kartaljevic’s interactive portfolio</strong><br>AI engineering · Full stack · iOS</p>
-<p align="center"><a href="https://djordje3002.github.io/Daydesk/"><strong>Explore the desk ↗</strong></a> &nbsp; · &nbsp; <a href="#inside-the-scene">How it works</a> &nbsp; · &nbsp; <a href="#run-locally">Run locally</a></p>
 
-[![Last ferry, the original sunset wallpaper on the Daydesk laptop](wall.jpg)](https://djordje3002.github.io/Daydesk/)
+<p align="center">Explore my portfolio from a desk. Open the laptop, flip through Field Notes or sketch something of your own.</p>
 
-Every project starts somewhere. This one starts at a desk with a half-finished coffee, a notebook and a laptop. Open the computer to browse my work, pick up a pencil to make something of your own, or take a break with a short drive.
+<p align="center"><a href="https://djordje3002.github.io/Daydesk/"><strong>Explore the desk ↗</strong></a> &nbsp; · &nbsp; Three.js · AI engineering · Full stack · iOS</p>
+
+[![Daydesk object guide. Field Notes opens the notebook, the laptop shows six projects, the sketchpad exports a drawing and the orange disk launches Slipstream.](docs/desk-map.svg)](https://djordje3002.github.io/Daydesk/)
+
+[How it works](#inside-the-scene) · [Run locally](#run-locally)
+
+## Start with the laptop
+
+Open **Projects** to browse six builds, then press **Esc** to step back. Pick up the notebook for the story behind the work, or select the orange disk to play **Slipstream**. The **Index** takes you straight to any object.
 
 ## Explore
 
@@ -21,6 +28,12 @@ Select an object or its **+** marker. The **Index** opens the same destinations 
 | Art prints | Browse five wallpapers and set one on the laptop. |
 | Desk clock | Start a 25-minute focus session or a five-minute break. The clock shows Belgrade time outside a session. |
 | Lamp and mug | Switch to warm night lighting or take a sip of coffee. |
+
+## On the laptop
+
+**Last ferry** · One of five original laptop wallpapers. Select the art prints on the desk to change the background.
+
+[![Last ferry, the original sunset wallpaper on the Daydesk laptop](wall.jpg)](https://djordje3002.github.io/Daydesk/)
 
 ## Selected projects
 
@@ -74,3 +87,4 @@ Sketches, the best game score, lighting and wallpaper preferences stay in this b
 
 <p align="center"><a href="https://github.com/Djordje3002">GitHub</a> &nbsp; · &nbsp; <a href="https://www.linkedin.com/in/djordjekartaljevic/">LinkedIn</a></p>
 
+[Explore the desk ↗](https://djordje3002.github.io/Daydesk/) · [More interactive projects](https://github.com/Djordje3002#03--creative-development--3d)
