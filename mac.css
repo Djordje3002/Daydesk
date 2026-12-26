@@ -1,0 +1,209 @@
+/* Hardware and the desktop */
+#identity{background:linear-gradient(110deg,#171c1cc2,#171c1c70);padding:7px 17px 7px 7px;border-radius:19px;backdrop-filter:blur(20px);border:1px solid #ffffff30}
+#identity img{width:42px}
+.folio{font:800 32px Arial;letter-spacing:-4px;color:#b9461a}
+#phone{border-radius:48px;background:#101011;box-shadow:inset 0 0 0 2px #fffa}
+#phone .wall{padding-top:82px;background-image:radial-gradient(ellipse at 18% 110%,#121525 10%,#2d4e66 38%,#799da7 53%,#bfcfc5 54%,#577d8e 55%,transparent 70%),radial-gradient(ellipse at 93% 85%,#ffc6a9 25%,#f59972 45%,#965c58 45.5%,#3b464b 66%,#222938 80%);background-size:cover;box-shadow:inset 0 0 0 2px #fffa;border-radius:inherit}
+.phoneStatus{position:absolute;top:14px;left:31px;right:31px;height:32px;display:flex;align-items:center;font-size:15px;gap:8px}.phoneStatus b{margin-right:auto}.phoneStatus i{width:22px;height:22px}.notch{top:0;width:105px;height:32px}.notch:after,.sensor:after{content:"";position:absolute;top:50%;right:11px;transform:translateY(-50%);width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 65% 30%,#35536b,#161730 40%,#030512 65%);box-shadow:0 0 0 2px #111}
+#phone time{font-weight:630;font-size:92px;letter-spacing:-5.7px;color:#fff8eadf}
+#contacts{background:linear-gradient(142deg,#1a202777,#101318a6);border-radius:35px;padding:0 24px 16px;bottom:52px}
+#contacts img{display:block;width:76px;margin:-38px auto 9px;box-shadow:0 6px 20px #0003;border-radius:22px}
+#contacts small{font-size:15px;margin-bottom:15px}#contacts a{padding:15px 2px}
+#vcard{width:100%;height:40px;margin-top:3px;font-size:16px}
+.phoneHome{position:absolute;bottom:0;width:100%;height:50px}
+#laptop{border-radius:29px 29px 9px 9px;box-shadow:inset 0 0 0 1px #ddd5;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+#desktop{container-type:inline-size;color:#fff;overflow:hidden}
+#desktop:after{content:"";pointer-events:none;position:absolute;inset:0;z-index:9999999;border:1px solid #ffffff30;background:linear-gradient(116deg,#ffffff0f,transparent 46%,#ffffff06 46.4%,transparent 65%)}
+.menubar{position:relative;z-index:1000000;display:flex;align-items:center;justify-content:space-between;height:41px;padding:0 19px;background:#1f151941;backdrop-filter:blur(22px);font-size:18px;font-weight:500;letter-spacing:-.22px}
+.menubar>div:not(.sensor){height:100%;display:flex;align-items:center}
+.menubar button{padding:0 11px;height:90%;border-radius:7px}
+.menubar button:hover{background:#ffffff30}.menubar button:first-child img{width:27px;border-radius:6px}
+.menubar #active-app{font-weight:680}.menubar i{width:23px;height:23px;margin-right:12px}
+.menubar svg{width:22px;height:22px}.menubar time{font-variant-numeric:tabular-nums}
+.sensor{position:absolute;left:50%;transform:translateX(-50%);top:0;width:154px;height:38px;border-radius:0 0 13px 13px;background:#090a0d}
+.sensor:after{right:calc(50% - 5px)}
+.intro{top:29%;left:7%}.intro h1{font-size:148px;letter-spacing:-10px}.intro p{font-weight:500}
+.shortcuts{position:absolute;right:24px;top:75px;display:grid;gap:26px}
+.shortcuts button{flex-direction:column;font-size:17px;font-weight:500;text-shadow:0 1px 6px #000a;width:111px;gap:8px}
+.shortcuts button:hover span{filter:brightness(1.12);transform:translateY(-3px)}
+.directory,.docIcon{display:block;position:relative;transition:transform .22s;box-shadow:0 4px 12px #18162433,inset 0 2px 1px #fff7}
+.directory{background:linear-gradient(#83d9ff,#24aefa);height:52px;width:77px;border-radius:6px;margin:7px 0 3px}
+.directory:before{content:"";position:absolute;top:-7px;left:0;width:48%;height:10px;border-radius:5px 9px 0 0;background:#72c9f8;z-index:-1}
+.directory:after{content:"";position:absolute;left:0;top:7px;right:0;height:4px;border-radius:6px;background:#e3f8ff77}
+.docIcon{background:linear-gradient(128deg,white,#dae0ec);border-radius:5px;width:48px;height:61px;display:grid;place-items:center;color:#0081d5}
+.docIcon svg{width:30px;height:30px}
+#dock{position:absolute;left:50%;transform:translateX(-50%);display:flex;bottom:13px;gap:13px;padding:10px 14px 15px;z-index:500000;background:linear-gradient(145deg,#ffffff48,#ffffff1a);backdrop-filter:blur(28px) saturate(1.34);-webkit-backdrop-filter:blur(28px) saturate(1.34);border:1px solid #fff7;border-radius:28px;box-shadow:0 8px 24px #120d232e}
+#dock button{position:relative;width:70px;height:70px}
+#dock button span{display:grid;place-items:center;width:100%;height:100%;border-radius:23%;background:linear-gradient(#7dcfff,#0383fa);box-shadow:inset 0 2px 2px #fff7,inset 0 -2px 2px #0002,0 4px 7px #1208274a;overflow:hidden;transition:transform .21s cubic-bezier(.2,.85,.3,1);transform-origin:50% 100%}
+#dock b{pointer-events:none;position:absolute;bottom:145%;background:#1c2022dd;color:white;opacity:0;border:1px solid #fff5;box-shadow:0 4px 18px #0003;padding:6px 13px;border-radius:11px;font-weight:500;font-size:17px;transition:opacity .18s}
+#dock button:is(:hover,:focus-visible) span{transform:translateY(-6px) scale(1.27)}
+#dock button:is(:hover,:focus-visible) b{opacity:1}
+#dock button:has(+button:hover) span,#dock button:hover+button span{transform:translateY(-2px) scale(1.07)}
+#dock .running:after{content:"";position:absolute;bottom:-10px;background:#fff;width:6px;height:6px;border-radius:100%}
+#dock svg{width:64%;height:64%}
+#dock [data-open=work] svg,#dock [data-open=code] svg,#dock [data-open=prints] svg{width:100%;height:100%}
+#dock [data-open=code] span,#dock [data-open=prints] span{background:linear-gradient(#fff,#e7ebfa)}
+#dock [data-open=terminal] span{background:linear-gradient(125deg,#373941,#090b12);border:3px solid #a4a7b2}
+#dock [data-open=game] span{background:linear-gradient(#ff985c,#ea3250)}
+#dock [data-open=notes] span{background:linear-gradient(#ffdc59,#ffbc15 30%,#fffa 30%,transparent 31%),repeating-linear-gradient(#fff 0 12px,#ccc 12px 13px)}
+#dock [data-open=notes] svg{opacity:0}
+#dock [data-open=mail] span{background:linear-gradient(#45cecd,#00867e)}
+/* Desktop menus */
+#popover{position:absolute;left:12px;top:43px;z-index:1000001;border:1px solid #fff8;box-shadow:0 16px 44px #0a152644;border-radius:15px;padding:7px;min-width:242px;font-size:18px;color:#20242b;background:#f6f4f1eb;backdrop-filter:blur(26px);animation:pop .16s}
+#popover button{padding:9px 12px;border-radius:8px;width:100%;justify-content:flex-start;gap:12px}
+#popover button:hover,#popover button:focus-visible{background:#1874eb;color:white}
+#popover.rightPanel{left:auto;right:14px;min-width:280px}#popover label,#popover p{display:flex;align-items:center;gap:12px;padding:8px 12px;margin:0}
+#popover label{flex-wrap:wrap}#popover input{accent-color:#1379ee}
+#popover.searchbox{left:50%;top:17%;transform:translateX(-50%);width:min(90%,620px);padding:14px}
+.searchbox input{outline:none;border:0;flex:1;min-width:0;font-size:24px;background:none}
+.searchbox>div{max-height:336px;padding-top:6px;overflow:auto}
+#surfaces #laptop.immersive{width:auto;height:auto;inset:78px 16px 16px;transform:none!important;border:4px solid #16171b;border-radius:15px}
+.macWindow{position:absolute;border-radius:15px;border:1px solid #0004;box-shadow:0 14px 45px #16132444;overflow:hidden;background:#f8f8fa;color:#20232a;animation:pop .25s;display:flex;flex-direction:column;container-type:inline-size}
+.macWindow.front{box-shadow:0 19px 56px #12091b66,0 0 0 1px #fffc}
+.macWindow.max{inset:41px 0 0!important;width:100%!important;height:auto!important;border:0;border-radius:0}
+.macWindow.max.front{z-index:600000!important}
+.macTitle{position:relative;height:48px;flex:none;display:flex;justify-content:center;align-items:center;touch-action:none;background:linear-gradient(#fafafa,#eaeaec);border-bottom:1px solid #0001;cursor:default;font-size:18px;letter-spacing:-.3px}
+.macWindow .lights{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:flex;gap:10px}
+.lights button{width:18px;height:18px;border:1px solid #0002;background:#ff5f57;border-radius:50%;color:transparent;font:bold 16px/1 Arial}
+.lights button:nth-child(2){background:#ffbd2e}.lights button:last-child{background:#28c840;font-size:13px}
+.lights:hover button,.lights button:focus-visible{color:#452714aa}.macWindow:not(.front) .lights button{background:#b5b5ba}
+.macWindow .handle{position:absolute;bottom:0;right:0;width:15px;height:15px;cursor:nwse-resize;touch-action:none}
+.macWindow.max .handle{display:none}
+.macBody{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;user-select:text;-webkit-user-select:text}
+.macWindow :is(input,textarea){user-select:text;-webkit-user-select:text;touch-action:manipulation}
+.macWindow :is(.macTitle,button){user-select:none;-webkit-user-select:none}
+.macWindow :is(aside,.editTools){user-select:none;-webkit-user-select:none}
+.macWindow.terminal .macTitle,.macWindow.game .macTitle,.macWindow.code .macTitle{background:#292b30;color:#eee}
+.macWindow.terminal .macBody{white-space:pre-wrap;overflow-wrap:anywhere}
+.macWindow.game .macBody{display:grid;place-items:center;position:relative;background:#110f24;overflow:hidden}
+.macWindow.game #race{height:100%;width:100%;position:absolute;inset:0}
+.macWindow.work .macBody,.macWindow.notes .macBody{display:flex;overflow:hidden}
+.macBody aside{flex:0 0 185px;background:#e9ebf1;padding:25px 13px;border-right:1px solid #171d3312}
+.macBody aside>img{display:block;margin:0 0 10px 9px}.macBody aside>strong{margin-left:9px}
+.macBody aside>small{display:block;margin:32px 0 8px 9px;font-size:15px;color:#71737d}
+.macBody aside button{padding:10px 9px;border-radius:8px;font-size:17px;justify-content:flex-start;width:100%;white-space:nowrap}
+.macBody aside button svg{color:#197deb}.macBody aside button:hover{background:#0001}.macBody aside .selected{background:#cdd4e4}
+.browser{flex:1;min-width:0;display:flex;flex-direction:column}
+.findbar,.noteBar{display:flex;justify-content:space-between;padding:15px 22px;align-items:center;gap:12px;font-size:20px;border-bottom:1px solid #0001;flex-shrink:0}
+.findbar input{border:1px solid #0002;min-width:0;width:46%;border-radius:10px;padding:6px 12px;font-size:17px}
+.projects{overflow:auto;overscroll-behavior:contain;padding:16px;gap:15px}
+.projects article{padding:14px}.projects h3{font-size:26px}.projects small{margin-top:10px;font-size:15px}.projects p{font-size:18px;margin-bottom:16px}.projects a{padding:8px 12px;font-size:16px}.thumb{height:92px}
+.notes aside{background:#f1eeec}.notes aside .selected{background:#ffdc74}
+.notes .macBody>div{flex:1;display:flex;flex-direction:column;min-width:0}
+.noteBar button{color:#8c5910;font-size:16px}
+.notes textarea{width:100%;resize:none;font:20px/1.5 system-ui;flex:1;padding:21px;border:none;outline:none;color:#302a21;background:#fffcf6}
+.mail .macBody{background:linear-gradient(#e5ebf1,#fdfbfa);text-align:center;padding:38px 12px;color:#272935}
+.mail h2{font-size:28px;margin:10px 0}.mail p{font-size:18px;margin:3px 0}
+.mail .macBody>div{display:flex;justify-content:center;gap:12px;margin:26px auto 15px}
+.mail a,.mail .macBody button{display:flex;align-items:center;gap:8px;border-radius:12px;color:#086fdb;background:#fff;padding:11px 16px;font-size:18px}
+.mail svg{width:20px}.mail .macBody button{display:inline-block;background:none}
+.prints .macBody{display:grid;grid-template-columns:repeat(3,1fr);align-content:start;gap:16px;padding:25px}
+.prints .macBody button{flex-direction:column;font-size:17px}
+.prints .macBody span{width:100%;aspect-ratio:1.5;border-radius:12px}
+.prints [aria-pressed=true] span{outline:4px solid #147fff;outline-offset:2px}
+/* Code workspace */
+#studio{font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#181a21;color:#cdd1de;display:flex;flex-direction:column;height:100%}
+.editTools,.editStatus,.previewTop,#tabs{display:flex;gap:8px;align-items:center;flex:none}
+.editTools{height:47px;padding:0 10px;border-bottom:1px solid #363843}
+.editTools button{padding:7px 10px;border-radius:6px}.editTools button:hover{background:#ffffff15}
+.editTools strong{font-weight:500}
+#saved{color:#989eac;font-size:14px;margin-left:auto}
+#playSrc{background:#188458;color:#fff}
+.editSpace{display:flex;flex:1;min-height:0;position:relative}
+#studio aside{background:#17181d;flex-basis:188px;padding:16px 7px;flex-direction:column;display:flex;border-right:1px solid #303039}
+#studio.hideFiles aside{display:none}
+#studio aside b,#studio aside strong{display:block;margin:2px 10px 18px;letter-spacing:.7px;font-size:13px}
+#studio aside b{font-weight:400}
+#studio aside button{font-size:15px;border-radius:4px;padding:9px 7px}
+#studio aside button:hover{background:#292b30}
+#studio aside .active{background:#2e3442;color:white}
+#studio #restoreSrc{margin-top:auto;color:#c7c8d6}
+#studio em{color:#ea8d5b;font:700 14px monospace}#studio button:nth-child(2) em{color:#74bfff}#studio button:nth-child(3) em{color:#f1cf4d}
+.sourcePane{display:flex;flex:1;min-width:0;flex-direction:column}
+#tabs{overflow-x:auto;gap:0;background:#18191f}
+#tabs button{padding:11px 19px;border-inline-end:1px solid #303037;border-top:2px solid transparent;white-space:nowrap;color:#a8adbb}
+#tabs .active{background:#20222a;border-color:#383946;border-top-color:#54a4ff;color:white}
+.sourceBox{background:#20222a;position:relative;overflow:hidden;flex:1;--gutter-num:56px;--font:17px;--row:27px}
+.sourceBox pre,#source{font:var(--font)/var(--row) Menlo,Consolas,monospace;letter-spacing:0;font-variant-ligatures:none;white-space:pre;margin:0;border:0;padding:17px 14px;position:absolute;top:0;left:var(--gutter-num);tab-size:2}
+#source{width:calc(100% - var(--gutter-num));height:100%;resize:none;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:white;outline:none;overflow:auto;overscroll-behavior:contain}
+#source::selection{background:#438ee258}
+#lines{left:0;width:var(--gutter-num);text-align:right;color:#868ca0;z-index:1;background:#20222a;pointer-events:none}
+#highlight{pointer-events:none;color:#d0d5e4}
+.tok0{color:#91ae79}.tok1{color:#eda57c}.tok2{color:#7ac1fb}.tok3{color:#c298ef}.tok4{color:#e6da91}.tok5{color:#84d5c2}
+.previewPane{display:none;width:37%;min-width:0;flex-direction:column;border-left:1px solid #494c55}
+.split .previewPane{display:flex}
+.previewTop{height:41px;justify-content:space-between;padding:0 14px}
+.previewTop button{padding:5px}
+#previewMount{flex:1;min-height:0}
+#webPreview{display:block;width:100%;height:100%;border:0;background:white}
+#consoleLine{padding:8px 12px;font:14px/1.5 monospace;overflow:auto;max-height:92px;overflow-wrap:anywhere}
+.editStatus{padding:5px 13px;gap:19px;background:#1463a3;color:white;font-size:14px}
+#position{margin-left:auto}
+@container (max-width:799px){
+ #studio:not(.showFiles) aside{display:none}
+ #studio.showFiles aside{display:flex;position:absolute;inset:0 auto 0 0;z-index:3;width:176px;box-shadow:0 0 20px #0007}
+ .work .projects{grid-template-columns:1fr}
+ .sourceBox{--font:15px;--row:23px;--gutter-num:36px}
+ .sourceBox pre,#source{padding-inline:7px}
+ #tabs button{padding:10px;font-size:14px}
+ #studio.previewOnly .sourcePane{display:none}
+ #studio.previewOnly .previewPane{width:100%}
+}
+@container (max-width:669px){
+ .sensor,.menubar [data-menu=file],.menubar [data-menu=go],.menubar i,#weekday{display:none}
+ .menubar{padding:0 7px;font-size:14px}
+ .menubar button{padding:0 7px}.menubar svg{width:19px}
+ .shortcuts{display:flex;right:12px;top:61px;gap:5px}
+ .shortcuts button{font-size:13px;width:78px}
+ .directory{width:51px;height:35px}.docIcon{width:34px;height:44px}
+ #dock{gap:1.8cqw;padding:9px 10px 15px;border-radius:20px;bottom:15px}
+ #dock button{width:10.8cqw;height:10.8cqw}
+ #dock b{font-size:12px}
+ .macWindow,.macWindow.max{inset:41px 0 0!important;width:auto!important;height:auto!important;border-radius:0;border:0}
+ .macWindow.front{z-index:600000!important}
+ .macTitle{height:43px;font-size:15px;justify-content:flex-end;padding:0 13px}
+ .macWindow .lights{gap:12px}
+ .lights button{width:22px;height:22px;color:#372c24b3}
+ .macWindow .handle{display:none}
+ #popover.searchbox input{font-size:16px}
+ .searchbox>div{max-height:270px}
+ .menubar #active-app{font-size:13px}
+ .macWindow.work .macBody,.macWindow.notes .macBody{flex-direction:column}
+ .macWindow .macBody aside{display:flex;flex:none;overflow:auto;gap:4px;padding:8px}
+ .macWindow aside>*:not(button){display:none}
+ .macWindow .macBody aside button{width:auto;font-size:13px}
+ .macWindow .macBody aside svg{display:none}
+ .findbar,.noteBar{font-size:16px;padding:10px}
+ .browser{min-height:0}
+ .notes textarea{font-size:16px;padding:16px}
+ .mail a{font-size:15px;padding:10px 8px}
+ .mail .macBody>div{gap:6px}.mail h2{font-size:23px}
+ .prints .macBody{grid-template-columns:repeat(2,1fr);gap:11px;padding:14px}
+ .prints .macBody button{font-size:15px}
+ .editTools{gap:1px;padding:0 6px;font-size:14px}
+ .editTools button{padding:7px}
+ #saved,.editStatus{font-size:12px}
+ .editTools strong{display:none}
+ #tabs button{padding:10px 6px;font-size:12px;gap:3px;flex:1}
+ #tabs button em{font-size:11px}
+ #studio.showFiles aside>*{display:block}
+ .editStatus{gap:8px}
+ .sourceBox{--font:14px}
+ .terminal .macBody{font-size:15px;padding:13px}
+}
+@media(max-width:610px){
+ #identity{gap:7px;padding:4px 8px 4px 4px;border-radius:13px}
+ #identity img{width:31px}
+ #identity strong{font-size:13px}
+ #identity small{font-size:9px}
+}
+@media(max-width:365px){
+ #identity small,#audio{display:none}
+}
+@media(max-aspect-ratio:76/100){
+ body.ready #laptop .intro{left:7%;top:35%}
+ body.ready #laptop .intro h1{font-size:20vw;letter-spacing:-.075em;margin:5px 0 6px -.045em}
+ body.ready #laptop .intro small{font-size:10px;letter-spacing:3px}
+ body.ready #laptop .intro p{font-size:4vw}
+}
+@media(prefers-reduced-motion:reduce){#dock button span{transition:none}}

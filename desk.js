@@ -1,8 +1,8 @@
 const inventory={
- laptop:['Laptop','Selected projects and apps'],journal:['Field notes','About me and my process'],sketch:['Sketchpad','Draw and save a sketch'],phone:['Phone','Get in touch'],arcade:['Slipstream','Play the arcade game'],gallery:['Art prints','Change the wallpaper'],timer:['Clock','Start a focus timer'],lamp:['Desk lamp','Switch the lighting'],coffee:['Coffee','Take a sip']
+ laptop:['MacBook','Projects, Code, Notes and more'],journal:['Field notes','About me and my process'],sketch:['Sketchpad','Draw and save a sketch'],phone:['iPhone 18','Contact card · Concept'],arcade:['Slipstream','Play the arcade game'],gallery:['Art prints','Change the wallpaper'],timer:['Clock','Start a focus timer'],lamp:['Desk lamp','Switch the lighting'],coffee:['Coffee','Take a sip']
 }
 icons.lamp=icons.sun
-let dark=read('mode')==='night',audioFX=false,audioContext,statusTimer,mode='',transition='',progress=0,from=0,to=0,started=0,pending='',playNext=false,previousFocus,coffeeCount=0
+let dark=read('mode')==='night',audioFX=false,audioContext,statusTimer,mode='',transition='',progress=0,from=0,to=0,started=0,pending='',appNext=null,previousFocus,coffeeCount=0
 const body=document.body,menu=$('#list')
 function notify(text){
  clearTimeout(statusTimer);$('#toast').textContent=text;$('#toast').classList.add('on');statusTimer=setTimeout(()=>$('#toast').classList.remove('on'),2600)
@@ -37,6 +37,10 @@ for(const [id,[title,sub]] of Object.entries(inventory)){
  const line=document.createElement('button');line.innerHTML=icon(id)+'<span>'+title+'<small>'+sub+'</small></span>'+icon('right')
  line.onclick=()=>visit(id);menu.append(line)
 }
+const editLink=document.createElement('button')
+editLink.innerHTML=icon('code')+'<span>Code editor<small>Write, preview and export a web page</small></span>'+icon('right')
+editLink.onclick=()=>visit('code')
+menu.firstElementChild.after(editLink)
 $('#back').onclick=()=>home()
 function animateTo(value){
  from=progress;to=value;started=performance.now();transition=to?'in':'out'
@@ -47,7 +51,7 @@ function home(){
  sound(280)
  if(mode==='timer')showTimer=!!running||remaining!==duration
  if(mode==='sketch'&&!sketched)introPaper()
- quit()
+ sleepMac()
  ;['#palette','#gallery','#clocktools'].forEach(k=>$(k).hidden=true)
  body.classList.remove('ready');$('#surfaces').inert=true
  animateTo(0)
@@ -66,12 +70,13 @@ function visit(id){
   }
   return
  }
- const next=id==='arcade'?'laptop':id
+ const appId=id==='arcade'?'game':id==='code'?'code':null
+ const next=appId?'laptop':id
  if(mode){
-  if(mode===next&&transition!=='out'){if(id==='arcade')openApp('game');return}
+  if(mode===next&&transition!=='out'){if(appId){if(transition)appNext=appId;else openApp(appId)};return}
   pending=id;home();return
  }
- previousFocus=document.activeElement;playNext=id==='arcade'
+ previousFocus=document.activeElement;appNext=appId
  mode=next;sound(610)
  body.dataset.mode=mode;body.classList.add('inside')
  $('#hotspots').inert=true
@@ -88,7 +93,8 @@ function settle(){
   if(mode==='sketch')$('#palette').hidden=false
   if(mode==='gallery')$('#gallery').hidden=false
   if(mode==='timer')$('#clocktools').hidden=false
-  if(playNext)openApp('game')
+  if(appNext)openApp(appNext)
+  if(mode==='laptop')fitMac()
  }else{
   body.classList.remove('inside');body.dataset.mode='';mode=''
   $('#back').hidden=true;$('#hotspots').inert=false
@@ -125,23 +131,24 @@ function compact(){
   el.style.setProperty('--fit',Math.max(.15,scale))
  }
 }
-window.addEventListener('resize',()=>{if(roomOK)layout();else compact();wake()})
+window.addEventListener('resize',()=>{if(roomOK)layout();else compact();fitMac();wake()})
 reduced.addEventListener?.('change',wake)
 window.addEventListener('keydown',e=>{
  wake()
+ if(e.defaultPrevented)return
  if(e.key==='Escape'){
   if(!menu.hidden){toggleMenu(false);$('#index').focus()}
-  else if(!win.hidden)quit()
+  else if(mode==='laptop'&&macEscape())return
   else home()
   return
  }
- if(e.target.tagName==='INPUT'&&e.target.type!=='range'||!menu.hidden)return
+ if(e.target.matches('input,textarea,[contenteditable]')||!menu.hidden)return
  if(!mode&&e.key.toLowerCase()==='i'){toggleMenu(true);return}
  if(transition)return
  const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0
  if(d&&mode==='journal')pages(d)
  if(d&&mode==='gallery')showPrint(d)
- if(game&&(d||e.code==='Space')){e.preventDefault();if(d)game.steer(d);else if(!e.repeat)game.toggle()}
+ if(game&&activeMac()==='game'&&(d||e.code==='Space')){e.preventDefault();if(d)game.steer(d);else if(!e.repeat)game.toggle()}
  if(mode==='sketch'&&(e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('#undo').click()}
 })
 window.addEventListener('keyup',e=>{if(e.key.startsWith('Arrow'))game?.steer(0)})

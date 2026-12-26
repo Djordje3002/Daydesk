@@ -110,23 +110,74 @@ function desk(oak){
    g.fillStyle=gr;g.fillRect(-size,-size,2*size,2*size);g.restore()
   }
  })
- const top=face(scene,25,16.67,deco(grain),0,0,0)
+ const top=face(scene,25,16.67,deco(grain),0,0,3.60)
  top.material.roughness=.82
  const extension=top.material.clone()
  extension.map=top.material.map.clone()
  extension.map.wrapS=extension.map.wrapT=T.RepeatWrapping
  extension.map.repeat.set(5,5)
- face(scene,125,83.35,extension,0,-.058,0)
+ face(scene,125,83.35,extension,0,-.058,36.94)
+}
+let skyline,officeMat,stationery
+function office(view){
+ // The skyline sits behind the solid window supports and a recessed sill.
+ scene.add(camera)
+ const city=paint(1760,590,g=>{g.filter='blur(2.6px)';g.drawImage(view,-8,-8,1776,606)})
+ skyline=face(camera,1,1,deco(city,false),0,0,-55,0)
+ skyline.receiveShadow=false
+ const trim=mat(0x3f4140,.32,.36),rim=mat(0x958d84,.33,.27)
+ const frame=group(scene,0,0,-5.13)
+ box(frame,68,.15,.82,.03,trim,0,-.08,0)
+ box(frame,68,.11,.3,.02,rim,0,-.015,-.073)
+ box(frame,68,.035,.18,.016,black,0,.04,-.22)
+ for(const x of [-12.1,-4.05,4.05,12.1]){
+  box(frame,.19,24,.31,.017,trim,x,1,-.16)
+  box(frame,.027,24,.028,.011,rim,x-.082,1,-.006)
+ }
+ for(const m of frame.children)m.castShadow=false
+ officeMat=group(scene)
+ const leather=paint(1536,1024,(g,w,h)=>{
+  const a=g.createLinearGradient(160,0,w,h);a.addColorStop(0,'#556361');a.addColorStop(.54,'#2f4444');a.addColorStop(1,'#233237')
+  g.beginPath();g.roundRect(1,1,w-2,h-2,55);g.clip();g.fillStyle=a;g.fillRect(0,0,w,h)
+  const im=g.getImageData(0,0,w,h)
+  for(let i=0;i<im.data.length;i+=4){
+   const d=(random()-.5)*19
+   for(let j=0;j<3;j++)im.data[i+j]+=d
+  }
+  g.putImageData(im,0,0)
+  g.beginPath();g.roundRect(2,2,w-4,h-4,54);g.lineWidth=7;g.strokeStyle='#132326';g.stroke()
+  g.beginPath();g.roundRect(19,19,w-38,h-38,43);g.lineWidth=2;g.setLineDash([7,5]);g.strokeStyle='#c7bd9c77';g.stroke()
+ })
+ const hide=deco(leather);hide.alphaTest=.4
+ face(officeMat,5.58,3.98,hide,0,.005,0)
+ stationery=group(scene,-2.85,0,-3.92)
+ const graphite=mat(0x252727,.38,.1)
+ shade(stationery,0,0,1.36,1.43)
+ turned(stationery,[[.02,.02],[.391,.02],[.415,.07],[.415,.85],[.402,.88],[.36,.87],[.36,.39]],graphite)
+ cylinder(stationery,.36,.018,black,0,.68,0)
+ ring(stationery,.402,.014,metal,0,.874,0)
+ for(let i=0;i<6;i++){
+  const q=group(stationery,(i%3-1)*.14,.51,i<3?.072:-.13)
+  q.rotation.z=[.24,.07,-.28,.18,-.08,-.19][i];q.rotation.x=(i<3?1:-1)*(.11+.04*i)
+  const h=[1.52,1.17,1.46,1.31,1.69,1.03][i]
+  cylinder(q,.055,h,[orange,ivory,black,brass,0x825840,metal][i],0,h/2,0,.055,12)
+  cylinder(q,.056,.115,metal,0,h,0)
+  cylinder(q,.047,.075,graphite,0,h+.093,0)
+ }
+ const ruler=group(stationery,-.1,.68,-.09);ruler.rotation.z=.245
+ box(ruler,.24,1.72,.032,.011,metal,0,.72,0)
+ for(let i=0;i<35;i++)box(ruler,i%5?.045:.09,.008,.004,0,black,.076,.20+i*.039,.018)
+ merge(ruler)
 }
 function laptop(){
  const p=item('laptop',0,.8)
- const silver=mat(0xbabdc4,.36,.19),edge=mat(0x63666a,.38,.24)
+ const silver=mat(0xd4d8e0,.28,.24),edge=mat(0x63666a,.38,.24)
  shade(p,0,.04,6.45,4.25,.55);shade(p,0,-.45,6.2,3.3,.55)
  box(p,4.72,.18,3.1,.085,silver,0,.108,0)
  box(p,4.6,.08,2.98,.039,edge,0,.055,0)
- box(p,4.18,.036,1.6,.018,edge,0,.193,-.49)
- box(p,1.85,.014,1.07,.006,edge,0,.195,.917)
- box(p,1.824,.015,1.045,.007,silver,0,.201,.917)
+ box(p,4.18,.036,1.6,.018,black,0,.193,-.49)
+ box(p,1.985,.014,1.09,.006,edge,0,.195,.917)
+ box(p,1.959,.015,1.065,.007,silver,0,.201,.917)
  box(p,.83,.052,.039,.014,edge,0,.174,1.545)
  const keys=group(p),keyMat=mat(0x202129,.37),labels=paint(2048,790,(g)=>{
   const rows=['esc ☀ ◌ ▥ ⌕ ◉ ◐ ⏮ ▷ ⏭ ◁ − + ●','~ 1 2 3 4 5 6 7 8 9 0 – + delete','tab Q W E R T Y U I O P [ ] |','caps A S D F G H J K L : " return','shift Z X C V B N M , . / shift','fn ⌃ ⌥ ⌘ _ ⌘ ⌥ ◀ ▲ ▼ ▶']
@@ -137,7 +188,7 @@ function laptop(){
    names.forEach((k,j)=>{
     let w=weights[j]/sum
     box(keys,w*4.126-.026,.063,.228,.028,keyMat,(x+w/2-.5)*4.126,.228,-.49+((i+.5)/6-.5)*1.552)
-    g.fillStyle='#eae9ec';g.textAlign='center';g.font=(k.length>1?23:i?37:30)+'px Arial'
+    g.fillStyle='#eae9ec';g.textAlign='center';g.font=(k.length>1?26:i?39:32)+'px Arial'
     if(k!=='_')g.fillText(k,(x+w/2)*2048,(i+.5)*790/6+11)
     x+=w
    })
@@ -145,16 +196,23 @@ function laptop(){
  })
  merge(keys)
  const letter=deco(labels,false);letter.transparent=true
- face(p,4.126,1.552,letter,0,.261,-.49)
+ face(p,4.126,1.552,letter,0,.265,-.49)
  const grill=deco(paint(96,800,(g)=>{
   g.fillStyle='#252a32';for(let i=0;i<9;i++)for(let j=0;j<77;j++)g.fillRect(2+i*11,2+j*10,5,5)
  }));grill.transparent=true
- for(const s of [-1,1])face(p,.145,1.52,grill,s*2.21,.199,-.49)
+ for(const s of [-1,1])face(p,.145,1.52,grill,s*2.21,.202,-.49)
  box(p,4.1,.103,.14,.045,black,0,.187,-1.44)
  hinge=group(p,0,.18,-1.46);hinge.rotation.x=-.405
- box(hinge,4.71,2.99,.112,.055,silver,0,1.49,0)
- box(hinge,4.68,2.977,.074,.035,black,0,1.49,.028)
- screen=surface('laptop',hinge,4.48,2.8,0,1.51,.069,0)
+ box(hinge,4.725,3.014,.104,.051,silver,0,1.492,0)
+ box(hinge,4.694,2.988,.074,.036,black,0,1.49,.024)
+ screen=surface('laptop',hinge,4.55,2.844,0,1.534,.065,0)
+ for(const s of [-1,1]){
+  for(let j=0;j<2;j++)box(p,.013,.047,.131,.006,black,s*2.357,.115,-.76+.267*j)
+  box(p,.013,.048,.35,.006,black,s*2.357,.115,.014)
+ }
+ cylinder(p,.099,.009,mat(0x15171b,.19),1.92,.263,-1.138)
+ ring(p,.089,.005,metal,1.92,.271,-1.138)
+ box(p,.084,.008,.028,.004,new T.MeshBasicMaterial({color:0x68eb64}),-2.48,.167,-1.14)
  hotspot('laptop',hinge,1.84,.55,.104)
  // The power lead exits on the left.
  pipe(p,[[-2.26,.125,-1.14],[-2.72,.072,-1.14],[-2.92,.047,-1.33],[-2.88,.052,-2.0],[-2.55,.048,-3.0],[-2.3,.049,-6],[-2.86,.049,-14]],.033,ivory)
@@ -219,10 +277,15 @@ function paper(){
 function mobile(){
  const p=item('phone',5.5,-1.04,-.25)
  shade(p,0,.04,1.86,3.03,.68)
- box(p,1.08,.132,2.188,.064,metal,0,.088,0)
- box(p,1.07,.103,2.18,.049,black,0,.126,0)
+ box(p,1.092,.132,2.204,.064,mat(0xe1dac9,.19,.47),0,.088,0)
+ box(p,1.072,.103,2.184,.049,black,0,.126,0)
  for(let i=0;i<2;i++)box(p,.032,.05,.209,.015,metal,-.54,.101,-.457+i*.256)
- surface('phone',p,1.003,2.1,0,.18,0)
+ box(p,.032,.048,.299,.015,metal,.548,.1,-.22)
+ box(p,.022,.039,.213,.011,black,.548,.1,.61)
+ box(p,.037,.052,.101,.016,metal,-.547,.1,-.67)
+ box(p,.112,.036,.014,.006,black,0,.084,1.099)
+ for(let j=0;j<5;j++)for(const side of [-1,1])box(p,.018,.021,.014,.006,black,side*(.15+j*.044),.08,1.102)
+ surface('phone',p,1.02,2.137,0,.18,0)
  hotspot('phone',p,.314,.208,.79)
 }
 function clock(){
@@ -339,10 +402,14 @@ function disk(){
 function layout(){
  const ratio=innerWidth/innerHeight
  portrait=ratio<1.03;touchMode=ratio<=.76
+ officeMat.position.z=portrait?-.02:.79
+ officeMat.scale.setScalar(portrait?.94:1)
+ stationery.visible=!portrait
+ skyline.scale.set(Math.max(31.6*ratio,30),Math.max(31.6*ratio/3,26),1)
  const settings=portrait?{
-  laptop:[0,-.01,0],journal:[-2.57,3.503,.11],sketch:[1.48,3.67,-.103],lamp:[-3.26,-3.6],timer:[-3.225,-1.43,.18],coffee:[3.113,-2.88,.12],phone:[3.109,.193,-.18],gallery:[-1.48,5.89],arcade:[1.095,5.859],plant:[3.723,-5.22]
+  laptop:[0,-.01,0],journal:[-2.57,3.503,.11],sketch:[1.48,3.67,-.103],lamp:[-3.26,-3.6],timer:[-3.225,-1.43,.18],coffee:[3.113,-2.88,.12],phone:[3.109,.193,-.18],gallery:[-1.48,5.89],arcade:[1.095,5.859],plant:[3.73,-4.23]
  }:{
-  laptop:[0,.8,0],journal:[-3.95,1.03,.195],sketch:[3.79,1.78,-.143],lamp:[-5.96,-2.39],timer:[-3.697,-2.5,.14],coffee:[3.484,-1.803,.29],phone:[5.5,-1.04,-.25],gallery:[-3.14,3.338,-.119],arcade:[1.24,3.568,-.197],plant:[5.62,-4.72]
+  laptop:[0,.8,0],journal:[-3.95,1.03,.195],sketch:[3.79,1.78,-.143],lamp:[-5.96,-2.39],timer:[-3.697,-2.5,.14],coffee:[3.484,-1.803,.29],phone:[5.5,-1.04,-.25],gallery:[-3.14,3.338,-.119],arcade:[1.24,3.568,-.197],plant:[5.91,-3.84]
  }
  for(const [k,[x,z,yaw]] of Object.entries(settings)){
   const obj=objects[k]
@@ -355,7 +422,7 @@ function layout(){
  renderer.shadowMap.needsUpdate=true
 }
 async function buildRoom(){
- const [oak,prints]=await Promise.all(['oak.jpg','prints.jpg'].map(async src=>{const image=new Image();image.src=src;await image.decode();return image}))
+ const [oak,prints,view]=await Promise.all(['oak.jpg','prints.jpg','skyline.jpg'].map(async src=>{const image=new Image();image.src=src;await image.decode();return image}))
  renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'})
  $('#room').append(renderer.domElement)
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false
@@ -365,7 +432,7 @@ async function buildRoom(){
  sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00018;sun.shadow.normalBias=.017;sun.shadow.radius=5
  bounce=new T.DirectionalLight(0xdde8ff,.52);bounce.position.set(2,4,6)
  scene.add(hemi,sun,bounce)
- desk(oak);laptop();notebook();paper();mobile();clock();lamp();cup();plant();photos(prints);disk()
+ desk(oak);office(view);laptop();notebook();paper();mobile();clock();lamp();cup();plant();photos(prints);disk()
  layout();roomOK=true
 }
 // Each DOM surface shares its physical object's projection, even during camera motion.
@@ -400,9 +467,12 @@ function drawRoom(ms,name,t,dark){
  if(bookAmount!==opening){bookAmount=opening;cover.rotation.z=bookAmount*PI;renderer.shadowMap.needsUpdate=true}
  const portraitH=Math.max(12,8.43/camera.aspect)
  const ht=portrait?portraitH:Math.max(7.75,13.15/camera.aspect)
- const direction=portrait?58:48
+ const direction=portrait?55:41
+ skyline.position.y=15.7-skyline.scale.y*.5+t*1.4+.26*drift.y
+ skyline.position.x=-drift.x*.48
+ skyline.material.color.setRGB(1-.93*n,1-.89*n,1-.73*n)
  for(const k of ['x','y'])drift[k]+=((reduced.matches?0:cursor[k])-drift[k])*ease
- const aim=V(drift.x*.165,portrait?.32:.65,(portrait?1.39:0)+drift.y*.16)
+ const aim=V(drift.x*.165,portrait?.32:.75,(portrait?1.39:0)+drift.y*.16)
  const rot=new T.Quaternion().setFromAxisAngle(V(0,1,0),drift.x*.038).multiply(new T.Quaternion().setFromAxisAngle(V(1,0,0),-(direction+drift.y*1.45)*rad))
  const dist=2*Math.tan(camera.fov*rad/2)
  let frameHeight=ht
@@ -412,8 +482,8 @@ function drawRoom(ms,name,t,dark){
  if(chosen && t>0){
   const {w,h,obj}=chosen
   const scale=obj.getWorldScale(V()).x
-  const cap=name==='phone'?.77:name==='timer'?.41:name==='sketch'?Math.min(.754,1-202/Math.max(innerHeight,460)):.793
-  const f=scale*Math.max(w/(camera.aspect*(portrait?.92:.87)),h/cap)
+  const cap=name==='phone'?.792:name==='timer'?.41:name==='sketch'?Math.min(.754,1-202/Math.max(innerHeight,460)):name==='laptop'?Math.min(.874,1-132/Math.max(520,innerHeight)):.793
+  const f=scale*Math.max(w/(camera.aspect*(portrait?.92:.91)),h/cap)
   const focus=obj.getWorldPosition(V()),q=obj.getWorldQuaternion(new T.Quaternion())
   if(name==='timer')focus.add(V(0,.073,0))
   aim.lerp(focus,t);rot.slerp(q,t)

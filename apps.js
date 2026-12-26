@@ -8,6 +8,10 @@ const projects=[
  ['Veyra Aviation','Creative web','A scroll-driven journey from an aircraft window to a globe of destinations.','VeyraAviation','VeyraAviation/','jet']
 ]
 const icons={
+ search:'M17 17l5 5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
+ controls:'M6 3h12a4 4 0 0 1 0 8H6a4 4 0 1 1 0-8M6 7h.1M6 14h12a4 4 0 0 1 0 8H6a4 4 0 1 1 0-8M18 18h.1',
+ note:'M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2M8 7h8M8 12h8M8 17h4',
+ terminal:'M5 6l6 6-6 6M13 18h7',play:'M6 3l14 9L6 21Z',files:'M8 3h9l4 4v10H8zM4 7H3v14h13v-1',
  left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',x:'M6 6l12 12M6 18L18 6',out:'M6 18L18 6M6 6h12v12',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
  sun:'M12 8a4 4 0 1 0 .1 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',
  moon:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',audio:'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14',mute:'M3 9h4l5-5v16l-5-5H3zM16 9l6 6m-6 0 6-6',
@@ -41,12 +45,12 @@ const spreads=[
  [['03 / Field test','Can a model fill a gap?','For TerrainLab, I took elevation maps, cut out regions and trained a network to reconstruct the missing ground.','The fun part was putting the predictions back into a 3D landscape. A ridge in the wrong place is hard to miss.'],
  ['04 / Results','TerrainLab','20 held-out tiles · mean error','18.87 m|Interpolation baseline','16.47 m|Neural reconstruction']],
  [['05 / On process','Make it tangible.','When I designed Cove, changing the pool length had to feel like moving a wall. I kept the camera still and let the water follow the new outline.','Small details matter. An overhead view lets you see what an extra half metre buys you.'],
- ['06 / Desk map','Things to try','Laptop|Open Projects or play Slipstream.','Paper|Leave a sketch on this device.','Prints|Pick a new desktop background.','Phone|Say hello or find my code.']]
+ ['06 / Desk map','Things to try','MacBook|Edit my portfolio in Code or play Slipstream.','Paper|Leave a sketch on this device.','Prints|Pick a new desktop background.','Phone|Say hello or find my code.']]
 ]
 let spread=0,turning=false
 function pageHTML(i,side){
  const [num,title,...lines]=spreads[i][side]
- return '<article class="page"><small>'+num+'</small><h2>'+title+'</h2>'+lines.map(line=>line.includes('|')?'<p><strong>'+line.split('|')[0]+'</strong>'+line.split('|')[1]+'</p>':'<p>'+line+'</p>').join('')+(side===0?'<div class="signature">Djordje K.</div>':'<div class="folio">✳</div>')+'</article>'
+ return '<article class="page"><small>'+num+'</small><h2>'+title+'</h2>'+lines.map(line=>line.includes('|')?'<p><strong>'+line.split('|')[0]+'</strong>'+line.split('|')[1]+'</p>':'<p>'+line+'</p>').join('')+(side===0?'<div class="signature">Djordje K.</div>':'<div class="folio">DK</div>')+'</article>'
 }
 function pages(step=0){
  if(turning||spread+step<0||spread+step>=spreads.length)return
@@ -155,12 +159,14 @@ $('#nextart').onclick=()=>showPrint(1);$('#prevart').onclick=()=>showPrint(-1)
 $('#apply').onclick=()=>{wallpaper=printNo;save('background',wallpaper);picture($('#desktop'),wallpaper);notify('Wallpaper updated');home()}
 let remaining=1500,duration=1500,running=0,showTimer=false
 const hhmm=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Belgrade',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+const nowDate=new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Belgrade',weekday:'short',month:'short',day:'numeric'})
 const today=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Belgrade',weekday:'long',month:'long',day:'numeric'})
 const pad=n=>String(n).padStart(2,'0')
 function tick(){
  const date=new Date(),now=hhmm.format(date)
  $$('time').forEach(t=>{if(t.textContent!==now)t.textContent=now})
  $('#date').textContent=today.format(date)
+ $('#weekday').textContent=nowDate.format(date)
  if(running){
   remaining=Math.max(0,Math.ceil((running-Date.now())/1000))
   if(remaining===0){running=0;noticeEnd();$('#start').textContent='Start'}
@@ -281,35 +287,3 @@ function race(){
  prompt('Slipstream','Play');draw()
 }
 window.addEventListener('blur',()=>game?.pause())
-const apps=[['work','Projects','folder'],['game','Arcade','arcade'],['terminal','Terminal','code'],['prints','Prints','gallery'],['mail','Contact','mail']]
-const win=$('#window'),app=$('#app')
-$('#dock').innerHTML=apps.map(([id,name,svg])=>'<button data-app="'+id+'" aria-label="'+name+'"><span>'+icon(svg)+'</span>'+name+'</button>').join('')
-function quit(){stopGame();win.hidden=true;app.innerHTML='';win.className='';app.className=''}
-function openApp(id){
- quit()
- if(id==='prints'||id==='mail'){visit(id==='prints'?'gallery':'phone');return}
- sound(470)
- $('#apptitle').textContent=apps.find(a=>a[0]===id)[1];win.hidden=false;app.className=id
- if(id==='work'){
-  app.innerHTML='<div class="projects">'+projects.map(([name,cat,body,repo,demo,style])=>'<article><div class="thumb '+style+'">'+icon(({pool:'sun',terrain:'plant',aether:'grid',sleep:'moon',jet:'out',case:'folder'})[style])+'</div><small>'+cat+'</small><h3>'+name+'</h3><p>'+body+'</p><footer>'+(demo?'<a href="https://djordje3002.github.io/'+demo+'" target="_blank" rel="noopener">Live demo '+icon('out')+'</a>':'')+'<a href="'+links.github+'/'+repo+'" target="_blank" rel="noopener">Code '+icon('out')+'</a></footer></article>').join('')+'</div>'
- }else if(id==='terminal'){
-  app.innerHTML='<div id="log"></div><form id="cli"><label for="cmd">dk ~ %</label><input autocomplete="off" autocapitalize="off" spellcheck="false" id="cmd" placeholder="help"></form>'
-  const print=s=>{const line=document.createElement('div');line.textContent=s;$('#log').append(line);app.scrollTop=app.scrollHeight}
-  const help='Commands   whoami   projects   play   time   contact   clear'
-  print('Daydesk OS  /  local terminal');print(help)
-  $('#cli').onsubmit=e=>{
-   e.preventDefault()
-   const line=$('#cmd').value.trim().toLowerCase();$('#cmd').value='';print('dk ~ % '+line)
-   if(line==='clear')$('#log').textContent=''
-   else if(line==='play')openApp('game')
-   else if(line==='projects')openApp('work')
-   else print(({whoami:'Djordje Kartaljevic — AI engineering, full stack & iOS.',time:hhmm.format(new Date())+' Belgrade',contact:links.mail.slice(7),help})[line]||help)
-  }
-  $('#cmd').focus({preventScroll:true})
- }else{
-  win.className='expanded';app.innerHTML='<canvas id="race" width="960" height="540"></canvas><button id="launch"></button><button id="pause" aria-label="Pause or resume">Ⅱ</button>';race()
- }
-}
-$('#quit').onclick=quit;$('#expand').onclick=()=>win.classList.toggle('expanded')
-$$('[data-app]').forEach(b=>b.onclick=()=>openApp(b.dataset.app))
-

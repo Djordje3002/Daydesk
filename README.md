@@ -1,4 +1,4 @@
-<p align="center"><img src="./mark.svg" width="64" alt="Daydesk sun"></p>
+<p align="center"><img src="./mark.svg" width="64" alt="DK monogram"></p>
 
 <h1 align="center">Daydesk</h1>
 
@@ -12,7 +12,7 @@
 
 ## Start with the laptop
 
-Open **Projects** to browse six builds, then press **Esc** to step back. Pick up the notebook for the story behind the work, or select the orange disk to play **Slipstream**. The **Index** takes you straight to any object.
+Open **Projects** to browse six builds in Finder, or open **index.html** to edit a working portfolio page. Press **Esc** to step back. Pick up the notebook for the story behind the work, or select the orange disk to play **Slipstream**. The **Index** takes you straight to any object.
 
 ## Explore
 
@@ -20,16 +20,26 @@ Select an object or its **+** marker. The **Index** opens the same destinations 
 
 | Object | Try this |
 | --- | --- |
-| Laptop | Open Projects to browse six builds, launch the arcade, or type `help` in Terminal. |
+| MacBook | Drag windows, minimize an app, zoom with the green button or use **View → Larger display**. Search apps and projects with **⌘ K** or **Ctrl K**. |
 | Field Notes | Turn through three spreads about my work, terrain reconstruction and interaction design. Use the page buttons, swipe, or press the arrow keys. |
 | Sketchpad | Draw with a finger, mouse or pen. Try six colours, brush size, eraser, undo, clear and PNG export. |
 | Orange disk | Launch **Slipstream**, an original arcade driving game. Steer with ← and → or hold either side of the road. Collect diamonds and avoid barriers. Space pauses or resumes. |
-| Phone | Find my public email, LinkedIn and GitHub. |
+| iPhone 18 concept | Copy my public email, visit GitHub and LinkedIn or download my contact card. |
 | Art prints | Browse five wallpapers and set one on the laptop. |
 | Desk clock | Start a 25-minute focus session or a five-minute break. The clock shows Belgrade time outside a session. |
 | Lamp and mug | Switch to warm night lighting or take a sip of coffee. |
 
 ## On the laptop
+
+The MacBook-style desktop runs entirely in your browser. Use the Dock to switch apps. Reopen a minimized app to return to the same view.
+
+- **Finder** filters six projects by discipline and keyword, with live demos and repository links.
+- **Code** opens a local three-file web project. Edit `index.html`, `style.css` and `script.js`, then click **Run** or press **⌘ Enter** or **Ctrl Enter**. The preview runs inside a sandboxed frame. Click **Shuffle project** in the starter page to see the JavaScript at work. Use the download arrow for a standalone HTML file. Your edits stay on this device.
+- **Notes** saves three editable notes locally and exports plain text.
+- **Terminal** supports history and portfolio commands. Try `ls`, `cat style.css`, `code script.js`, `projects` or `whoami`.
+- **Photos** changes the wallpaper. **Contacts** exports a vCard. **Arcade** opens Slipstream.
+
+The room uses a generated Belgrade-inspired skyline behind modeled window frames. The hardware and desktop are interactive design concepts.
 
 **Last ferry** · One of five original laptop wallpapers. Select the art prints on the desk to change the background.
 
@@ -56,7 +66,9 @@ The laptop, book and phone use real HTML controls. A projection matrix maps the 
 | --- | --- |
 | [scene.js](scene.js) | Models, lights, materials, camera, hit testing and HTML projection |
 | [desk.js](desk.js) | Navigation, focus transitions, sound effects, accessibility and lighting state |
-| [apps.js](apps.js) | Projects, notebook, command interface, clock, sketchpad, gallery and game |
+| [apps.js](apps.js) | Project data, notebook, clock, sketchpad, gallery and game |
+| [mac.js](mac.js) · [mac.css](mac.css) | Desktop, app windows, Finder, Notes, Terminal, Spotlight and phone |
+| [editor.js](editor.js) | Editable local web project, isolated preview and single-file export |
 | [desk.css](desk.css) | Responsive interfaces, paper turns and reduced motion |
 | [index.html](index.html) | Semantic controls and application surfaces |
 | [three.min.js](three.min.js) | Locally bundled Three.js r188 subset and geometry utilities, under the [MIT license](THREE-LICENSE.txt) |
@@ -81,7 +93,7 @@ Open [localhost on port 8000](http://localhost:8000/). There is no build step, p
 
 ### Storage and controls
 
-Sketches, the best game score, lighting and wallpaper preferences stay in this browser’s local storage. Export important drawings before clearing browser data. The terminal accepts a small set of portfolio commands and has no shell access. Audio effects are opt-in. The interface respects reduced motion and supports keyboard navigation through the Index.
+Code drafts, notes, sketches, the best game score, lighting and wallpaper preferences stay in this browser’s local storage. Export important drawings before clearing browser data. The terminal accepts a small set of portfolio commands and has no shell access. Audio effects are opt-in. The interface respects reduced motion and supports keyboard navigation through the Index.
 
 [![Four alternate wallpapers on the desk](prints.jpg)](https://djordje3002.github.io/Daydesk/)
 
