@@ -440,24 +440,36 @@ function cup(){
  }))
  for(let i=0;i<3;i++)face(steam,.42,1.15,new T.MeshBasicMaterial({map:vapour,transparent:true,depthWrite:false,side:T.DoubleSide}),i*.17-.17,.51,0,-.48)
 }
+let tight=false
 function layout(){
  const ratio=innerWidth/innerHeight
- portrait=ratio<1.03;touchMode=matchMedia('(max-aspect-ratio: 1/1), (max-width: 950px) and (max-height: 560px)').matches
- officeMat.position.z=portrait?-.02:.79
- officeMat.scale.setScalar(portrait?.94:1)
+ tight=ratio<.64
+ portrait=ratio<1.02
+ touchMode=matchMedia('(max-aspect-ratio: 1/1), (max-width: 950px) and (max-height: 560px)').matches
+ officeMat.position.z=tight?.47:portrait?0:.79
+ officeMat.scale.setScalar(tight?1.04:portrait?.94:1)
  stationery.visible=!portrait
- const settings=portrait?{
-  laptop:[0,-.01,0],journal:[-1.95,3.21,.125],sketch:[1.48,3.67,-.103],lamp:[-3.24,-3.18],timer:[-3.225,-1.35,.18],coffee:[3.113,-2.88,.12],phone:[3.109,.193,-.18],bible:[-.61,5.98,-.1]
+ // Move the phone to the foreground on tall screens so the whole lid is visible.
+ const settings=tight?{
+  laptop:[0,.52,0,1.025],lamp:[-3.12,-1.23,-.61,.7],coffee:[3,-2.67,.16,.72],
+  timer:[3.02,-.33,-.21,.66],journal:[-1.86,3.67,.127,1.06],sketch:[1.25,4.12,-.094,1.01],
+  bible:[-1.14,6.52,-.097,1.04],phone:[1.13,7.07,-.23,1.12]
+ }:portrait?{
+  laptop:[0,0,0],journal:[-1.98,3.28,.125,.93],sketch:[1.46,3.54,-.102,.91],
+  lamp:[-3.26,-3.02,-.55,.67],timer:[-3.23,-.86,.21,.65],coffee:[3.16,-2.73,.12,.73],
+  phone:[3.12,.22,-.16,.92],bible:[-.81,5.99,-.11,.91]
  }:{
-  laptop:[0,.8,0],journal:[-4.12,1.14,.155],sketch:[3.79,1.78,-.143],lamp:[-5.52,-1.1],timer:[-3.572,-2.67,.14],coffee:[3.48,-1.368,.29],phone:[5.43,-.435,-.197],bible:[5.24,-3.11,-.14]
+  laptop:[0,.8,0],journal:[-4.14,1.22,.14],sketch:[3.727,2.03,-.111],
+  lamp:[-5.5,-1.16,-.07],timer:[-3.61,-2.67,.14,.949],coffee:[3.536,-1.313,.27],
+  phone:[5.46,-.98,-.14],bible:[5.16,-3.446,-.109]
  }
- for(const [k,[x,z,yaw]] of Object.entries(settings)){
-  const obj=objects[k]
-  obj.position.set(x,0,z);if(yaw!==undefined)obj.rotation.y=yaw
-  obj.scale.setScalar(portrait?({journal:.87,lamp:.68,timer:.64,coffee:.72,bible:.915,sketch:.888,phone:.89}[k]||1):1)
+ for(const [id,[x,z,yaw,scale=1]] of Object.entries(settings)){
+  const o=objects[id]
+  o.position.set(x,0,z);o.rotation.y=yaw;o.scale.setScalar(scale)
  }
  camera.aspect=ratio;camera.updateProjectionMatrix()
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.68,Math.sqrt(2280000/innerWidth/innerHeight)))
+ const budget=innerWidth<650?1450000:3180000
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2.25,Math.sqrt(budget/innerWidth/innerHeight)))
  renderer.setSize(innerWidth,innerHeight)
  renderer.shadowMap.needsUpdate=true
 }
@@ -522,9 +534,9 @@ function drawRoom(ms,name,t,dark){
   hinge.rotation.x=tiltLid
   if(t===1||t===0)renderer.shadowMap.needsUpdate=true
  }
- const portraitH=Math.max(12,8.43/camera.aspect)
- const ht=portrait?portraitH:Math.max(7.75,13.15/camera.aspect)
- const direction=portrait?55:41
+ const portraitH=tight?Math.max(14.43,7.75/camera.aspect):Math.max(12.9,8.24/camera.aspect)
+ const ht=portrait?portraitH:Math.max(innerHeight<500?8.67:7.95,13.48/camera.aspect)
+ const direction=tight?53:portrait?54:41
  // Preserve the photograph's aspect ratio. Zoom to fill the revealed window area.
  const photoAspect=1760/590
  const viewHeight=Math.max(16+7*t,31.6*camera.aspect/photoAspect)
@@ -532,8 +544,8 @@ function drawRoom(ms,name,t,dark){
  skyline.position.y=15.7-viewHeight*.5+.26*drift.y
  skyline.position.x=-drift.x*.48-Math.max(0,1-camera.aspect)*7
  skyline.material.color.setRGB(1-.93*n,1-.89*n,1-.73*n)
- for(const k of ['x','y'])drift[k]+=((reduced.matches?0:cursor[k])-drift[k])*ease
- const aim=V(drift.x*.145,portrait?.32:.75,(portrait?1.39:0)+drift.y*.16)
+ for(const k of ['x','y'])drift[k]+=((reduced.matches||lens.tz>1?0:cursor[k])-drift[k])*ease
+ const aim=V(drift.x*.145,portrait?.32:.75,(tight?1.69:portrait?1.36:0)+drift.y*.16)
  const rot=new T.Quaternion().setFromAxisAngle(V(0,1,0),drift.x*.038).multiply(new T.Quaternion().setFromAxisAngle(V(1,0,0),-(direction+drift.y*1.45)*rad))
  const dist=2*Math.tan(camera.fov*rad/2)
  let frameHeight=ht
@@ -553,6 +565,7 @@ function drawRoom(ms,name,t,dark){
   frameHeight=ht+(f-ht)*t+.14*Math.sin(PI*t)
  }
  camera.quaternion.copy(rot);camera.position.copy(aim).add(V(0,0,frameHeight/dist).applyQuaternion(rot))
+ lensFrame(dt,1-t)
  renderer.render(scene,camera)
  for(const [id,data] of Object.entries(surfaces)){
   if((id==='journal'||id==='bible')&&name!==id)continue
@@ -563,8 +576,13 @@ function drawRoom(ms,name,t,dark){
  }
  if(t===0)for(const [id,obj] of Object.entries(spots)){
   const v=obj.getWorldPosition(V()).project(camera),el=$('#hot-'+id)
-  el.style.left=(1+v.x)*50+'%';el.style.top=(1-v.y)*50+'%'
-  el.hidden=Math.abs(v.x)>.955||v.y<-.926||v.y>.80
+  const x=(1+v.x)*innerWidth*.5,y=(1-v.y)*innerHeight*.5
+  el.hidden=x<0||x>innerWidth||y<0||y>innerHeight
+  if(el.hidden)continue
+  el.style.left=clamp(x,24,innerWidth-24)+'px'
+  el.style.top=clamp(y,24,innerHeight-24)+'px'
+  el.classList.toggle('rightEdge',x>innerWidth-84)
+  el.classList.toggle('leftEdge',x<84)
  }
 }
 function pick(e){

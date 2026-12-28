@@ -82,7 +82,7 @@ function visit(id){
   pending=id;home();return
  }
  previousFocus=document.activeElement;appNext=appId
- mode=next;sound(610)
+ clearGesture();mode=next;sound(610)
  body.dataset.mode=mode;body.classList.add('inside')
  $('#hotspots').inert=true
  $('#back').hidden=false;$('#back').focus({preventScroll:true})
@@ -114,7 +114,7 @@ function settle(){
 let activeUntil=0
 function frame(ms){
  if(roomOK&&!mode&&!transition&&!reduced.matches&&ms>activeUntil&&ms-lastTick<64&&
-    Math.abs(nightAmount-Number(dark))<.01&&Math.hypot(cursor.x-drift.x,cursor.y-drift.y)<.004){
+    Math.abs(nightAmount-Number(dark))<.01&&(lens.tz>1||Math.hypot(cursor.x-drift.x,cursor.y-drift.y)<.004)){
   loop=requestAnimationFrame(frame)
   return
  }
@@ -140,7 +140,7 @@ function compact(){
  }
 }
 window.addEventListener('resize',()=>{
- if(roomOK)layout();else compact()
+ if(roomOK){clearGesture();layout();crop(.5,.5,1,true)}else compact()
  if(mode==='journal'&&$('#spread').querySelectorAll(':scope > .paperLeaf').length!==(singlePage()?1:2))renderNotes()
  fitMac();wake()
 })
@@ -171,9 +171,104 @@ window.addEventListener('keydown',e=>{
  if(mode==='sketch'&&(e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('#undo').click()}
 })
 window.addEventListener('keyup',e=>game?.control(e.code,false))
+// Keep the physical scene, live HTML screens and raycaster on one projection.
+// A crop is specified in fractions of the original frame. It fades out on approach.
+const lens={x:.5,y:.5,z:1,tx:.5,ty:.5,tz:1}
+const contacts=new Map()
+let gesture=null,preventTap=false
+const zoomButton=$('#zoomIn'),resetView=$('#resetView'),zoomOut=$('#zoomOut')
+function crop(x,y,z,immediate=false){
+ const edge=.5/z
+ lens.tx=clamp(x,edge,1-edge);lens.ty=clamp(y,edge,1-edge);lens.tz=z
+ if(immediate||reduced.matches)Object.assign(lens,{x:lens.tx,y:lens.ty,z})
+ body.classList.toggle('inspecting',z>1)
+ zoomButton.disabled=z>=3.4
+ zoomOut.disabled=z<=1
+ wake()
+}
+function changeZoom(scale,x=.5,y=.5){
+ const z=clamp(lens.tz*scale,1,3.4)
+ const k=1/lens.tz-1/z
+ crop(lens.tx+(x-.5)*k,lens.ty+(y-.5)*k,z)
+}
+function lensFrame(dt,amount){
+ const k=reduced.matches?1:1-Math.exp(-16*dt)
+ for(const p of ['x','y','z']){
+  const delta=lens['t'+p]-lens[p]
+  lens[p]+=Math.abs(delta)<.0001?delta:delta*k
+ }
+ const z=1+(lens.z-1)*amount
+ if(z===1){
+  if(camera.view?.enabled)camera.clearViewOffset()
+  return
+ }
+ const dx=(lens.x-.5)*amount,dy=(lens.y-.5)*amount
+ camera.setViewOffset(innerWidth,innerHeight,innerWidth*(.5+dx-.5/z),innerHeight*(.5+dy-.5/z),innerWidth/z,innerHeight/z)
+}
+zoomButton.onclick=()=>changeZoom(1.56)
+zoomOut.onclick=()=>changeZoom(1/1.56)
+resetView.onclick=()=>crop(.5,.5,1)
+const overDesk=e=>e.target.closest('#room,#hotspots')
+function point(e){return [e.clientX,e.clientY]}
+function capturePose(){
+ const [a,b=a]=contacts.values()
+ return {x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,d:Math.max(2,Math.hypot(a[0]-b[0],a[1]-b[1]))}
+}
+function rebaseGesture(){
+ gesture=contacts.size?{...capturePose(),cx:lens.x,cy:lens.y,zoom:lens.z}:null
+}
+function clearGesture(){
+ contacts.clear();gesture=null;body.classList.remove('panning')
+}
+window.addEventListener('blur',clearGesture)
+window.addEventListener('pointerdown',e=>{
+ if(!contacts.size)preventTap=false
+ if(!roomOK||mode||e.button||!overDesk(e)||contacts.size===2)return
+ contacts.set(e.pointerId,point(e))
+ if(contacts.size===2)preventTap=true
+ rebaseGesture()
+})
+window.addEventListener('pointermove',e=>{
+ if(!contacts.has(e.pointerId)||!gesture)return
+ contacts.set(e.pointerId,point(e))
+ const g=gesture,now=capturePose()
+ if(!preventTap&&Math.hypot(now.x-g.x,now.y-g.y)<5)return
+ preventTap=true
+ if(g.zoom===1&&contacts.size===1)return
+ body.classList.add('panning')
+ const z=clamp(g.zoom*now.d/g.d,1,3.4)
+ crop(g.cx+(g.x/innerWidth-.5)/g.zoom-(now.x/innerWidth-.5)/z,
+      g.cy+(g.y/innerHeight-.5)/g.zoom-(now.y/innerHeight-.5)/z,z,true)
+})
+for(const end of ['pointerup','pointercancel'])window.addEventListener(end,e=>{
+ if(!contacts.delete(e.pointerId))return
+ if(contacts.size)rebaseGesture()
+ else clearGesture()
+})
+window.addEventListener('click',e=>{
+ if(preventTap&&e.detail&&overDesk(e)){e.preventDefault();e.stopImmediatePropagation();preventTap=false}
+},true)
+window.addEventListener('wheel',e=>{
+ if(!roomOK||mode||!overDesk(e)||!e.deltaY)return
+ e.preventDefault()
+ const rate=e.deltaMode? .055:e.ctrlKey?.012:.0022
+ changeZoom(Math.exp(-clamp(e.deltaY*rate,-.65,.65)),e.clientX/innerWidth,e.clientY/innerHeight)
+},{passive:false})
+window.addEventListener('keydown',e=>{
+ if(!roomOK||mode||!menu.hidden||e.metaKey||e.ctrlKey||e.altKey)return
+ if(['+','='].includes(e.key))changeZoom(1.4)
+ else if(e.key==='-')changeZoom(1/1.4)
+ else if(e.key==='0'||e.key==='Escape')crop(.5,.5,1)
+ else if(lens.tz>1&&e.key.startsWith('Arrow')){
+  const d=.16/lens.tz
+  crop(lens.tx+d*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),lens.ty+d*((e.key==='ArrowDown')-(e.key==='ArrowUp')),lens.tz)
+ }else return
+ e.preventDefault()
+})
+
 let hover=null
 window.addEventListener('pointermove',e=>{
- if(e.pointerType!=='mouse')return
+ if(e.pointerType!=='mouse'||contacts.size)return
  cursor.x=e.clientX/innerWidth*2-1;cursor.y=e.clientY/innerHeight*2-1
  if(mode)return
  const id=e.target.closest('#room')?pick(e):null

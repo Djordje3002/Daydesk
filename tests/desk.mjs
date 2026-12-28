@@ -15,6 +15,49 @@ try{
  }
  await page.goto('http://127.0.0.1:8000/')
  await page.locator('body.loaded').waitFor({state:'attached'})
+ // Capture reduced-size review frames using the isolated, empty test profile.
+ const proof=async id=>{
+  const capture=await page.screenshot({type:'jpeg',quality:79})
+  const jpg=await page.evaluate(async src=>{
+   const im=new Image()
+   im.src='data:image/jpeg;base64,'+src;await im.decode()
+   const canvas=document.createElement('canvas')
+   canvas.width=Math.min(im.width,1110);canvas.height=canvas.width*im.height/im.width
+   canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height)
+   return canvas.toDataURL('image/jpeg',.76).split(',')[1]
+  },capture.toString('base64'))
+  console.log('::group::Layout '+id)
+  for(const chunk of jpg.match(/.{1,3000}/g))console.log('frame-'+id+' '+chunk)
+  console.log('::endgroup::')
+ }
+ const layoutAt=async(width,height)=>{
+  await page.setViewportSize({width,height})
+  await page.waitForFunction(w=>document.querySelector('#room canvas')?.clientWidth===w,width)
+  const misses=await page.locator('#hotspots button').evaluateAll(els=>els.filter(el=>{
+   const {x,y,width,height}=el.getBoundingClientRect()
+   return el.hidden||!el.contains(document.elementFromPoint(x+width/2,y+height/2))
+  }).map(el=>el.id))
+  console.log('Desk layout',width,height,misses)
+  return misses
+ }
+ const missed=[]
+ for(const [w,h] of [[320,568],[390,844],[768,1024],[844,390],[1024,768],[1440,900]]){
+  const ids=await layoutAt(w,h)
+  if(ids.length)missed.push([w,h,ids])
+  if([320,390,768,844,1440].includes(w))await proof('size'+w)
+ }
+ await click('#zoomIn')
+ await page.waitForSelector('body.inspecting')
+ const before=await page.locator('#hot-laptop').boundingBox()
+ await page.mouse.move(500,500)
+ await page.mouse.down()
+ await page.mouse.move(580,508,{steps:4})
+ await page.mouse.up()
+ await page.waitForFunction(x=>document.querySelector('#hot-laptop').getBoundingClientRect().left>x+50,before.x)
+ assert.equal(await page.locator('body.inside').count(),0)
+ await click('#resetView')
+ await page.waitForSelector('body.inspecting',{state:'detached'})
+ assert.deepEqual(missed,[])
  assert.equal(await page.locator('#hot-arcade').count(),0)
  await click('#hot-lamp')
  assert.equal(await page.locator('#theme').getAttribute('aria-pressed'),'true')
