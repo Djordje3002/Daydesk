@@ -148,3 +148,27 @@ function coverTooling(g,holy,W,H){
  }
  g.restore()
 }
+
+// Draw the function row as monochrome key legends on every platform.
+function functionKey(g,j,x,y){
+ const paths=[
+  'M0 -7a7 7 0 1 0 .1 0 M0 -14v2 M0 12v2 M-14 0h2 M12 0h2 M-10 -10l2 2 M8 8l2 2 M-10 10l2 -2 M8 -8l2 -2',
+  'M0 -9a9 9 0 1 0 .1 0 M0 -19v4 M0 15v4 M-19 0h4 M15 0h4 M-14 -14l3 3 M11 11l3 3 M-14 14l3 -3 M11 -11l3 -3',
+  'M-16 -12h32v24h-32z M-10 -6h9v6h-9z M4 -6h6v12h-6z M-10 6h9',
+  'M-3 -14a11 11 0 1 0 .1 0 M5 5l10 10',
+  'M-6 -9a6 6 0 0 1 12 0v9a6 6 0 0 1 -12 0z M-11 0a11 11 0 0 0 22 0 M0 11v5',
+  'M0 -15a15 15 0 1 0 15 16A14 14 0 0 1 0 -15z',
+  'M0 -11L-16 0 0 11z M16 -11L0 0 16 11z',
+  'M-16 -12L1 0 -16 12z M6 -12h3v24h-3z M14 -12h3v24h-3z',
+  'M0 -11L16 0 0 11z M-16 -11L0 0 -16 11z',
+  'M-13 -5h6l9 -7v24l-9 -7h-6z M8 -4l8 8 M8 4l8 -8',
+  'M-13 -5h6l9 -7v24l-9 -7h-6z M8 -6q6 6 0 12',
+  'M-16 -5h6l9 -7v24l-9 -7h-6z M5 -6q6 6 0 12 M11 -11q10 11 0 22'
+ ]
+ g.save();g.translate(x,y-11)
+ g.strokeStyle=g.fillStyle;g.lineWidth=3;g.lineCap='round';g.lineJoin='round'
+ const path=new Path2D(paths[j-1])
+ if(j>=7&&j<=9)g.fill(path)
+ else g.stroke(path)
+ g.restore()
+}

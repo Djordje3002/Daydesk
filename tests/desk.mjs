@@ -15,21 +15,6 @@ try{
  }
  await page.goto('http://127.0.0.1:8000/')
  await page.locator('body.loaded').waitFor({state:'attached'})
- // Capture reduced-size review frames using the isolated, empty test profile.
- const proof=async id=>{
-  const capture=await page.screenshot({type:'jpeg',quality:79})
-  const jpg=await page.evaluate(async src=>{
-   const im=new Image()
-   im.src='data:image/jpeg;base64,'+src;await im.decode()
-   const canvas=document.createElement('canvas')
-   canvas.width=Math.min(im.width,1110);canvas.height=canvas.width*im.height/im.width
-   canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height)
-   return canvas.toDataURL('image/jpeg',.76).split(',')[1]
-  },capture.toString('base64'))
-  console.log('::group::Layout '+id)
-  for(const chunk of jpg.match(/.{1,3000}/g))console.log('frame-'+id+' '+chunk)
-  console.log('::endgroup::')
- }
  const layoutAt=async(width,height)=>{
   await page.setViewportSize({width,height})
   await page.waitForFunction(w=>document.querySelector('#room canvas')?.clientWidth===w,width)
@@ -44,26 +29,26 @@ try{
  for(const [w,h] of [[320,568],[390,844],[768,1024],[844,390],[1024,768],[1440,900]]){
   const ids=await layoutAt(w,h)
   if(ids.length)missed.push([w,h,ids])
-  if([320,390,1440].includes(w))await proof('new'+w)
   if(w===390){
+   const input=await page.context().newCDPSession(page)
+   await input.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2})
+   const pinch=(type,d)=>input.send('Input.dispatchTouchEvent',{
+    type,touchPoints:d?[{x:195-d,y:396,id:0},{x:195+d,y:396,id:1}]:[]
+   })
+   const size=await page.locator('#laptop').boundingBox()
+   await pinch('touchStart',40)
+   await pinch('touchMove',64)
+   await pinch('touchMove',84)
+   await pinch('touchEnd',0)
+   await page.waitForFunction(w=>document.querySelector('#laptop').getBoundingClientRect().width>w*1.6,size.width)
+   assert.equal(await page.locator('body.inside').count(),0)
+   await input.send('Emulation.setTouchEmulationEnabled',{enabled:false})
+   await input.detach()
+   await click('#resetView')
    await open('laptop')
-   await proof('macMobile')
+   const dock=await page.locator('#dock').boundingBox()
+   assert.ok(dock.x>=0&&dock.x+dock.width<=w&&dock.y+dock.height<=h)
    await click('#back')
-   await open('phone')
-   await proof('phoneMobile')
-   await click('#back')
-   await open('journal')
-   await proof('journalMobile')
-   await click('#back')
-  }
-  if(w===1440){
-   await click('#theme');await proof('night');await click('#theme')
-   await page.mouse.move(1030,380);await page.mouse.wheel(0,-530)
-   await page.waitForSelector('body.inspecting');await proof('coffee')
-   await click('#resetView')
-   await page.mouse.move(280,620);await page.mouse.wheel(0,-920)
-   await page.waitForSelector('body.inspecting');await proof('journal')
-   await click('#resetView')
   }
  }
  await click('#zoomIn')

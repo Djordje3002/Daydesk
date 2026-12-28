@@ -44,6 +44,14 @@ Press **⌘ K** or **Ctrl K** for search. **Esc** steps back through the active 
 
 Click an object, choose its **+** marker or use the **Index**. Press **I** at the desk to open the index from the keyboard.
 
+| Inspect a detail | Touch or mouse | Keyboard |
+| --- | --- | --- |
+| Zoom | Pinch, scroll over the object or use the magnifier | **+** or **−** |
+| Move around | Drag while zoomed in | Arrow keys |
+| Reset | Choose **Full desk** | **0** or **Esc** |
+
+Open an object while zoomed in and **Back to desk** returns to the same detail. The phone sits below the sketchpad on tall screens and beside the laptop on wider screens.
+
 | Object | Try this |
 | --- | --- |
 | Notebook | Open the charcoal cover. Edit goals, Python, calculus or racing notes. Turn pages with the arrows, swipe or use the keyboard. Phones show one page at a time. |
@@ -94,14 +102,15 @@ Use the camera button to switch between two chase distances. On browsers without
 
 ## Inside the scene
 
-The desk uses Three.js and WebGL. The window looks out over a generated skyline inspired by Belgrade. Rounded geometry, textured covers and soft shadows give the objects depth. The camera eases into position as a book opens. Each page curls in strips around its spine.
+The desk uses Three.js and WebGL. The window looks out over a generated skyline inspired by Belgrade. The lamp and hardware reflect a procedurally drawn studio window. Curved profiles form the ceramic cup, saucer and rollerball pen. Canvas textures add the keyboard legends, the rosetta in the coffee and the fine lines along the edges of each book. The camera eases into position as a book opens. Each page curls in strips around its spine.
 
 The laptop, books and phone are HTML controls projected into the 3D scene. Both simulated devices use the same app windows, so you can switch devices without losing a draft. On small screens the book and laptop expand into dedicated reading and working views. A compact object grid is available when WebGL is unavailable.
 
 | File | Responsibility |
 | --- | --- |
 | [scene.js](scene.js) | Office geometry, materials, lighting, cameras, hit testing and HTML projection |
-| [desk.js](desk.js) | Navigation, focus, keyboard input, lighting and sound effects |
+| [finish.js](finish.js) | Reflection map, surface grain, ceramics, stationery and book details |
+| [desk.js](desk.js) | Navigation, pinch and wheel zoom, focus, keyboard input, lighting and sound effects |
 | [apps.js](apps.js) | Project data, icons, clock, sketchpad and wallpaper assets |
 | [mac.js](mac.js) · [desktop.js](desktop.js) · [mac.css](mac.css) | Shared app windows, desktop, Finder, Notes, Terminal and search |
 | [devices.js](devices.js) | Handset gestures and widgets, Calculator, Calendar, Clock, Mail and Settings |
@@ -133,14 +142,14 @@ npm install --no-save --ignore-scripts playwright-core@1.56.1
 node tests/desk.mjs
 ```
 
-The checks open an isolated browser session and exercise the Bible, window controls, each circuit and the phone layout.
+The checks cover six screen sizes from 320 × 568 to 1440 × 900. They test tap targets, pinch zoom, drag and reset, the mobile dock, the Bible reader, Mac window controls, all three circuits and the phone layout.
 
 ### Personalise
 
 - Change `links` and `projects` in [apps.js](apps.js), then update the name and contact card in [index.html](index.html) and [mac.js](mac.js).
 - Edit the starter pages in [books.js](books.js). A locally edited page takes precedence over its starter text.
 - Replace [wall.jpg](wall.jpg) with a landscape wallpaper. [prints.jpg](prints.jpg) contains four more landscapes in a two-by-two grid.
-- Adjust object positions for landscape and portrait in `layout()` in [scene.js](scene.js).
+- Adjust object positions for tall phones, portrait tablets and landscape screens in `layout()` in [scene.js](scene.js). Each entry contains x, z, rotation and optional scale.
 
 ### Privacy and design notes
 

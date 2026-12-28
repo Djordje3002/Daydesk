@@ -141,7 +141,12 @@ function compact(){
  }
 }
 window.addEventListener('resize',()=>{
- if(roomOK){clearGesture();layout();crop(.5,.5,1,true)}else compact()
+ if(roomOK){
+  const oldWidth=renderer.domElement.clientWidth,oldTight=tight,oldPortrait=portrait
+  clearGesture();layout()
+  // Mobile browser controls can resize the viewport while inspecting an object.
+  if(oldWidth!==innerWidth||oldTight!==tight||oldPortrait!==portrait)crop(.5,.5,1,true)
+ }else compact()
  if(mode==='journal'&&$('#spread').querySelectorAll(':scope > .paperLeaf').length!==(singlePage()?1:2))renderNotes()
  fitMac();wake()
 })

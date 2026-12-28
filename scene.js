@@ -199,7 +199,7 @@ function laptop(){
   for(let j=0;j<3;j++)box(p,.056,.014,.012,.003,black,s*(1.93+j*.1),.094,1.542)
  }
  const keys=group(p),keyMat=mat(0x202329,.52,.13),labels=paint(2048,790,(g)=>{
-  const rows=['esc ☀ ◌ ▥ ⌕ ◉ ◐ ⏮ ▷ ⏭ ◁ − + ●','~ 1 2 3 4 5 6 7 8 9 0 – + delete','tab Q W E R T Y U I O P [ ] |','caps A S D F G H J K L : " return','shift Z X C V B N M , . / shift','fn ⌃ ⌥ ⌘ _ ⌘ ⌥ ◀ ▲ ▼ ▶']
+  const rows=['esc F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 ●','~ 1 2 3 4 5 6 7 8 9 0 – + delete','tab Q W E R T Y U I O P [ ] |','caps A S D F G H J K L : " return','shift Z X C V B N M , . / shift','fn ⌃ ⌥ ⌘ _ ⌘ ⌥ ◀ ▲ ▼ ▶']
   const lengths=[[1.4],[1,1,1,1,1,1,1,1,1,1,1,1,1,1.7],[1.5],[1.8,1,1,1,1,1,1,1,1,1,1,1,1.8],[2.2,1,1,1,1,1,1,1,1,1,1,2.2],[1,1,1,1.25,5.4,1.25,1,.7,.7,.7,.7]]
   rows.forEach((row,i)=>{
    let x=0
@@ -220,7 +220,7 @@ function laptop(){
      g.font='36px Arial';g.fillText(k,cx,cy+33)
      g.font='24px Arial';g.fillStyle='#e6e2db';g.fillText('~!@#$%^&*()_+'[j],cx,cy-14)
     }else if(i===0&&j>0&&j<13){
-     g.fillText(k,cx,cy+1);g.font='17px Arial';g.fillText('F'+j,cx,cy+34)
+     functionKey(g,j,cx,cy);g.font='19px Arial';g.fillText(k,cx,cy+34)
     }else if(k!=='_'&&k!=='●')g.fillText(k,cx,cy+11)
     x+=w
    })
@@ -624,7 +624,9 @@ function drawRoom(ms,name,t,dark){
   el.hidden=x<0||x>innerWidth||y<0||y>innerHeight
   if(el.hidden)continue
   el.style.left=clamp(x,24,innerWidth-24)+'px'
-  el.style.top=clamp(y,24,innerHeight-24)+'px'
+  // Keep the clock legible when the tap target is as tall as the display.
+  const offset=id==='timer'?(portrait?11:7):0
+  el.style.top=clamp(y-offset,24,innerHeight-24)+'px'
   el.classList.toggle('rightEdge',x>innerWidth-84)
   el.classList.toggle('leftEdge',x<84)
  }
