@@ -70,7 +70,8 @@ function visit(id){
   notify(['Espresso break.','A double shot.','Time for some water.'][(coffeeCount-1)%3])
   if(roomOK&&!reduced.matches){
    const cup=objects.coffee,t0=performance.now()
-   function clink(ms){const f=Math.min(1,(ms-t0)/810);cup.position.y=Math.sin(f*PI)*.27;cup.rotation.z=.16*Math.sin(f*PI)**2;if(f<1)requestAnimationFrame(clink)}
+   cancelAnimationFrame(cup.userData.sip)
+   function clink(ms){const f=Math.min(1,(ms-t0)/810);cup.position.y=Math.sin(f*PI)*.27;cup.rotation.z=.16*Math.sin(f*PI)**2;if(f<1)cup.userData.sip=requestAnimationFrame(clink)}
    requestAnimationFrame(clink)
   }
   return

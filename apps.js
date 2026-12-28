@@ -136,7 +136,16 @@ function tick(){
   if(focus){focus.setAttribute('aria-pressed',!!running);focus.querySelector('small').textContent=running?pad(Math.floor(remaining/60))+':'+pad(remaining%60):''}
  }
  const parts=showTimer?[pad(Math.floor(remaining/60)),pad(remaining%60)]:now.split(':')
- $$('#clockface span').forEach((el,i)=>{if(el.textContent!==parts[i])el.textContent=parts[i]})
+ $$('#clockface span').forEach((el,i)=>{
+  if(el.firstChild.nodeValue===parts[i])return
+  const old=el.firstChild.nodeValue
+  el.textContent=parts[i]
+  if(reduced.matches||document.hidden||!document.body.classList.contains('loaded')||el.closest('.surface').style.visibility==='hidden')return
+  const flap=document.createElement('i')
+  flap.setAttribute('aria-hidden','true');flap.dataset.before=old;flap.dataset.after=parts[i]
+  el.append(flap)
+  setTimeout(()=>flap.remove(),510)
+ })
 }
 function setTimer(seconds){
  running=0;remaining=duration=seconds;showTimer=true;$('#start').textContent='Start'

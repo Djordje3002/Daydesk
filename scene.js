@@ -175,10 +175,17 @@ function cablePort(p,x,z){
 }
 function laptop(){
  const p=item('laptop',0,.8)
- const silver=mat(0xd4d8e0,.28,.24),edge=mat(0x63666a,.38,.24)
+ const satin=grainMap(true)
+ const silver=mat(0xced3da,.32,.48,{bumpMap:satin,bumpScale:.0003}),edge=mat(0x686b72,.32,.48)
+ const cutter=mat(0xe6eaf1,.18,.72)
  shade(p,0,.04,6.45,4.25,.55);shade(p,0,-.45,6.2,3.3,.55)
  box(p,4.72,.18,3.1,.085,silver,0,.108,0)
  box(p,4.6,.08,2.98,.039,edge,0,.055,0)
+ box(p,4.585,.009,.01,.003,cutter,0,.141,1.551)
+ for(const s of [-1,1]){
+  box(p,1.76,.008,.014,.003,edge,s*1.345,.072,1.545)
+  box(p,.014,.008,2.82,.003,cutter,s*2.355,.149,0)
+ }
  box(p,4.18,.036,1.6,.018,black,0,.193,-.49)
  box(p,1.985,.014,1.09,.006,edge,0,.195,.917)
  box(p,1.959,.015,1.065,.007,silver,0,.201,.917)
@@ -191,7 +198,7 @@ function laptop(){
   box(p,.22,.095,.11,.028,edge,s*2.052,.204,-1.426)
   for(let j=0;j<3;j++)box(p,.056,.014,.012,.003,black,s*(1.93+j*.1),.094,1.542)
  }
- const keys=group(p),keyMat=mat(0x1b1c21,.39),labels=paint(2048,790,(g)=>{
+ const keys=group(p),keyMat=mat(0x202329,.52,.13),labels=paint(2048,790,(g)=>{
   const rows=['esc ☀ ◌ ▥ ⌕ ◉ ◐ ⏮ ▷ ⏭ ◁ − + ●','~ 1 2 3 4 5 6 7 8 9 0 – + delete','tab Q W E R T Y U I O P [ ] |','caps A S D F G H J K L : " return','shift Z X C V B N M , . / shift','fn ⌃ ⌥ ⌘ _ ⌘ ⌥ ◀ ▲ ▼ ▶']
   const lengths=[[1.4],[1,1,1,1,1,1,1,1,1,1,1,1,1,1.7],[1.5],[1.8,1,1,1,1,1,1,1,1,1,1,1,1.8],[2.2,1,1,1,1,1,1,1,1,1,1,2.2],[1,1,1,1.25,5.4,1.25,1,.7,.7,.7,.7]]
   rows.forEach((row,i)=>{
@@ -200,19 +207,35 @@ function laptop(){
    names.forEach((k,j)=>{
     let w=weights[j]/sum
     box(keys,w*4.126-.026,.063,.228,.028,keyMat,(x+w/2-.5)*4.126,.228,-.49+((i+.5)/6-.5)*1.552)
+    const cx=(x+w/2)*2048,cy=(i+.5)*790/6
+    const kw=w*2048-17
+    const light=g.createLinearGradient(0,cy-55,0,cy+55)
+    light.addColorStop(0,'#f4f8ff32');light.addColorStop(.55,'#aab3d108');light.addColorStop(1,'#06091444')
+    g.beginPath();g.roundRect(cx-kw/2,cy-54,kw,108,13)
+    g.lineWidth=2;g.strokeStyle='#bfc9dc33';g.stroke();g.fillStyle=light;g.fill()
     if(i===3&&j===0){g.fillStyle='#787984';g.beginPath();g.arc(28,(i+.5)*790/6,6,0,2*PI);g.fill()}
     if(i===3&&(k==='F'||k==='J')){g.fillStyle='#a3a4ac';g.fillRect((x+w/2)*2048-14,(i+.5)*790/6+39,28,3)}
-    g.fillStyle='#eae9ec';g.textAlign='center';g.font=(k.length>1?26:i?39:32)+'px Arial'
-    if(k!=='_')g.fillText(k,(x+w/2)*2048,(i+.5)*790/6+11)
+    g.fillStyle='#f1f0ed';g.textAlign='center';g.font=(k.length>1?27:i?43:34)+'px Arial'
+    if(i===1&&k!=='delete'){
+     g.font='36px Arial';g.fillText(k,cx,cy+33)
+     g.font='24px Arial';g.fillStyle='#e6e2db';g.fillText('~!@#$%^&*()_+'[j],cx,cy-14)
+    }else if(i===0&&j>0&&j<13){
+     g.fillText(k,cx,cy+1);g.font='17px Arial';g.fillText('F'+j,cx,cy+34)
+    }else if(k!=='_'&&k!=='●')g.fillText(k,cx,cy+11)
     x+=w
    })
   })
  })
  merge(keys)
- const letter=deco(labels,false);letter.transparent=true
+ const letter=deco(labels,false);letter.transparent=true;letter.depthWrite=false
  face(p,4.126,1.552,letter,0,.265,-.49)
  const grill=deco(paint(96,800,(g)=>{
-  g.fillStyle='#252a32';for(let i=0;i<9;i++)for(let j=0;j<77;j++)g.fillRect(2+i*11,2+j*10,5,5)
+  g.fillStyle='#151619';g.beginPath()
+  for(let i=0;i<8;i++)for(let j=0;j<72;j++){
+   const x=6+i*12+(j%2)*3,y=7+j*11
+   g.moveTo(x+3.8,y);g.arc(x,y,3.8,0,2*PI)
+  }
+  g.fill()
  }));grill.transparent=true
  for(const s of [-1,1])face(p,.145,1.52,grill,s*2.21,.202,-.49)
  box(p,4.1,.103,.14,.045,black,0,.187,-1.44)
@@ -229,8 +252,10 @@ function laptop(){
    port.rotation.z=PI/2
   }
  }
- cylinder(p,.099,.009,mat(0x15171b,.19),1.92,.263,-1.138)
- ring(p,.089,.005,metal,1.92,.271,-1.138)
+ cylinder(p,.097,.01,mat(0x12141a,.19),1.915,.266,-1.138)
+ ring(p,.089,.005,cutter,1.915,.271,-1.138)
+ for(let i=0;i<4;i++)box(p,.011,.006,.094,.002,edge,-2.564-i*.026,.165,-1.14)
+ merge(p)
  box(p,.084,.008,.028,.004,new T.MeshBasicMaterial({color:0x68eb64}),-2.48,.167,-1.14)
  hotspot('laptop',hinge,1.84,.55,.104)
  // The power lead exits on the left.
@@ -246,8 +271,8 @@ function boundBook(id){
  shade(p,0,.04,w*1.48,h*1.34,.68)
  box(p,w,.067,h,.032,hide,0,.051,0)
  box(p,w-.071,th-.078,h-.08,.023,paper,-.012,th/2+.038,0)
- for(let i=0;i<7;i++)box(p,w-.069,.004,h-.077,0,holy?brass:0xbba994,-.01,.085+i*(th-.095)/7,0)
- box(p,.08,.009,.46,0,holy?0x733422:0xe43c24,w*.28,.104,h/2-.038)
+ pageBlock(p,w,h,th,holy)
+ if(!holy)rollerball(p)
  box(p,.087,th,h-.033,.032,hide,-w/2+.036,th/2+.022,0)
  const lid=covers[id]=group(p,-w/2,th+.03,0)
  box(lid,w,.055,h,.027,hide,w/2,0,0)
@@ -259,6 +284,7 @@ function boundBook(id){
    g.fillStyle=random()>.5?'#fff1':'#0002'
    g.fillRect(random()*W,random()*H,random()*4+1,1.8)
   }
+  coverTooling(g,holy,W,H)
   g.strokeStyle=holy?'#d2ab66':'#aba79c85';g.lineWidth=2
   g.setLineDash([5,5]);g.beginPath();g.roundRect(24,20,W-48,H-40,19);g.stroke();g.setLineDash([])
   g.fillStyle=holy?'#f4d693':'#f4e9d5'
@@ -282,7 +308,9 @@ function boundBook(id){
    g.fillStyle='#fd5837';g.fillRect(-128,61,31,28);g.restore()
   }
  })
- face(lid,w-.018,h-.021,deco(wrap),w/2,.033,0)
+ const binding=deco(wrap)
+ binding.bumpMap=grainMap(false);binding.bumpScale=.0013;binding.roughness=.64
+ face(lid,w-.018,h-.021,binding,w/2,.033,0)
  if(!holy)box(lid,.056,.081,h+.013,.014,0x161719,w-.183,0,0)
  box(lid,.022,.064,h-.026,.01,hide,.081,0,0)
  box(lid,w-.078,.021,h-.078,.008,paper,w/2,-.037,0)
@@ -294,8 +322,15 @@ function pencil(p,x,z,rot){
  cylinder(q,.063,2.2,0xf59a1c,0,0,0,.063,6)
  cylinder(q,.063,.23,0xeccc9c,0,-1.215,0,.011,8)
  cylinder(q,.02,.07,black,0,-1.348,0,0)
- cylinder(q,.065,.18,metal,0,1.13,0)
+ cylinder(q,.066,.18,brass,0,1.13,0)
  cylinder(q,.061,.12,0xe47668,0,1.28,0)
+ ellipsoid(q,.061,.017,.061,0xe47668,0,1.34,0)
+ for(const y of [.87,.926])ring(q,.061,.006,charcoal,0,y,0)
+ const grade=deco(paint(512,60,g=>{
+  g.fillStyle='#39261c';g.font='600 40px monospace';g.fillText('D A Y D E S K   •   HB',3,44)
+ }),false);grade.transparent=true
+ const stamp=face(q,.83,.098,grade,0,.228,-.065,0)
+ stamp.rotation.set(0,PI,PI/2);stamp.castShadow=false
  for(let i=0;i<3;i++)ring(q,.065,.004,charcoal,0,1.095+i*.03,0)
  merge(q)
 }
@@ -307,25 +342,38 @@ function paper(){
  const art=mat(0xffffff,.92,0,{map:steamInk,transparent:true})
  face(p,2.4,3,art,0,.07,0)
  surface('sketch',p,2.4,3,0,.077,0)
- const clip=group(p,-.69,.093,-1.433)
+ const clip=group(p,-.69,.096,-1.433)
  box(clip,.396,.114,.228,.032,black)
  pipe(clip,[[-.164,.04,.096],[-.093,.066,.128],[-.072,.065,.395],[0,.065,.442],[.072,.065,.395],[.093,.066,.128],[.164,.04,.096]],.013,metal)
+ for(const s of [-1,1]){
+  const pin=cylinder(clip,.023,.091,metal,s*.151,.047,.095)
+  pin.rotation.z=PI/2
+ }
+ box(clip,.32,.008,.018,.003,charcoal,0,.056,-.03)
  pencil(p,1.436,-.06,.069)
  hotspot('sketch',p,.787,.123,1.097)
 }
 function mobile(){
  const p=item('phone',5.5,-1.04,-.25)
  shade(p,0,.04,1.86,3.03,.68)
- const shell=box(p,1.092,.324,2.204,.16,mat(0xe1dac9,.19,.47),0,.088,0)
+ const shell=box(p,1.108,.324,2.222,.16,mat(0xddd4c1,.21,.68),0,.091,0)
  shell.scale.y=.132/.324
  const glass=box(p,1.072,.29,2.184,.144,black,0,.126,0)
  glass.scale.y=.103/.29
- for(let i=0;i<2;i++)box(p,.032,.05,.209,.015,metal,-.54,.101,-.457+i*.256)
+ for(let i=0;i<2;i++)box(p,.036,.05,.209,.015,metal,-.553,.101,-.457+i*.256)
  box(p,.032,.048,.299,.015,metal,.548,.1,-.22)
  box(p,.022,.039,.213,.011,black,.548,.1,.61)
  box(p,.037,.052,.101,.016,metal,-.547,.1,-.67)
- box(p,.112,.036,.014,.006,black,0,.084,1.099)
- for(let j=0;j<5;j++)for(const side of [-1,1])box(p,.018,.021,.014,.006,black,side*(.15+j*.044),.08,1.102)
+ const edgeMetal=mat(0x665c56,.44,.37)
+ const port=box(p,.153,.08,.024,.011,edgeMetal,0,.084,1.103);port.scale.y=.72
+ box(p,.123,.04,.012,.006,black,0,.084,1.117)
+ box(p,.087,.008,.007,.003,metal,0,.084,1.124)
+ for(const s of [-1,1]){
+  for(const z of [-.79,.762])box(p,.015,.11,.017,.005,edgeMetal,.548*s,.096,z)
+  for(let i=0;i<6;i++)cylinder(p,.012,.022,black,s*(.15+i*.039),.085,1.103,.012,12).rotation.x=PI/2
+  cylinder(p,.009,.019,metal,s*.107,.084,1.109,.009,8).rotation.x=PI/2
+ }
+ merge(p)
  surface('phone',p,1.02,2.137,0,.18,0)
  hotspot('phone',p,.314,.208,.79)
 }
@@ -337,7 +385,15 @@ function clock(){
  box(q,1.775,.771,.129,.064,black,0,0,.278)
  surface('timer',q,1.677,.661,0,0,.348,0)
  for(const s of [-1,1])cylinder(p,.074,.205,black,s*.65,.116,.04)
- cylinder(q,.098,.08,orange,.633,.458,0)
+ cylinder(q,.116,.031,brass,.633,.45,0)
+ cylinder(q,.094,.061,orange,.633,.477,0)
+ for(let i=0;i<3;i++){
+  const x=-.65+.18*i
+  cylinder(q,.063,.024,black,x,.444,0)
+  cylinder(q,.056,.046,metal,x,.461,0)
+ }
+ for(const x of [-.695,.695])box(q,.19,.048,.13,.014,metal,x,-.389,.047)
+ merge(q)
  hotspot('timer',q,.81,.359,.316)
 }
 
@@ -388,8 +444,8 @@ function lamp(){
  pivot(A,.123);pivot(B,.143);pivot(C,.114)
  const neck=V(.845,3.046,.184)
  rod(C,neck,.061,bronze)
- const head=group(p,neck.x,neck.y,neck.z)
- head.quaternion.setFromUnitVectors(V(0,1,0),V(-.235,.55,-.801).normalize())
+ const head=group(p,neck.x,neck.y,neck.z);p.userData.head=head
+ head.quaternion.setFromUnitVectors(V(0,1,0),V(-.235,portrait?.377:.55,-.801).normalize())
  turned(head,[[0,.32],[.113,.32],[.137,.289],[.137,.175],[.18,.145],[.18,.017],[.149,-.01],[.146,-.146],[.18,-.174],[.184,-.216],[.262,-.254],[.298,-.313],[.402,-.534],[.59,-.849],[.672,-.965],[.672,-.987]],enamel)
  ring(head,.144,.013,gilt,0,.196,0)
  for(let i=0;i<3;i++)ring(head,.145,.012,shaft,0,.218+i*.033,0)
@@ -415,24 +471,10 @@ function lamp(){
 function cup(){
  const p=item('coffee',3.484,-1.803,.29)
  shade(p,0,0,2.29,2.29,.63)
- cylinder(p,.83,.065,0x814d29,0,.048,0)
- for(let i=0;i<5;i++)ring(p,.673+i*.031,.014,0xb68146,0,.081,0)
- shade(p,0,0,1.576,1.576,.88,.085)
- turned(p,[[0,.093],[.413,.093],[.494,.136],[.548,.365],[.569,.843],[.566,.894],[.552,.912],[.524,.911],[.512,.889],[.483,.224],[0,.186]],ivory)
- const loop=ring(p,.267,.069,ivory,.69,.544,0);loop.rotation.x=0
- for(let i=0;i<2;i++)ring(p,.561+i*.002,.01,0x22403c,0,.71+.055*i,0)
- const brew=paint(512,512,(g)=>{
-  const a=g.createRadialGradient(235,260,25,256,256,256)
-  ;['#160907','#29130b','#502613','#a5602c','#f5c374'].forEach((c,i)=>a.addColorStop([0,.75,.88,.964,1][i],c))
-  g.fillStyle=a;g.fillRect(0,0,512,512)
-  for(let i=0;i<1050;i++){
-   const f=random()*6.28,r=248-random()**4*(36+30*Math.cos(f*4))
-   g.fillStyle=random()>.3?'#ffe4a588':'#3a1a0caa';g.beginPath();g.arc(256+r*Math.sin(f),256+r*Math.cos(f),random()**4*6+.5,0,2*PI);g.fill()
-  }
-  g.strokeStyle='#fff6d338';g.lineWidth=10;g.beginPath();g.arc(256,256,212,3.6,4.7);g.stroke()
- })
+ porcelain(p)
+ const brew=espresso()
  const liquid=deco(brew);liquid.roughness=.24
- const coffee=mesh(p,new T.CircleGeometry(.517,64),liquid,0,.8,0);coffee.rotation.x=-PI/2
+ const coffee=mesh(p,new T.CircleGeometry(.518,80),liquid,0,.837,0);coffee.rotation.x=-PI/2
  hotspot('coffee',p,.514,.97,.22)
  steam=group(p,0,.85,0)
  const vapour=texture(paint(96,256,(g)=>{
@@ -449,11 +491,12 @@ function layout(){
  officeMat.position.z=tight?.47:portrait?0:.79
  officeMat.scale.setScalar(tight?1.04:portrait?.94:1)
  stationery.visible=!portrait
+ objects.lamp.userData.head.quaternion.setFromUnitVectors(V(0,1,0),V(-.235,portrait?.353:.55,-.801).normalize())
  // Move the phone to the foreground on tall screens so the whole lid is visible.
  const settings=tight?{
-  laptop:[0,.52,0,1.025],lamp:[-3.12,-1.23,-.61,.7],coffee:[3,-2.67,.16,.72],
-  timer:[3.02,-.33,-.21,.66],journal:[-1.86,3.67,.127,1.06],sketch:[1.25,4.12,-.094,1.01],
-  bible:[-1.14,6.52,-.097,1.04],phone:[1.13,7.07,-.23,1.12]
+  laptop:[0,.52,0,1.025],lamp:[-3.11,-1.25,-.51,.735],coffee:[3,-2.67,.16,.72],
+  timer:[3.06,-.33,-.21,.638],journal:[-1.84,3.69,.127,1.02],sketch:[1.25,4.12,-.094,1.01],
+  bible:[-1.14,6.52,-.097,1.04],phone:[1.18,7.04,-.19,1.09]
  }:portrait?{
   laptop:[0,0,0],journal:[-1.98,3.28,.125,.93],sketch:[1.46,3.54,-.102,.91],
   lamp:[-3.26,-3.02,-.55,.67],timer:[-3.23,-.86,.21,.65],coffee:[3.16,-2.73,.12,.73],
@@ -483,7 +526,7 @@ async function buildRoom(){
  Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:.04,far:29})
  sun.shadow.mapSize.set(1536,1536);sun.shadow.bias=-.00018;sun.shadow.normalBias=.017;sun.shadow.radius=5
  bounce=new T.DirectionalLight(0xdde8ff,.52);bounce.position.set(2,4,6)
- scene.add(hemi,sun,bounce)
+ scene.add(hemi,sun,bounce);studioLight()
  desk(oak);office(view);laptop();boundBook('journal');boundBook('bible');paper();mobile();clock();lamp();cup()
  layout();roomOK=true
 }
@@ -506,7 +549,8 @@ function drawRoom(ms,name,t,dark){
  const ease=1-Math.exp(-dt*5.1)
  nightAmount+=(+dark-nightAmount)*(reduced.matches?1:ease)
  const n=nightAmount
- hemi.intensity=1.91-n*1.39;sun.intensity=2.14-n*1.93;bounce.intensity=.48+n*.23
+ scene.environmentIntensity=.48-n*.34
+ hemi.intensity=1.56-n*1.16;sun.intensity=2.05-n*1.85;bounce.intensity=.39+n*.2
  hemi.color.set(0xfff7ef).lerp(new T.Color(0x9eafff),n)
  sun.color.set(0xffeed4).lerp(new T.Color(0x8f99ff),n)
  bounce.color.set(0xdde8ff).lerp(new T.Color(0x6d85ff),n)
@@ -534,7 +578,7 @@ function drawRoom(ms,name,t,dark){
   hinge.rotation.x=tiltLid
   if(t===1||t===0)renderer.shadowMap.needsUpdate=true
  }
- const portraitH=tight?Math.max(14.43,7.75/camera.aspect):Math.max(12.9,8.24/camera.aspect)
+ const portraitH=tight?Math.max(15.65,7.81/camera.aspect):Math.max(13.38,8.24/camera.aspect)
  const ht=portrait?portraitH:Math.max(innerHeight<500?8.67:7.95,13.48/camera.aspect)
  const direction=tight?53:portrait?54:41
  // Preserve the photograph's aspect ratio. Zoom to fill the revealed window area.
@@ -545,7 +589,7 @@ function drawRoom(ms,name,t,dark){
  skyline.position.x=-drift.x*.48-Math.max(0,1-camera.aspect)*7
  skyline.material.color.setRGB(1-.93*n,1-.89*n,1-.73*n)
  for(const k of ['x','y'])drift[k]+=((reduced.matches||lens.tz>1?0:cursor[k])-drift[k])*ease
- const aim=V(drift.x*.145,portrait?.32:.75,(tight?1.69:portrait?1.36:0)+drift.y*.16)
+ const aim=V(drift.x*.145,portrait?.32:.75,(tight?1.98:portrait?1.53:0)+drift.y*.16)
  const rot=new T.Quaternion().setFromAxisAngle(V(0,1,0),drift.x*.038).multiply(new T.Quaternion().setFromAxisAngle(V(1,0,0),-(direction+drift.y*1.45)*rad))
  const dist=2*Math.tan(camera.fov*rad/2)
  let frameHeight=ht

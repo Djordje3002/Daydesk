@@ -44,7 +44,27 @@ try{
  for(const [w,h] of [[320,568],[390,844],[768,1024],[844,390],[1024,768],[1440,900]]){
   const ids=await layoutAt(w,h)
   if(ids.length)missed.push([w,h,ids])
-  if([320,390,768,844,1440].includes(w))await proof('size'+w)
+  if([320,390,1440].includes(w))await proof('new'+w)
+  if(w===390){
+   await open('laptop')
+   await proof('macMobile')
+   await click('#back')
+   await open('phone')
+   await proof('phoneMobile')
+   await click('#back')
+   await open('journal')
+   await proof('journalMobile')
+   await click('#back')
+  }
+  if(w===1440){
+   await click('#theme');await proof('night');await click('#theme')
+   await page.mouse.move(1030,380);await page.mouse.wheel(0,-530)
+   await page.waitForSelector('body.inspecting');await proof('coffee')
+   await click('#resetView')
+   await page.mouse.move(280,620);await page.mouse.wheel(0,-920)
+   await page.waitForSelector('body.inspecting');await proof('journal')
+   await click('#resetView')
+  }
  }
  await click('#zoomIn')
  await page.waitForSelector('body.inspecting')
