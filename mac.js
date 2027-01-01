@@ -11,7 +11,7 @@ const currentWindow=()=>[...windows.values()].filter(w=>!w.hidden).sort((a,b)=>b
 const activeMac=()=>currentWindow()?.dataset.app
 $('#active-app').setAttribute('aria-label','Application menu')
 const dockButton=id=>dock.querySelector('[data-open="'+id+'"]')
-const narrowMac=()=>desktop.clientWidth<670
+const narrowMac=()=>desktop.clientWidth<670||desktop.clientHeight<=460
 const clamp=(n,low,high)=>Math.min(Math.max(low,n),high)
 function downloadFile(name,text,type='text/plain'){
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type}))
@@ -44,7 +44,7 @@ function dockArt(id){
  if(id==='prints')return '<svg viewBox="0 0 64 64">'+['#fb466b','#ff9134','#ebc626','#7bc232','#28ba9b','#38a4fa','#7a60dc','#b742ce'].map((c,i)=>'<ellipse fill="'+c+'" opacity=".82" cx="32" cy="17" rx="9" ry="13" transform="rotate('+i*45+' 32 32)"/>').join('')+'</svg>'
  return icon(catalog[id][1])
 }
-dock.innerHTML=Object.entries(catalog).filter(([id])=>!['clock','prefs'].includes(id)).map(([id,[name]])=>'<button data-open="'+id+'" aria-label="'+name+'"><span>'+dockArt(id)+'</span><b>'+name+'</b></button>').join('')
+dock.innerHTML=Object.entries(catalog).filter(([id])=>id!=='clock').map(([id,[name]])=>'<button data-open="'+id+'" aria-label="'+name+'"><span>'+dockArt(id)+'</span><b>'+(id==='prefs'?'System Settings':name)+'</b></button>').join('')
 function syncMac(){
  const top=activeMac()
  if(top!=='game')game?.pause()
@@ -192,7 +192,7 @@ function openApp(id){
   w.setAttribute('aria-label',name+' window')
   w.className='macWindow '+id+(['code','game','riviera'].includes(id)?' max':'')
   w.dataset.app=id
-  const [a,b]={calendar:[840,546],clock:[655,498],calc:[368,543],compose:[720,542],prefs:[630,521],terminal:[750,425],mail:[620,492],notes:[816,488],prints:[900,515]}[id]||[1050,584]
+  const [a,b]={calendar:[840,546],clock:[655,498],calc:[368,543],compose:[720,542],prefs:[750,544],terminal:[750,425],mail:[620,492],notes:[816,488],prints:[900,515]}[id]||[1050,584]
   const offset=(windows.size%4)*18
   w.style.cssText='width:'+a+'px;height:'+b+'px;left:'+((1200-a)/2+offset)+'px;top:'+(64+offset)+'px'
   w.innerHTML='<div class="macTitle"><div class="lights"><button aria-label="Close '+name+'" title="Close">×</button><button aria-label="Minimize '+name+'" title="Minimize">−</button><button aria-label="Maximize '+name+'" title="Zoom">⤢</button></div><b>'+title+'</b></div><div class="macBody"></div><div class="handle"></div>'

@@ -10,6 +10,8 @@
 
 [The devices](#the-devices) · [The desk](#the-desk) · [Apex Riviera](#apex-riviera) · [Apex GP](#apex-gp) · [Selected projects](#selected-projects) · [Run locally](#run-locally)
 
+[Open the MacBook](https://djordje3002.github.io/Daydesk/#laptop) · [System Settings](https://djordje3002.github.io/Daydesk/#prefs) · [Unlock the phone](https://djordje3002.github.io/Daydesk/#phone) · [Read Proverbs](https://djordje3002.github.io/Daydesk/#bible)
+
 ## The devices
 
 [![The Belgrade-inspired skyline outside the office window](skyline.jpg)](https://djordje3002.github.io/Daydesk/)
@@ -36,7 +38,7 @@ Press **⌘ K** or **Ctrl K** for search. **Esc** steps back through the active 
 - **Notes** shares eight editable pages with the physical journal and exports plain text.
 - **Terminal** provides a portfolio command line with history. Try `help`, `ls`, `cat style.css`, `code script.js` or `projects`.
 - **Calendar** stores a plan for each day. **Clock** includes Belgrade time, a stopwatch and a focus timer shared with the desk clock.
-- **Calculator** accepts touch and keyboard input. **Photos** has five wallpapers. **Settings** changes display brightness, room lighting and sound.
+- **Calculator** accepts touch and keyboard input. **Photos** has five wallpapers. **Settings** includes search, appearance, independent wallpapers and brightness, sound, focus and device information. Network controls are simulations and only affect Daydesk.
 - **Contacts** exports a vCard and links to my profiles. **Mail** saves a draft locally and hands it to your email app.
 - **[Apex Riviera](https://djordje3002.github.io/Daydesk/#riviera)** races along the coast at sunset on the MacBook.
 - **Apex GP** opens a three-lap race on the MacBook or phone.
@@ -51,7 +53,7 @@ Click an object, choose its **+** marker or use the **Index**. Press **I** at th
 | Move around | Drag while zoomed in | Arrow keys |
 | Reset | Choose **Full desk** | **0** or **Esc** |
 
-Open an object while zoomed in and **Back to desk** returns to the same detail. The phone sits below the sketchpad on tall screens and beside the laptop on wider screens.
+Open an object while zoomed in and **Back to desk** returns to the same detail. The phone sits below the sketchpad on tall screens and beside the laptop on wider screens. On tablets, the notebook, Bible and sketchpad share the front of the desk. On short landscape screens a single window fills the Mac display.
 
 | Object | Try this |
 | --- | --- |

@@ -118,30 +118,76 @@ function pageBlock(p,w,h,th,holy){
  const mid=(th+.088)/2,depth=th-.092
  face(p,w-.114,depth,edge,-.011,mid,h/2-.039,0)
  face(p,h-.14,depth,edge,w/2-.045,mid,0,0).rotation.y=PI/2
- const bookmark=mat(holy?0x922e25:0xd64527,.72)
+ if(holy){
+  // A satin ribbon bends over the board, rests on the wood, then splits into a swallowtail.
+  const ribbon=deco(paint(96,128,(g,W,H)=>{
+   const satin=g.createLinearGradient(0,0,W,0)
+   for(const [t,c] of [[0,'#53101d'],[.1,'#a31d29'],[.34,'#d4473d'],[.86,'#871524'],[1,'#420912']])satin.addColorStop(t,c)
+   g.fillStyle=satin;g.fillRect(0,0,W,H)
+   g.fillStyle='#ffdbb332'
+   for(let i=0;i<H;i+=3)g.fillRect(0,i,W,1)
+   g.fillStyle='#ebbc70';g.fillRect(5,0,3,H);g.fillRect(W-8,0,3,H)
+  }))
+  ribbon.roughness=.39
+  const cloth=new T.PlaneGeometry(1,1,8,18),pos=cloth.attributes.position
+  for(let i=0;i<pos.count;i++){
+   const u=pos.getX(i),v=.5-pos.getY(i)
+   const y=.013+.14*(1-Math.min(1,v/.84))**2+.008*Math.cos(5*u)
+   pos.setXYZ(i,.15*u+.12*v*v,y,.365*v-.068*(1-2*Math.abs(u))*v**5)
+  }
+  cloth.computeVertexNormals()
+  mesh(p,cloth,ribbon,w*.17,0,h/2-.058)
+  return
+ }
+ const bookmark=mat(0xd64527,.72)
  const ribbon=group(p,w*.28,.099,h/2-.036)
  box(ribbon,.102,.009,.416,.003,bookmark,0,0,.017)
- for(const x of [-.041,.041])box(ribbon,.005,.003,.409,0,holy?brass:ivory,x,.006,.016)
+ for(const x of [-.041,.041])box(ribbon,.005,.003,.409,0,ivory,x,.006,.016)
 }
 function coverTooling(g,holy,W,H){
  g.save()
- const crease=g.createLinearGradient(0,0,82,0)
- for(const [t,c] of [[0,'#fff2'],[.18,'#0002'],[.45,'#0006'],[.59,'#fff2'],[.7,'#fff0']])crease.addColorStop(t,c)
- g.fillStyle=crease;g.fillRect(0,0,82,H)
  if(holy){
-  g.lineWidth=3;g.strokeStyle=g.fillStyle='#d1a75f'
-  for(const x of [63,W-63])for(const y of [63,H-63]){
-   g.save();g.translate(x,y);g.scale(x<100?1:-1,y<100?1:-1)
-   g.beginPath();g.moveTo(0,89);g.quadraticCurveTo(82,80,89,0);g.stroke()
-   g.beginPath();g.moveTo(9,10);g.bezierCurveTo(30,8,43,21,38,37);g.quadraticCurveTo(10,39,9,10);g.fill()
-   g.beginPath();g.arc(58,57,5,0,PI*2);g.fill();g.restore()
+  // One transparent stamp serves as both the cover artwork and the metal mask.
+  const gold=g.createLinearGradient(0,H,W,0)
+  for(const [t,c] of [[0,'#ca8841'],[.23,'#fff1b1'],[.39,'#cf8f3b'],[.52,'#ffde8e'],[.67,'#fff5c3'],[.82,'#c38032'],[1,'#f8dc91']])gold.addColorStop(t,c)
+  g.fillStyle=g.strokeStyle=gold
+  g.lineJoin='round';g.lineCap='round'
+  for(const [x,y,line] of [[70,35,5],[80,45,2],[91,56,2]]){
+   g.lineWidth=line;g.beginPath();g.roundRect(x,y,W-2*x+35,H-2*y,8);g.stroke()
   }
-  for(let i=0;i<32;i++){
-   const a=i*PI/16
-   g.save();g.translate(386,282);g.rotate(a)
-   g.fillRect(-1,95,2,i%2?10:18);g.restore()
+  for(const x of [92,W-57])for(const y of [57,H-57]){
+   g.save();g.translate(x,y);g.scale(x<W/2?1:-1,y<H/2?1:-1)
+   g.lineWidth=3
+   const scroll=new Path2D('M0 176 Q5 117 55 95 C117 66 57 6 31 42 C11 73 57 86 55 57 M0 134 Q19 112 51 106 Q106 92 117 40 Q125 11 171 0')
+   const leaf=new Path2D('M9 9 Q50 10 22 33 Q12 29 9 9 M20 90 Q6 60 9 41 Q22 46 20 90 M50 73 Q29 61 46 54 Q61 52 50 73 M64 116 Q109 130 111 84 Q72 84 64 116')
+   for(let i=0;i<2;i++){g.stroke(scroll);g.fill(leaf);g.transform(0,1,1,0,0,0)}
+   g.restore()
+  }
+  g.translate(402,299)
+  for(let i=0;i<64;i++){
+   g.rotate(PI/32)
+   const r=i%2?110:i%4?138:154
+   g.beginPath();g.moveTo(0,r);g.lineTo(2,54);g.lineTo(-2,54);g.fill()
+  }
+  g.fill(new Path2D('M-22 -142 Q0 -134 22 -142 L13 -16 L103 -22 Q95 0 103 22 L13 16 L22 181 Q0 173 -22 181 L-13 16 L-103 22 Q-95 0 -103 -22 L-13 -16Z'))
+  g.save();g.lineWidth=3;g.strokeStyle='#814119'
+  g.stroke(new Path2D('M0 -128 V166 M-90 0 H90'))
+  g.restore()
+  g.textAlign='center'
+  g.font='bold 86px Georgia,serif';g.fillText('Holy Bible',0,310,540)
+  g.font='30px Georgia,serif';g.fillText('K I N G   J A M E S',0,393)
+  g.font='italic 46px Georgia,serif';g.fillText('Proverbs',0,555)
+  for(const y of [456,609]){
+   for(const x of [-1,1]){
+    g.save();g.translate(0,y);g.scale(x,1)
+    g.fill(new Path2D('M0 0 L12 -8 L23 0 L12 8Z M32 0 Q43 -21 64 -11 L143 0 L64 -4 Q36 -3 48 12 Q32 10 32 0'))
+    g.restore()
+   }
   }
  }else{
+  const crease=g.createLinearGradient(0,0,82,0)
+  for(const [t,c] of [[0,'#fff2'],[.18,'#0002'],[.45,'#0006'],[.59,'#fff2'],[.7,'#fff0']])crease.addColorStop(t,c)
+  g.fillStyle=crease;g.fillRect(0,0,82,H)
   g.fillStyle='#d34f37';g.fillRect(86,357,116,4)
   g.fillStyle='#d6c9ad';g.font='24px monospace';g.fillText('RACE JOURNAL',85,418)
   for(let i=0;i<9;i++)for(let j=0;j<3;j++)if((i+j)%2===0)g.fillRect(425+16*i,894+16*j,16,16)

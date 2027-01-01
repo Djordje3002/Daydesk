@@ -1,0 +1,85 @@
+/* The controls live on one glass plane above the camera. */
+body{--glass-edge:#fff4;--smoke:linear-gradient(150deg,#2b241ebd,#161414ce)}
+body.night{--smoke:linear-gradient(145deg,#202337ca,#0a0e1cdc);--glass-edge:#e2e6ff47}
+header{left:max(var(--gutter),env(safe-area-inset-left));right:max(var(--gutter),env(safe-area-inset-right))}
+#identity,header button.glass:not(#index),#hint,.tray,#toast{
+ background:var(--smoke);border-color:var(--glass-edge);
+ box-shadow:inset 0 1px 0 #ffffff1f,0 4px 12px #12090818,0 10px 28px #12070813;
+ backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4)
+}
+#identity{border-radius:32px;padding:5px 17px 5px 5px;gap:10px}
+#identity img{border-radius:50%;outline:1px solid #fff3}
+#identity strong{letter-spacing:-.04em}
+#identity small{margin-top:1px;font-weight:450}
+#identity time{font-variant-numeric:tabular-nums;padding-left:5px}
+header button.glass[aria-pressed=true]{color:#ffcb85}
+#theme svg,#audio svg{animation:switchIcon .36s cubic-bezier(.2,.7,.4,1)}
+@keyframes switchIcon{from{transform:rotate(-22deg) scale(.67);opacity:.32}}
+#hint{font-weight:500}
+#list{
+ right:max(var(--gutter),env(safe-area-inset-right));top:calc(max(var(--gutter),env(safe-area-inset-top)) + 53px);
+ width:min(358px,100vw - 2 * var(--gutter));max-height:calc(100dvh - max(var(--gutter),env(safe-area-inset-top)) - max(70px,env(safe-area-inset-bottom) + 55px));
+ background:linear-gradient(155deg,#26211dea,#141212f2);box-shadow:0 18px 70px #100c093b,inset 0 1px #fff2;
+ backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);scrollbar-width:thin;scrollbar-color:#fff4 transparent
+}
+.indexLabel{font:650 11px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:.11em;text-transform:uppercase;color:#ffdaaf;padding:6px 12px 5px}
+#list button+.indexLabel{margin-top:7px;border-top:1px solid #fff2;padding-top:13px}
+#list button{font-size:15px;gap:12px;padding:8px 10px;font-weight:550;transition:background .15s}
+#list button>svg:first-child{width:33px;height:33px;padding:7px;border-radius:10px;background:#ffffff13;box-shadow:inset 0 1px 1px #fff2}
+#list small{font-size:12px;letter-spacing:0;color:#fcf5ebad;font-weight:400}
+#list button:hover>svg:first-child{background:#c65830}
+#list [data-item=bible]>svg:first-child{color:#ffcf86;background:#72292c}
+#list [data-item=phone]>svg:first-child{background:#456196}
+#list [data-item=lamp]>svg:first-child{background:#905521}
+body:not(.flat) #hotspots button:before{background:#1713119c;border-color:#ffffffcf;box-shadow:inset 0 1px #fff1,0 2px 9px #0c080642}
+body:not(.flat) #hotspots button:is(.hover,:hover,:focus-visible):before{background:var(--orange)}
+body:not(.flat) #hotspots button:after{animation-duration:5.4s}
+body:not(.flat) #hotspots button:nth-child(3n):after{animation-delay:-3.1s}
+body:not(.flat) #hotspots button:nth-child(4n):after{animation-delay:-4s}
+#hotspots button span{font-family:-apple-system,system-ui,sans-serif}
+body.inside #room canvas{filter:saturate(.96)}
+#surfaces,html,body{overflow:clip}
+@media(max-width:760px),(max-aspect-ratio:76/100){
+ #identity{gap:8px;padding:4px 12px 4px 4px}
+ #identity img{width:33px}
+ #identity strong{font-size:14px}
+ header .actions{gap:6px}
+ header button.glass{height:41px;min-width:41px}
+ #index{padding-inline:12px}
+ #list{top:calc(max(var(--gutter),env(safe-area-inset-top)) + 49px)}
+ #list button{min-height:52px}
+ #hint .exploreHint{gap:7px;padding:0 14px 0 11px}
+}
+@media(max-width:393px){
+ #index{font-size:0;gap:0;padding:0;width:41px}
+ #index svg{width:19px}
+}
+@media(max-width:360px){
+ #identity strong{font-size:12px}
+ #identity img{width:29px}
+ #identity{padding-right:9px;gap:6px}
+ header button.glass{height:39px;min-width:39px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ body.inside .actions{display:none}
+ #back{font-size:0;gap:0;padding:0;min-width:36px;height:36px}
+ body.inside header{left:max(7px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top))}
+}
+@media(prefers-reduced-motion:no-preference){
+ body.loaded:not(.inside) #hint{animation:glassLift .48s ease-out both}
+ @keyframes glassLift{from{opacity:0;translate:0 10px}}
+ body.ready #surfaces :is(#laptop,#journal,#bible):not([inert]){animation-duration:.36s}
+}
+/* Transformed backgrounds must never scroll the device frame or status bar. */
+#device,#desktop,#laptop,#phone{overflow:clip}
+#desktop{container-type:size}
+@container (max-height:460px){
+ #desktop .macWindow:not([hidden]){inset:41px 0 0!important;width:auto!important;height:auto!important;border-radius:0;border:0}
+ #desktop .macWindow.front{z-index:600000!important}
+ #desktop .macWindow .handle,#desktop .macWindow .lights button:last-child{display:none}
+ #desktop .macWindow .macTitle{height:37px}
+}
+@media(max-aspect-ratio:1/1) and (prefers-reduced-motion:no-preference){
+ body.ready #surfaces :is(#laptop,#journal,#bible):not([inert]){animation:unfoldDisplay .36s cubic-bezier(.18,.74,.3,1) both}
+ @keyframes unfoldDisplay{from{clip-path:inset(32% 1% round 14px)}to{clip-path:inset(-21px round 16px)}}
+}

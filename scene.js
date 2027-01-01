@@ -111,20 +111,63 @@ function desk(oak){
   }
  })
  const top=face(scene,25,16.67,deco(grain),0,0,3.60)
- top.material.roughness=.82
+ top.material.roughness=.63
+ top.material.color.set(0xe0c2b1)
+ top.material.bumpMap=grainMap(true)
+ top.material.bumpScale=.0016
  const extension=top.material.clone()
  extension.map=top.material.map.clone()
  extension.map.wrapS=extension.map.wrapT=T.RepeatWrapping
  extension.map.repeat.set(5,5)
  face(scene,125,83.35,extension,0,-.058,36.94)
 }
-let skyline,officeMat,stationery
+let skyline,cityGlow,officeMat,stationery
+// Night lighting follows the landmarks and river in the panoramic backdrop.
+function windowLights(){
+ return paint(1760,590,(g,w,h)=>{
+  let s=254
+  const next=()=>((s=s*16807%2147483647)/2147483647)
+  function light(x,y,size,strength=1,cool=false){
+   const bloom=g.createRadialGradient(x,y,0,x,y,size)
+   bloom.addColorStop(0,cool?'#ffffff':'#fffde2')
+   bloom.addColorStop(.22,cool?'#d4fcffbf':'#ffbf69eb')
+   bloom.addColorStop(.45,cool?'#7dbeff55':'#ff893544')
+   bloom.addColorStop(1,'#ff923900')
+   g.fillStyle=bloom;g.globalAlpha=strength
+   g.fillRect(x-size,y-size,2*size,2*size)
+  }
+  for(let i=0;i<740;i++){
+   const x=277+next()*1260,y=29+next()*132
+   if(y>85&&x>750&&x<1410)continue
+   light(x,y,2+next()*6,.28+next()*.68,next()<.26)
+  }
+  for(let i=0;i<48;i++){
+   const x=301+i*14.75,y=226-i*.69
+   light(x,y,5+next()*5,.7)
+   for(let j=0;j<11;j++)light(x+next()*6,y+4+next()*31,2+next()*6,next()*.22)
+  }
+  for(let i=0;i<43;i++){
+   const x=1021+i*12
+   light(x,164+.037*i+i*i*.021,7,.95,i%3===0)
+  }
+  for(let i=0;i<12;i++)light(1307,45+10.9*i,6,.78,true)
+  for(const [x,y] of [[561,54],[1307,42],[1204,14],[1054,25],[669,50]])light(x,y,12,.95)
+  for(const [x0,x1,y0,step] of [[0,265,0,28],[1536,w,0,28],[376,600,359,20],[981,1351,422,20],[720,850,330,16]]){
+   for(let x=x0+12;x<x1;x+=step)for(let y=y0+12;y<h;y+=step*1.54){
+    if(next()>.68)light(x,y,step*.67,.29+.5*next(),next()>.75)
+   }
+  }
+ })
+}
 function office(view){
  // The skyline sits behind the solid window supports and a recessed sill.
  scene.add(camera)
  const city=paint(1760,590,g=>{g.filter='blur(1.65px)';g.drawImage(view,-8,-8,1776,606)})
  skyline=face(camera,1,1,deco(city,false),0,0,-55,0)
  skyline.receiveShadow=false
+ cityGlow=face(skyline,1,1,deco(windowLights(),false),0,0,.01,0)
+ cityGlow.receiveShadow=false
+ Object.assign(cityGlow.material,{transparent:true,depthWrite:false})
  const trim=mat(0x3f4140,.32,.36),rim=mat(0x958d84,.33,.27)
  const frame=group(scene,0,0,-5.13)
  box(frame,68,.15,.82,.03,trim,0,-.08,0)
@@ -170,14 +213,23 @@ function office(view){
  merge(ruler)
 }
 function cablePort(p,x,z){
- cylinder(p,.168,.025,metal,x,.014,z)
- cylinder(p,.131,.029,black,x,.018,z)
+ cylinder(p,.168,.025,metal,x,.014,z,.175)
+ cylinder(p,.143,.029,black,x,.018,z,.147)
+ cylinder(p,.117,.032,charcoal,x,.018,z)
+ box(p,.081,.005,.11,0,black,x,.035,z+.06)
 }
 function laptop(){
  const p=item('laptop',0,.8)
  const satin=grainMap(true)
- const silver=mat(0xced3da,.32,.48,{bumpMap:satin,bumpScale:.0003}),edge=mat(0x686b72,.32,.48)
- const cutter=mat(0xe6eaf1,.18,.72)
+ const silver=mat(0xd2d6dc,.34,.46,{bumpMap:satin,bumpScale:.00045}),edge=mat(0x626872,.27,.48)
+ const cutter=mat(0xf3f6ff,.17,.74),rubber=mat(0x0a0b0e,.62)
+ // Shape corners independently of height for the broad radii of machined parts.
+ function plate(parent,w,h,d,r,material,x,y,z){
+  const height=Math.max(h,r*2)
+  const part=mesh(parent,new T.RoundedBoxGeometry(w,height,d,2,r),material,x,y,z)
+  part.scale.y=h/height
+  return part
+ }
  shade(p,0,.04,6.45,4.25,.55);shade(p,0,-.45,6.2,3.3,.55)
  box(p,4.72,.18,3.1,.085,silver,0,.108,0)
  box(p,4.6,.08,2.98,.039,edge,0,.055,0)
@@ -186,70 +238,101 @@ function laptop(){
   box(p,1.76,.008,.014,.003,edge,s*1.345,.072,1.545)
   box(p,.014,.008,2.82,.003,cutter,s*2.355,.149,0)
  }
- box(p,4.18,.036,1.6,.018,black,0,.193,-.49)
- box(p,1.985,.014,1.09,.006,edge,0,.195,.917)
- box(p,1.959,.015,1.065,.007,silver,0,.201,.917)
- box(p,.83,.052,.039,.014,edge,0,.174,1.545)
- // Polished rim around the trackpad and the recessed opening lip.
- box(p,1.83,.003,.009,.001,mat(0xf3f4f7,.21,.5),0,.209,1.445)
- box(p,.77,.014,.015,.005,mat(0x3d4146,.48),0,.171,1.565)
+ plate(p,4.205,.02,1.62,.078,edge,0,.194,-.49)
+ plate(p,4.18,.026,1.598,.068,rubber,0,.197,-.49)
+ // Narrow, glinting reveal around frosted glass inset in the palm rest.
+ const pad=mat(0xbac0c8,.46,.23,{bumpMap:satin,bumpScale:.00012})
+ plate(p,2.006,.012,1.102,.083,cutter,0,.196,.914)
+ plate(p,1.995,.012,1.091,.078,edge,0,.198,.914)
+ plate(p,1.963,.013,1.06,.065,pad,0,.2,.914)
+ plate(p,.83,.043,.053,.026,edge,0,.17,1.542)
+ plate(p,.764,.02,.043,.021,black,0,.167,1.549)
+ plate(p,.735,.012,.042,.021,cutter,0,.155,1.551)
  for(const s of [-1,1]){
   box(p,.021,.023,2.77,.008,silver,s*2.345,.17,0)
   box(p,.22,.095,.11,.028,edge,s*2.052,.204,-1.426)
   for(let j=0;j<3;j++)box(p,.056,.014,.012,.003,black,s*(1.93+j*.1),.094,1.542)
  }
- const keys=group(p),keyMat=mat(0x202329,.52,.13),labels=paint(2048,790,(g)=>{
-  const rows=['esc F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 ●','~ 1 2 3 4 5 6 7 8 9 0 – + delete','tab Q W E R T Y U I O P [ ] |','caps A S D F G H J K L : " return','shift Z X C V B N M , . / shift','fn ⌃ ⌥ ⌘ _ ⌘ ⌥ ◀ ▲ ▼ ▶']
-  const lengths=[[1.4],[1,1,1,1,1,1,1,1,1,1,1,1,1,1.7],[1.5],[1.8,1,1,1,1,1,1,1,1,1,1,1,1.8],[2.2,1,1,1,1,1,1,1,1,1,1,2.2],[1,1,1,1.25,5.4,1.25,1,.7,.7,.7,.7]]
+ const keys=group(p),keyMat=mat(0x23262c,.44,.08),labels=paint(2048,790,(g)=>{
+  const rows=['esc F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 ●','` 1 2 3 4 5 6 7 8 9 0 - = delete','tab Q W E R T Y U I O P [ ] \\','caps A S D F G H J K L ; \' return','shift Z X C V B N M , . / shift','fn ⌃ ⌥ ⌘ _ ⌘ ⌥ ◀ ▲ ▼ ▶']
+  const lengths=[[1.4],[1,1,1,1,1,1,1,1,1,1,1,1,1,1.5],[1.5],[1.8,1,1,1,1,1,1,1,1,1,1,1,1.8],[2.2,1,1,1,1,1,1,1,1,1,1,2.2],[1,1,1,1.25,5,1.25,1,1,0,1,1]]
+  const pairs={'[':'{',']':'}','\\':'|',';':':',"'":'"',',':'<','.':'>','/':'?'}
+  const mod={'⌃':'control','⌥':'option','⌘':'command'}
   rows.forEach((row,i)=>{
    let x=0
-   const names=row.split(' '),weights=names.map((k,j)=>lengths[i][j]||1),sum=weights.reduce((a,b)=>a+b,0)
+   const names=row.split(' '),weights=names.map((k,j)=>lengths[i][j]??1),sum=weights.reduce((a,b)=>a+b,0)
    names.forEach((k,j)=>{
-    let w=weights[j]/sum
-    box(keys,w*4.126-.026,.063,.228,.028,keyMat,(x+w/2-.5)*4.126,.228,-.49+((i+.5)/6-.5)*1.552)
-    const cx=(x+w/2)*2048,cy=(i+.5)*790/6
+    // Inverted T arrow cluster. The up key shares the down key's column.
+    const arrow=i===5&&j>=7,w=(weights[j]||1)/sum
+    const cx=(x+w/2)*2048,cy=(i+.5)*790/6+(arrow?(k==='▲'?-30:30):0)
+    plate(keys,w*4.126-.024,.055,arrow?.103:.228,arrow?.021:.034,keyMat,(x+w/2-.5)*4.126,.232,-.49+(cy/790-.5)*1.552)
     const kw=w*2048-17
     const light=g.createLinearGradient(0,cy-55,0,cy+55)
     light.addColorStop(0,'#f4f8ff32');light.addColorStop(.55,'#aab3d108');light.addColorStop(1,'#06091444')
-    g.beginPath();g.roundRect(cx-kw/2,cy-54,kw,108,13)
+    g.beginPath();g.roundRect(cx-kw/2,cy-(arrow?23:54),kw,arrow?46:108,arrow?9:14)
     g.lineWidth=2;g.strokeStyle='#bfc9dc33';g.stroke();g.fillStyle=light;g.fill()
     if(i===3&&j===0){g.fillStyle='#787984';g.beginPath();g.arc(28,(i+.5)*790/6,6,0,2*PI);g.fill()}
     if(i===3&&(k==='F'||k==='J')){g.fillStyle='#a3a4ac';g.fillRect((x+w/2)*2048-14,(i+.5)*790/6+39,28,3)}
     g.fillStyle='#f1f0ed';g.textAlign='center';g.font=(k.length>1?27:i?43:34)+'px Arial'
-    if(i===1&&k!=='delete'){
-     g.font='36px Arial';g.fillText(k,cx,cy+33)
-     g.font='24px Arial';g.fillStyle='#e6e2db';g.fillText('~!@#$%^&*()_+'[j],cx,cy-14)
+    if((i===1&&k!=='delete')||pairs[k]){
+     g.font='34px Arial';g.fillText(k,cx,cy+34)
+     g.font='27px Arial';g.fillStyle='#e6e2db';g.fillText(pairs[k]||'~!@#$%^&*()_+'[j],cx,cy-12)
     }else if(i===0&&j>0&&j<13){
      functionKey(g,j,cx,cy);g.font='19px Arial';g.fillText(k,cx,cy+34)
+    }else if(mod[k]){
+     g.font='32px Arial';g.fillText(k,cx+(j<4?1:-1)*(kw/2-26),cy-10)
+     g.font='21px Arial';g.fillText(mod[k],cx,cy+35)
+    }else if(k.length>1){
+     g.textAlign=j?'right':'left';g.font='25px Arial'
+     g.fillText(k==='caps'?'caps lock':k,cx+(j?1:-1)*(kw/2-14),cy+33)
+    }else if(arrow){
+     g.font='24px Arial';g.fillText(k,cx,cy+8)
     }else if(k!=='_'&&k!=='●')g.fillText(k,cx,cy+11)
-    x+=w
+    x+=weights[j]/sum
    })
   })
  })
  merge(keys)
  const letter=deco(labels,false);letter.transparent=true;letter.depthWrite=false
- face(p,4.126,1.552,letter,0,.265,-.49)
- const grill=deco(paint(96,800,(g)=>{
-  g.fillStyle='#151619';g.beginPath()
-  for(let i=0;i<8;i++)for(let j=0;j<72;j++){
-   const x=6+i*12+(j%2)*3,y=7+j*11
-   g.moveTo(x+3.8,y);g.arc(x,y,3.8,0,2*PI)
+ face(p,4.126,1.552,letter,0,.261,-.49)
+ // One perforation texture for both speakers, with a bevel under every hole.
+ const grill=deco(paint(128,1152,(g)=>{
+  for(const [dy,colour] of [[1.5,'#ffffffc0'],[0,'#12131a']]){
+   g.fillStyle=colour;g.beginPath()
+   for(let i=0;i<10;i++)for(let j=0;j<100;j++){
+    const x=7+i*12+(j%2)*5,y=7+j*11.5+dy
+    g.moveTo(x+4.3,y);g.arc(x,y,4.3,0,2*PI)
+   }
+   g.fill()
   }
-  g.fill()
- }));grill.transparent=true
- for(const s of [-1,1])face(p,.145,1.52,grill,s*2.21,.202,-.49)
- box(p,4.1,.103,.14,.045,black,0,.187,-1.44)
+ }));grill.transparent=true;grill.depthWrite=false
+ for(const s of [-1,1]){
+  face(p,.167,1.52,grill,s*2.215,.201,-.49)
+  cylinder(p,.059,.18,cutter,2.046*s,.211,-1.407,.059,18).rotation.z=PI/2
+  cylinder(p,.06,.017,rubber,1.976*s,.211,-1.407,.06,18).rotation.z=PI/2
+ }
+ cylinder(p,.075,3.94,black,0,.192,-1.418,.075,24).rotation.z=PI/2
+ box(p,3.79,.012,.036,0,rubber,0,.202,-1.328)
  hinge=group(p,0,.18,-1.46);hinge.rotation.x=-.405
  box(hinge,4.725,3.014,.104,.051,silver,0,1.492,0)
- box(hinge,4.694,2.988,.074,.036,black,0,1.49,.024)
+ box(hinge,4.699,2.988,.074,.036,rubber,0,1.49,.022)
+ box(hinge,4.644,2.944,.046,.022,mat(0x111216,.15,.21),0,1.491,.041)
+ box(hinge,4.572,.07,.012,.005,black,0,.066,.062)
  screen=surface('laptop',hinge,4.55,2.844,0,1.534,.065,0)
  for(const s of [-1,1]){
-  for(let j=0;j<2;j++)box(p,.013,.047,.131,.006,black,s*2.357,.115,-.76+.267*j)
-  box(p,.013,.048,.35,.006,black,s*2.357,.115,.014)
-  for(let j=0;j<2;j++)box(p,.014,.016,.096,.004,edge,s*2.36,.115,-.76+.267*j)
+  for(let j=0;j<(s<0?2:1);j++){
+   const z=-.76+.267*j
+   box(p,.013,.063,.15,.006,cutter,s*2.356,.115,z)
+   box(p,.013,.049,.135,.006,rubber,s*2.358,.115,z)
+   box(p,.014,.013,.096,.004,edge,s*2.36,.115,z)
+  }
   if(s===1){
-   const port=cylinder(p,.031,.015,black,2.36,.112,.447)
-   port.rotation.z=PI/2
+   box(p,.013,.061,.195,.006,black,2.358,.115,-.427)
+   box(p,.014,.018,.141,.004,edge,2.36,.115,-.427)
+   box(p,.013,.035,.35,.006,rubber,2.357,.115,.014)
+  }else{
+   cylinder(p,.036,.012,cutter,-2.36,.112,-.158).rotation.z=PI/2
+   cylinder(p,.029,.015,rubber,-2.36,.112,-.158).rotation.z=PI/2
   }
  }
  cylinder(p,.097,.01,mat(0x12141a,.19),1.915,.266,-1.138)
@@ -267,35 +350,50 @@ const covers={}
 function boundBook(id){
  const holy=id==='bible'
  const p=item(id,0,0),w=holy?1.86:1.82,h=holy?2.45:2.47,th=holy?.356:.186
- const hide=mat(holy?0x45291e:0x212427,.71),paper=mat(holy?0xeac67e:0xf5edda,.8)
+ const hide=mat(holy?0x3b1518:0x212427,holy?.48:.71),paper=mat(holy?0xeac67e:0xf5edda,.8)
  shade(p,0,.04,w*1.48,h*1.34,.68)
  box(p,w,.067,h,.032,hide,0,.051,0)
  box(p,w-.071,th-.078,h-.08,.023,paper,-.012,th/2+.038,0)
  pageBlock(p,w,h,th,holy)
  if(!holy)rollerball(p)
  box(p,.087,th,h-.033,.032,hide,-w/2+.036,th/2+.022,0)
+ if(holy){
+  // Raised leather bands and paired gilt rules wrap around the spine.
+  const bands=group(p,-w/2+.016,th/2+.023,0)
+  for(const z of [-.99,-.67,.67,.99]){
+   box(bands,.101,th+.028,.058,.029,hide,0,0,z)
+   for(const d of [-.045,.045])box(bands,.077,th,.009,0,brass,0,0,z+d)
+  }
+  merge(bands)
+ }
  const lid=covers[id]=group(p,-w/2,th+.03,0)
  box(lid,w,.055,h,.027,hide,w/2,0,0)
+ const foil=holy?paint(768,1024,(g,W,H)=>coverTooling(g,true,W,H)):null
  const wrap=paint(768,1024,(g,W,H)=>{
   const grad=g.createLinearGradient(0,10,W,H)
-  grad.addColorStop(0,holy?'#583325':'#35393a');grad.addColorStop(1,holy?'#2a1814':'#111518')
+  grad.addColorStop(0,holy?'#65272a':'#35393a');grad.addColorStop(1,holy?'#240e11':'#111518')
   g.fillStyle=grad;g.fillRect(0,0,W,H)
   for(let i=0;i<51000;i++){
    g.fillStyle=random()>.5?'#fff1':'#0002'
    g.fillRect(random()*W,random()*H,random()*4+1,1.8)
   }
-  coverTooling(g,holy,W,H)
-  g.strokeStyle=holy?'#d2ab66':'#aba79c85';g.lineWidth=2
-  g.setLineDash([5,5]);g.beginPath();g.roundRect(24,20,W-48,H-40,19);g.stroke();g.setLineDash([])
-  g.fillStyle=holy?'#f4d693':'#f4e9d5'
   if(holy){
-   g.textAlign='center'
-   g.strokeRect(48,45,W-96,H-90);g.lineWidth=4;g.strokeRect(57,54,W-114,H-108)
-   g.fillRect(374,200,24,250);g.fillRect(306,271,160,23)
-   g.font='bold 84px Georgia,serif';g.fillText('Holy Bible',384,605)
-   g.font='28px Georgia,serif';g.fillText('K I N G   J A M E S',384,688)
-   g.font='italic 38px Georgia,serif';g.fillText('Proverbs',384,885)
+   // A soft burnished centre and the recessed leather hinge.
+   const wear=g.createRadialGradient(400,435,100,400,435,658)
+   wear.addColorStop(0,'#dc8c5226');wear.addColorStop(.79,'#23010519');wear.addColorStop(1,'#0d0204ad')
+   g.fillStyle=wear;g.fillRect(0,0,W,H)
+   const joint=g.createLinearGradient(0,0,68,0)
+   for(const [n,c] of [[0,'#280913'],[.24,'#fdb99930'],[.45,'#090309e3'],[.56,'#2b0d1599'],[.72,'#f2a48131'],[1,'#ffe6c300']])joint.addColorStop(n,c)
+   g.fillStyle=joint;g.fillRect(0,0,68,H)
+   g.strokeStyle='#dda87596';g.lineWidth=2
+   g.setLineDash([6,4]);g.beginPath();g.roundRect(51,16,W-68,H-32,15);g.stroke()
+   g.shadowColor='#170609';g.shadowBlur=3;g.shadowOffsetY=3
+   g.drawImage(foil,0,0)
   }else{
+   coverTooling(g,false,W,H)
+   g.strokeStyle='#aba79c85';g.lineWidth=2
+   g.setLineDash([5,5]);g.beginPath();g.roundRect(24,20,W-48,H-40,19);g.stroke();g.setLineDash([])
+   g.fillStyle='#f4e9d5'
    g.font='bold 28px monospace';g.fillText('D. K.    /    Nº 01',86,123)
    g.font='italic 113px Georgia,serif';g.fillText('Notes',76,278)
    g.fillStyle='#ef553a';g.fillRect(86,324,75,8)
@@ -310,6 +408,13 @@ function boundBook(id){
  })
  const binding=deco(wrap)
  binding.bumpMap=grainMap(false);binding.bumpScale=.0013;binding.roughness=.64
+ if(holy){
+  // The leather stays matte as light glides across the stamped foil.
+  binding.metalness=.53
+  binding.metalnessMap=new T.CanvasTexture(foil)
+  binding.roughness=.42
+  binding.bumpScale=.0021
+ }
  face(lid,w-.018,h-.021,binding,w/2,.033,0)
  if(!holy)box(lid,.056,.081,h+.013,.014,0x161719,w-.183,0,0)
  box(lid,.022,.064,h-.026,.01,hide,.081,0,0)
@@ -356,22 +461,40 @@ function paper(){
 function mobile(){
  const p=item('phone',5.5,-1.04,-.25)
  shade(p,0,.04,1.86,3.03,.68)
- const shell=box(p,1.108,.324,2.222,.16,mat(0xddd4c1,.21,.68),0,.091,0)
- shell.scale.y=.132/.324
- const glass=box(p,1.072,.29,2.184,.144,black,0,.126,0)
- glass.scale.y=.103/.29
- for(let i=0;i<2;i++)box(p,.036,.05,.209,.015,metal,-.553,.101,-.457+i*.256)
- box(p,.032,.048,.299,.015,metal,.548,.1,-.22)
- box(p,.022,.039,.213,.011,black,.548,.1,.61)
- box(p,.037,.052,.101,.016,metal,-.547,.1,-.67)
- const edgeMetal=mat(0x665c56,.44,.37)
+ const titanium=mat(0xb9b4ad,.27,.61)
+ const chamfer=mat(0xf3efe6,.14,.77)
+ const edgeMetal=mat(0x534d4a,.39,.37)
+ const obsidian=mat(0x090b12,.13,.28)
+ // Flat titanium band with a polished bevel and a continuous glass gasket.
+ function layer(w,d,r,m,y,h){
+  const part=box(p,w,2*r,d,r,m,0,y,0)
+  part.scale.y=h/(2*r)
+ }
+ layer(1.108,2.222,.164,titanium,.089,.135)
+ layer(1.099,2.214,.16,chamfer,.146,.03)
+ layer(1.08,2.196,.155,edgeMetal,.155,.023)
+ layer(1.071,2.186,.152,obsidian,.161,.034)
+ // Speaker slit in the gap between the front glass and frame.
+ box(p,.252,.004,.01,.002,edgeMetal,0,.177,-1.081)
+ box(p,.235,.004,.006,.002,black,0,.178,-1.081)
+ for(let j=0;j<13;j++)box(p,.006,.004,.004,0,edgeMetal,(j-6)*.017,.179,-1.081)
+ // Three separate layers expose the edge and recess of each switch.
+ for(const [s,z,d] of [[-1,-.675,.105],[-1,-.45,.197],[-1,-.197,.197],[1,-.224,.276],[1,.594,.193]]){
+  box(p,.016,.064,d+.017,.007,edgeMetal,.55*s,.094,z)
+  box(p,.027,.053,d,.013,chamfer,.553*s,.094,z)
+  box(p,.017,.043,d-.01,.008,z>0?obsidian:titanium,.56*s,.094,z)
+ }
  const port=box(p,.153,.08,.024,.011,edgeMetal,0,.084,1.103);port.scale.y=.72
  box(p,.123,.04,.012,.006,black,0,.084,1.117)
  box(p,.087,.008,.007,.003,metal,0,.084,1.124)
  for(const s of [-1,1]){
-  for(const z of [-.79,.762])box(p,.015,.11,.017,.005,edgeMetal,.548*s,.096,z)
-  for(let i=0;i<6;i++)cylinder(p,.012,.022,black,s*(.15+i*.039),.085,1.103,.012,12).rotation.x=PI/2
-  cylinder(p,.009,.019,metal,s*.107,.084,1.109,.009,8).rotation.x=PI/2
+  for(const z of [-.824,.795])box(p,.021,.123,.014,.005,edgeMetal,.544*s,.093,z)
+  for(let i=0;i<6;i++){
+   cylinder(p,.015,.022,chamfer,s*(.15+i*.039),.085,1.102,.015,12).rotation.x=PI/2
+   cylinder(p,.012,.023,black,s*(.15+i*.039),.085,1.103,.012,12).rotation.x=PI/2
+  }
+  cylinder(p,.01,.014,edgeMetal,s*.107,.084,1.107,.01,10).rotation.x=PI/2
+  cylinder(p,.005,.016,black,s*.107,.084,1.107,.005,5).rotation.x=PI/2
  }
  merge(p)
  surface('phone',p,1.02,2.137,0,.18,0)
@@ -485,7 +608,7 @@ function cup(){
 let tight=false
 function layout(){
  const ratio=innerWidth/innerHeight
- tight=ratio<.64
+ tight=ratio<.625
  portrait=ratio<1.02
  touchMode=matchMedia('(max-aspect-ratio: 1/1), (max-width: 950px) and (max-height: 560px)').matches
  officeMat.position.z=tight?.47:portrait?0:.79
@@ -494,13 +617,13 @@ function layout(){
  objects.lamp.userData.head.quaternion.setFromUnitVectors(V(0,1,0),V(-.235,portrait?.353:.55,-.801).normalize())
  // Move the phone to the foreground on tall screens so the whole lid is visible.
  const settings=tight?{
-  laptop:[0,.52,0,1.025],lamp:[-3.11,-1.25,-.51,.735],coffee:[3,-2.67,.16,.72],
-  timer:[3.06,-.33,-.21,.638],journal:[-1.84,3.69,.127,1.02],sketch:[1.25,4.12,-.094,1.01],
-  bible:[-1.14,6.52,-.097,1.04],phone:[1.18,7.04,-.19,1.09]
+  laptop:[0,.36,0,1.055],lamp:[-3.13,-1.26,-.34,.72],coffee:[3.08,-2.55,.17,.80],
+  timer:[3.07,.09,-.17,.638],journal:[-1.72,3.84,.128,1.11],sketch:[1.29,4.04,-.078,1.025],
+  bible:[-1.29,6.97,-.108,1.22],phone:[1.34,7.03,-.161,1.29]
  }:portrait?{
-  laptop:[0,0,0],journal:[-1.98,3.28,.125,.93],sketch:[1.46,3.54,-.102,.91],
+  laptop:[0,0,0],journal:[-2.58,3.84,.113,1.04],sketch:[2.32,4.02,-.075,.972],
   lamp:[-3.26,-3.02,-.55,.67],timer:[-3.23,-.86,.21,.65],coffee:[3.16,-2.73,.12,.73],
-  phone:[3.12,.22,-.16,.92],bible:[-.81,5.99,-.11,.91]
+  phone:[3.25,.32,-.16,1.08],bible:[-.2,4.33,-.08,1.15]
  }:{
   laptop:[0,.8,0],journal:[-4.14,1.22,.14],sketch:[3.727,2.03,-.111],
   lamp:[-5.5,-1.16,-.07],timer:[-3.61,-2.67,.14,.949],coffee:[3.536,-1.313,.27],
@@ -524,7 +647,7 @@ async function buildRoom(){
  hemi=new T.HemisphereLight(0xfff8f2,0xc5b8b8,1.85)
  sun=new T.DirectionalLight(0xffe7c0,2.12);sun.position.set(-5,8,-4);sun.castShadow=true
  Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:.04,far:29})
- sun.shadow.mapSize.set(1536,1536);sun.shadow.bias=-.00018;sun.shadow.normalBias=.017;sun.shadow.radius=5
+ sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00018;sun.shadow.normalBias=.017;sun.shadow.radius=5
  bounce=new T.DirectionalLight(0xdde8ff,.52);bounce.position.set(2,4,6)
  scene.add(hemi,sun,bounce);studioLight()
  desk(oak);office(view);laptop();boundBook('journal');boundBook('bible');paper();mobile();clock();lamp();cup()
@@ -550,7 +673,7 @@ function drawRoom(ms,name,t,dark){
  nightAmount+=(+dark-nightAmount)*(reduced.matches?1:ease)
  const n=nightAmount
  scene.environmentIntensity=.48-n*.34
- hemi.intensity=1.56-n*1.16;sun.intensity=2.05-n*1.85;bounce.intensity=.39+n*.2
+ hemi.intensity=1.32-n*.94;sun.intensity=2.03-n*1.83;bounce.intensity=.44+n*.23
  hemi.color.set(0xfff7ef).lerp(new T.Color(0x9eafff),n)
  sun.color.set(0xffeed4).lerp(new T.Color(0x8f99ff),n)
  bounce.color.set(0xdde8ff).lerp(new T.Color(0x6d85ff),n)
@@ -578,18 +701,20 @@ function drawRoom(ms,name,t,dark){
   hinge.rotation.x=tiltLid
   if(t===1||t===0)renderer.shadowMap.needsUpdate=true
  }
- const portraitH=tight?Math.max(15.65,7.81/camera.aspect):Math.max(13.38,8.24/camera.aspect)
+ const portraitH=tight?Math.max(15.95,7.64/camera.aspect):Math.max(11.54,9.18/camera.aspect)
  const ht=portrait?portraitH:Math.max(innerHeight<500?8.67:7.95,13.48/camera.aspect)
- const direction=tight?53:portrait?54:41
+ const direction=tight?55:portrait?53:41
  // Preserve the photograph's aspect ratio. Zoom to fill the revealed window area.
  const photoAspect=1760/590
  const viewHeight=Math.max(16+7*t,31.6*camera.aspect/photoAspect)
  skyline.scale.set(viewHeight*photoAspect,viewHeight,1)
  skyline.position.y=15.7-viewHeight*.5+.26*drift.y
  skyline.position.x=-drift.x*.48-Math.max(0,1-camera.aspect)*7
- skyline.material.color.setRGB(1-.93*n,1-.89*n,1-.73*n)
+ skyline.material.color.setRGB(1-.958*n,1-.918*n,1-.749*n)
+ cityGlow.visible=n>.015
+ cityGlow.material.opacity=n*n
  for(const k of ['x','y'])drift[k]+=((reduced.matches||lens.tz>1?0:cursor[k])-drift[k])*ease
- const aim=V(drift.x*.145,portrait?.32:.75,(tight?1.98:portrait?1.53:0)+drift.y*.16)
+ const aim=V(drift.x*.145,portrait?.32:.75,(tight?2.23:portrait?1.08:0)+drift.y*.16)
  const rot=new T.Quaternion().setFromAxisAngle(V(0,1,0),drift.x*.038).multiply(new T.Quaternion().setFromAxisAngle(V(1,0,0),-(direction+drift.y*1.45)*rad))
  const dist=2*Math.tan(camera.fov*rad/2)
  let frameHeight=ht
@@ -599,7 +724,7 @@ function drawRoom(ms,name,t,dark){
  if(chosen && t>0){
   const {w,h,obj}=chosen
   const scale=obj.getWorldScale(V()).x
-  const cap=name==='phone'?Math.min(.88,1-125/Math.max(420,innerHeight)):name==='timer'?.41:name==='sketch'?Math.min(.754,1-202/Math.max(innerHeight,460)):name==='laptop'?Math.min(.874,1-2*(clamp(.0235*innerWidth,17,44)+56)/Math.max(520,innerHeight)):.793
+  const cap=name==='phone'?(portrait?Math.min(.84,1-148/Math.max(420,innerHeight)):Math.min(.9,1-80/Math.max(420,innerHeight))):name==='timer'?.41:name==='sketch'?Math.min(.754,1-202/Math.max(innerHeight,460)):name==='laptop'?Math.min(.874,1-2*(clamp(.0235*innerWidth,17,44)+56)/Math.max(520,innerHeight)):.793
   const f=scale*Math.max(w/(camera.aspect*(portrait?.92:.91)),h/cap)
   const focus=obj.getWorldPosition(V()),q=obj.getWorldQuaternion(new T.Quaternion())
   if(name==='timer')focus.add(V(0,.073,0))
@@ -625,7 +750,7 @@ function drawRoom(ms,name,t,dark){
   if(el.hidden)continue
   el.style.left=clamp(x,24,innerWidth-24)+'px'
   // Keep the clock legible when the tap target is as tall as the display.
-  const offset=id==='timer'?(portrait?11:7):0
+  const offset=id==='timer'?(portrait?15:7):0
   el.style.top=clamp(y-offset,24,innerHeight-24)+'px'
   el.classList.toggle('rightEdge',x>innerWidth-84)
   el.classList.toggle('leftEdge',x<84)

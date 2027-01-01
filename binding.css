@@ -1,0 +1,59 @@
+/* Gold-edged Bible with a dark leather turn-in and gently bowed paper. */
+#bible{
+ --wine:#762429;--stock:#f4e6c6;--ink:#33231b;
+ --grain:var(--fibres,none),radial-gradient(ellipse at 50% 41%,#fffef4 0%,#fffae9ab 68%,#d6af6921 96%,#b380422b);
+ color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+ box-shadow:0 1px #be8b47,0 3px #ffdb8f,0 4px #9e6b31,0 6px #f8cc7b,0 7px #b78549,0 9px #ffe3a4,0 10px #7d492a,
+  0 4px 0 8px #562224,0 5px 0 10px #2b1013,0 13px 0 8px #240e12,0 29px 48px #21090180;
+}
+#bible:before{
+ pointer-events:none;right:17%;top:-10px;width:32px;height:78px;
+ background:linear-gradient(90deg,#5c1021,#8b1921 6%,#dfae61 7% 10%,#9c2d2f 11%,#5b1120 85%,#e4b06c 88% 91%,#540d14 93%),#6a1123;
+}
+#bible:after{
+ background:linear-gradient(90deg,#63360039,#a8804520 .6%,transparent 3%,transparent 36%,#78532a0d 42%,#6d462419 46%,#43250648 49%,#37200a82 49.8%,#261104bf 50%,#5b371552 50.4%,#70461a24 52%,#bd904215 56%,transparent 63%,transparent 98%,#7140123d);
+}
+#bible .scripture{box-shadow:inset 0 1px #fff9,inset 0 -2px #98621a2e}
+#bible .scripture p{font-kerning:normal;font-variant-numeric:oldstyle-nums}
+#bible .scripture p.marked{border-radius:1px;background:#e3b64335;box-shadow:0 0 0 2px #e3b64335}
+#bible .scripture [data-verse]{font-family:Georgia,serif;font-variant-numeric:lining-nums}
+#bible .readerTop,#bible nav{border-color:#a07741a6}
+#bible nav{border-top:3px double #a0774185}
+#bible #edition{background:transparent;color:var(--wine);text-shadow:0 1px #fff7}
+#bible .readerTop strong{font-weight:600;color:var(--wine)}
+#bible .frontispiece{color:#946427;filter:drop-shadow(0 1px 0 #fff9)}
+#bible .indexPage{position:relative}
+#bible .indexPage:before{
+ content:"";position:absolute;inset:24px 26px;pointer-events:none;
+ background:radial-gradient(closest-side at center,#906832 0 35%,transparent 49%) 0 0 / 14px 14px no-repeat;
+ border:1px solid #b8975f82;outline:3px double #b8975f96;outline-offset:6px;
+}
+#bible .indexPage h2,#bible .chooseLabel{
+ color:#4c211b;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+ text-shadow:0 1px #fff8;
+}
+#bible .indexPage h2{letter-spacing:-.047em}
+#bible .indexPage .startLine{
+ color:#722229;border-radius:3px;border-color:#99502666;
+ background:linear-gradient(#fff8db36,#8e57100d);box-shadow:inset 0 0 0 3px #fff9ea8a;
+}
+#bible .indexPage .startLine:hover{background:#f0d69354}
+#bible .chapters button{border-radius:3px;border-color:#97632746;color:#402a18;background:#fffeec2b}
+#bible .chapters button.hasVerse:after{background:var(--wine)}
+#bible .chapters button.savedLink{color:var(--wine);font-style:italic}
+#bible .chapters button:focus-visible,#bible .indexPage .startLine:focus-visible{outline:3px solid var(--wine);outline-offset:2px}
+@media(max-aspect-ratio:1/1),(max-width:950px) and (max-height:560px){
+ #bible{box-shadow:0 1px #af7230,0 3px #efcd8d,0 4px #844718,0 6px #ffd995,0 3px 0 5px #4d191d,0 6px 0 5px #260f13}
+ #bible .indexPage:before{inset:9px;border:1px solid #ba965977;outline-offset:2px;background:none}
+ #bible .scripture{box-shadow:inset 6px 0 12px -7px #5426005c,inset -1px 0 2px #6c370032}
+ #bible .chapters button{font-variant-numeric:lining-nums}
+ #bible .indexPage .startLine{border-radius:2px}
+}
+@media(orientation:portrait) and (min-height:770px){
+ #bible .indexPage .frontispiece{display:block;width:auto;height:8cqh;flex:none;margin:0 0 1.2cqh}
+ #bible .indexPage .chooseLabel{margin-bottom:2cqh}
+ #bible .chapters button{min-height:min(7.55cqh,60px)}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #bible .indexPage:before{inset:6px}
+}

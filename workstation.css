@@ -1,0 +1,96 @@
+/* Mac display. Size the chrome against the projected display, not the page. */
+#desktop .menubar{
+ background:linear-gradient(180deg,#15121e73,#16132152);box-shadow:inset 0 -1px #ffffff20;
+ -webkit-backdrop-filter:blur(24px) saturate(145%);backdrop-filter:blur(24px) saturate(145%);
+ font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:17px;
+ text-shadow:0 1px 3px #32152965
+}
+#desktop .menubar button{white-space:nowrap;transition:background-color .15s}
+#desktop .menubar button:is(:hover,:focus-visible){background:#fff3}
+#desktop .sensor{background:linear-gradient(#070709,#101014);box-shadow:0 1px 0 #fff2;pointer-events:none}
+#desktop .sensor:after{
+ content:"";position:absolute;width:10px;height:10px;top:12px;
+ background:radial-gradient(circle at 40% 30%,#7799c1,#25324b 17%,#080d17 43%,#1d2532 63%,#06070b 72%);
+ border-radius:50%;box-shadow:0 0 0 2px #050506
+}
+#desktop .intro h1{letter-spacing:-.075em;text-shadow:0 5px 28px #2b112c35}
+#desktop .intro :is(small,p){text-shadow:0 1px 6px #16051e80}
+#desktop .shortcuts button{letter-spacing:-.3px;text-shadow:0 1px 3px #1d1014aa,0 2px 6px #10071177}
+#desktop .directory{background:linear-gradient(#5eb8f1 0 13%,#e4fbff 14% 19%,#91deff 20%,#39adf5 76%,#1f92e5);box-shadow:0 4px 9px #131e392e,inset 0 -1px 1px #0068a999}
+#desktop .directory:after{top:19%;height:2px;background:#ffffff8a}
+#desktop .docIcon{background:linear-gradient(225deg,transparent 12%,#c4ccd8 12.6% 23%,transparent 24%) top right / 46% 35% no-repeat,linear-gradient(135deg,#fff,#e8ecf4);clip-path:polygon(0 0,73% 0,100% 21%,100% 100%,0 100%)}
+#desktop .docIcon svg{margin-top:12%}
+#desktop .dial{background:radial-gradient(circle,#fffdf5 55%,transparent 56%),repeating-conic-gradient(#221b1f 0 1.6deg,transparent 1.7deg 30deg),radial-gradient(circle,#fffdf5 60%,transparent 61%),repeating-conic-gradient(#635961 0 1deg,#fffdf5 1deg 6deg)}
+#desktop .macWindow .macTitle{font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;box-shadow:inset 0 1px #fff3,inset 0 -1px #0000000d}
+#desktop .macWindow .macTitle b{font-size:.96em;font-weight:610;letter-spacing:-.025em}
+#desktop .macWindow.front .lights button{box-shadow:inset 0 1px 1px #ffffff52,0 1px 0 #fff3}
+#desktop .macWindow .lights button:before{content:"";position:absolute;inset:-4px}
+#desktop .macWindow .lights button{position:relative}
+#desktop .macWindow .handle{background:linear-gradient(135deg,transparent 55%,#73707880 56% 62%,transparent 63% 72%,#73707880 73% 79%,transparent 80%)}
+#desktop #dock{
+ border-color:#ffffff70;box-shadow:inset 0 1px 0 #fff5,inset 0 -1px 0 #1b12212e,0 9px 22px #110a262b;
+ background:linear-gradient(115deg,#fff9f649,#e2e9ff24 62%,#fff4);
+ -webkit-backdrop-filter:blur(26px) saturate(165%);backdrop-filter:blur(26px) saturate(165%)
+}
+#desktop #dock b{white-space:nowrap;letter-spacing:-.3px;font-size:16px;background:#23242bd9}
+#dock .running:after{width:5px;height:5px;bottom:-9px;box-shadow:0 0 3px #0004}
+#dock [data-open=prefs]>span{
+ background:radial-gradient(circle at 50% 50%,transparent 59%,#b8babe 60%,#dee0e3 64%,transparent 65%),linear-gradient(#f6f7fb,#b4b7bc 58%,#8b9097)
+}
+#dock [data-open=prefs] svg{display:none}
+#dock [data-open=prefs]>span:before{
+ content:"";position:absolute;inset:9%;border-radius:50%;
+ background:radial-gradient(circle,#262a31 0 11%,#eff0f2 12%,#82858e 18%,#272932 19% 24%,transparent 25% 48%,#c5c7ca 49%,#f7f7f7 53%,#535960 57%,transparent 58%),
+ repeating-conic-gradient(transparent 0 14deg,#373941 15deg 36deg,transparent 37deg 60deg) center / 72% 72% no-repeat,
+ repeating-conic-gradient(#3b404a 0 5deg,#c6c9ce 5.3deg 10deg);
+ box-shadow:0 0 0 1px #595f6894,inset 0 2px 5px #181b24b0
+}
+#dock [data-open=terminal]>span{background:linear-gradient(145deg,#333537,#090a0e);border-color:#bcbec2}
+#dock [data-open=terminal]>span svg{width:69%;height:69%;stroke-width:1.55}
+#dock [data-open=notes]>span{background:linear-gradient(#ffe55a,#ffbf00 29%,#ddaa25 30%,transparent 31%),repeating-linear-gradient(#fff 0 15%,#d3d6dc 15.5% 17%)}
+#dock [data-open=compose]>span{background:linear-gradient(#0084fd,#50ccff)}
+#dock [data-open=compose] svg{width:73%;height:73%;filter:drop-shadow(0 1px 1px #0b69ce80)}
+#dock [data-open=mail]>span{background:linear-gradient(90deg,transparent 86%,#fb5541 86%) top /100% 33.5% no-repeat,linear-gradient(90deg,transparent 86%,#2db6e2 86%) center /100% 33.5% no-repeat,linear-gradient(90deg,transparent 86%,#56c34f 86%) bottom /100% 33.5% no-repeat,linear-gradient(#dfc59f,#ba906f)}
+#dock [data-open=mail] svg{margin-right:12%;color:#694431;fill:#876047;stroke-width:1}
+@container(min-width:670px){
+ #desktop #dock{padding:9px 12px 15px;gap:min(1cqw,11px)}
+ #desktop #dock button{width:min(6.43cqw,66px);height:min(6.43cqw,66px)}
+ #desktop #dock .calIcon{font-size:min(3.3cqw,34px)}
+}
+@container(max-width:1120px){
+ #desktop .menubar{font-size:16px;padding-inline:12px}
+ #desktop .sensor{width:112px}
+}
+@container(max-width:669px){
+ #desktop .menubar{font-size:14px;padding-inline:6px}
+ #desktop .menubar :is(#active-app,.statusTray){font-size:14px}
+ #desktop .menubar button{padding-inline:5px}
+ #desktop .menubar .statusTray button{padding-inline:6px}
+ #desktop #dock{display:grid;width:auto;grid-template-columns:repeat(6,1fr);gap:clamp(5px,2.4cqw,13px);padding:clamp(7px,2.6cqw,14px);border-radius:clamp(18px,5.5cqw,29px)}
+ #desktop #dock button{width:min(12.6cqw,56px);height:min(12.6cqw,56px)}
+ #desktop #dock .running:after{bottom:-5px;width:4px;height:4px}
+ #desktop .macWindow .lights{gap:15px}
+ #desktop .macWindow .lights button:before{inset:-7px}
+ #desktop .macTitle{font-size:16px}
+}
+@container(max-width:380px){
+ #desktop .menubar #active-app{font-size:13px}
+ #desktop .menubar .statusTray button{padding-inline:4px}
+ #desktop .menubar .statusTray{font-size:13px}
+ #desktop .menubar button[data-menu=view]{display:none}
+}
+@container(max-height:460px){
+ #desktop .intro{top:34%;left:7%}
+ #desktop .intro h1{font-size:min(15cqw,24cqh);margin:0 0 4px -.04em}
+ #desktop .intro small{font-size:clamp(9px,2.9cqh,14px);letter-spacing:.21em}
+ #desktop .intro p{font-size:clamp(12px,4.3cqh,17px)}
+ #desktop .shortcuts{display:flex;top:59px;right:14px;gap:4px}
+ #desktop .shortcuts button{font-size:12px;width:71px}
+ #desktop .directory{width:45px;height:32px}
+ #desktop .docIcon{width:31px;height:39px}
+ #desktop #dock{display:flex;width:auto;flex-wrap:nowrap;gap:1cqw;padding:6px 9px 11px;bottom:9px;border-radius:17px}
+ #desktop #dock button{width:min(6.5cqw,13cqh);height:min(6.5cqw,13cqh)}
+ #desktop #dock .calIcon{font-size:min(3.3cqw,6cqh)}
+ #desktop #dock .calIcon small{font-size:min(1.4cqw,2.3cqh)}
+ #desktop #dock .running:after{bottom:-7px}
+}

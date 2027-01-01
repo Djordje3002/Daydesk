@@ -38,7 +38,7 @@ $('#index').onclick=()=>toggleMenu(menu.hidden);$('#curtain').onclick=()=>toggle
 for(const [id,[title,sub]] of Object.entries(inventory)){
  const b=document.createElement('button');b.id='hot-'+id;b.innerHTML=icon('plus')+'<span>'+title+'</span>';b.setAttribute('aria-label',title);b.onclick=()=>visit(id)
  $('#hotspots').append(b)
- const line=document.createElement('button');line.innerHTML=icon(id)+'<span>'+title+'<small>'+sub+'</small></span>'+icon('right')
+ const line=document.createElement('button');line.dataset.item=id;line.innerHTML=icon(id)+'<span>'+title+'<small>'+sub+'</small></span>'+icon('right')
  line.onclick=()=>visit(id);menu.append(line)
 }
 const editLink=document.createElement('button')
@@ -47,7 +47,12 @@ editLink.onclick=()=>visit('code')
 const raceLink=document.createElement('button')
 raceLink.innerHTML=icon('arcade')+'<span>Apex Riviera<small>Race on the MacBook</small></span>'+icon('right')
 raceLink.onclick=()=>visit('riviera')
-menu.firstElementChild.after(editLink,raceLink)
+const settingsLink=document.createElement('button')
+settingsLink.innerHTML=icon('controls')+'<span>System Settings<small>Display, wallpaper, sound and focus</small></span>'+icon('right')
+settingsLink.onclick=()=>visit('prefs')
+menu.firstElementChild.after(editLink,raceLink,settingsLink)
+menu.insertAdjacentHTML('afterbegin','<div class="indexLabel">MacBook</div>')
+menu.querySelector('[data-item=journal]').insertAdjacentHTML('beforebegin','<div class="indexLabel">On the desk</div>')
 $('#back').onclick=()=>home()
 function animateTo(value){
  from=progress;to=value;started=performance.now();transition=to?'in':'out'
@@ -79,7 +84,7 @@ function visit(id){
   }
   return
  }
- const appId=['code','riviera'].includes(id)?id:null
+ const appId=['code','riviera','prefs'].includes(id)?id:null
  const next=appId?'laptop':id
  if(mode){
   if(mode===next&&transition!=='out'){if(appId){if(transition)appNext=appId;else openApp(appId)};return}
@@ -297,7 +302,8 @@ async function boot(){
   drawRoom(performance.now(),'',0,dark)
  }catch(e){console.warn('Using compact desk',e);roomOK=false;body.classList.add('flat');compact()}
  body.classList.add('loaded')
- if(location.hash==='#riviera')visit('riviera')
+ const entry=location.hash.slice(1)
+ if(['laptop','riviera','prefs','code','phone','journal','bible','sketch','timer'].includes(entry))visit(entry)
  wake()
 }
 boot()

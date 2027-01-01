@@ -26,7 +26,27 @@ function directoryPage(v,k){
  if(k||single)el.insertAdjacentHTML('beforeend','<h3 class="chooseLabel">Choose a chapter</h3><div class="chapters" role="group" aria-label="Chapters of Proverbs">'+numbers+'<button class="savedLink" data-saved><span aria-hidden="true">☆</span> Saved verses'+(marks.length?' · '+marks.length:'')+'</button></div>'+(single?resume:''))
  return el
 }
+// A shared tile keeps both sides of the turning leaves on the same paper stock.
+function preparePaper(){
+ if(bible.style.getPropertyValue('--fibres'))return
+ const sheet=paint(192,192,(g,w,h)=>{
+  const pixels=g.createImageData(w,h)
+  for(let i=0;i<pixels.data.length;i+=4){
+   const shade=Math.random()>.5?255:39
+   pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=shade
+   pixels.data[i+3]=Math.random()*11
+  }
+  g.putImageData(pixels,0,0)
+  g.strokeStyle='#8853200c';g.lineWidth=.65
+  for(let i=0;i<440;i++){
+   const x=Math.random()*w,y=Math.random()*h
+   g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.random()*6,y+Math.random()*4-2);g.stroke()
+  }
+ })
+ bible.style.setProperty('--fibres','url("'+sheet.toDataURL()+'")')
+}
 function openContents(animate=false){
+ preparePaper()
  drag=null
  if(turn)stopFold()
  if(passage.saved)passage=readingPlace
