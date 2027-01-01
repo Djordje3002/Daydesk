@@ -2,7 +2,7 @@
 const desktop=$('#desktop'), dock=$('#dock'), popover=$('#popover')
 const catalog={
  work:['Finder','folder','Projects'],code:['Code','code','Portfolio'],notes:['Notes','note','Notes'],
- terminal:['Terminal','terminal','Terminal'],game:['Apex GP','arcade','Apex GP'],calendar:['Calendar','calendar','Calendar'],calc:['Calculator','calc','Calculator'],clock:['Clock','timer','Clock'],prefs:['Settings','controls','Settings'],compose:['Mail','mail','New message'],prints:['Photos','gallery','Wallpapers'],mail:['Contacts','person','Djordje Kartaljevic']
+ terminal:['Terminal','terminal','Terminal'],riviera:['Apex Riviera','arcade','Apex Riviera'],game:['Apex GP','arcade','Apex GP'],calendar:['Calendar','calendar','Calendar'],calc:['Calculator','calc','Calculator'],clock:['Clock','timer','Clock'],prefs:['Settings','controls','Settings'],compose:['Mail','mail','New message'],prints:['Photos','gallery','Wallpapers'],mail:['Contacts','person','Djordje Kartaljevic']
 }
 icons.person='M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 20a8 6 0 0 1 16 0Z'
 const windows=new Map()
@@ -36,6 +36,7 @@ function dockArt(id){
   const d=deskDate()
   return '<span class="calIcon"><small>'+d.toLocaleString('en',{month:'short'}).toUpperCase()+'</small>'+d.getDate()+'</span>'
  }
+ if(id==='riviera')return '<img src="riviera/mark.svg" alt="">'
  if(id==='game')return '<img src="apex.jpg" alt="">'
 
  if(id==='work')return '<svg viewBox="0 0 64 64"><path d="M35 1Q25 15 24 36H34Q32 49 36 64H64V0Z" fill="#e5f2ff"/><path d="M16 19v6m30-6v6M14 43q18 13 36-1" fill="none" stroke="#153755" stroke-width="3" stroke-linecap="round"/></svg>'
@@ -50,6 +51,7 @@ function syncMac(){
  $('#active-app').textContent=top?catalog[top][0]:'Finder'
  for(const [id,w] of windows){
   w.classList.toggle('front',id===top)
+  w.setActive?.(id===top&&!w.minimizing)
   dockButton(id)?.classList.add('running')
  }
  desktop.classList.toggle('fills',!!currentWindow()?.classList.contains('max'))
@@ -141,10 +143,40 @@ function manipulate(el,w,resize=false){
   el.onlostpointercapture=()=>{el.onpointermove=null;$('#tileGuide').hidden=true}
  }
 }
+// Keep the racing renderer and keyboard handlers inside the laptop display.
+// Loading on launch avoids downloading the circuit and its assets at desk startup.
+function rivieraApp(panel){
+ const w=panel.closest('.macWindow')
+ const frame=document.createElement('iframe')
+ frame.title='Apex Riviera racing game'
+ frame.src='riviera/'
+ frame.allow='autoplay'
+ w.setActive=active=>{
+  frame.inert=!active
+  frame.contentWindow?.setDeskActive?.(active)
+ }
+ w.refresh=()=>frame.focus({preventScroll:true})
+ frame.onload=()=>{
+  const active=w===currentWindow()&&!w.minimizing
+  w.setActive(active)
+  if(active&&popover.hidden&&menu.hidden)w.refresh()
+  const doc=frame.contentDocument
+  doc.addEventListener('pointerdown',()=>{popover.hidden=true})
+  doc.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&doc.body.dataset.mode==='grid'){
+    e.preventDefault()
+    closeMac(w)
+    dockButton('riviera').focus({preventScroll:true})
+   }
+  })
+ }
+ panel.append(frame)
+}
 function openApp(id){
  popover.hidden=true
  if(!Object.hasOwn(catalog,id))return
  sound(460)
+ if(id==='riviera'&&mode==='phone')return visit('riviera')
  const handheld=mode==='phone',target=handheld?$('#appHost'):desktop
  if(handheld){
   dismissPhoneSearch()
@@ -158,7 +190,7 @@ function openApp(id){
   w=document.createElement('section')
   const [name,,title]=catalog[id]
   w.setAttribute('aria-label',name+' window')
-  w.className='macWindow '+id+(['code','game'].includes(id)?' max':'')
+  w.className='macWindow '+id+(['code','game','riviera'].includes(id)?' max':'')
   w.dataset.app=id
   const [a,b]={calendar:[840,546],clock:[655,498],calc:[368,543],compose:[720,542],prefs:[630,521],terminal:[750,425],mail:[620,492],notes:[816,488],prints:[900,515]}[id]||[1050,584]
   const offset=(windows.size%4)*18
@@ -177,7 +209,7 @@ function openApp(id){
   manipulate(bar,w);manipulate(w.lastElementChild,w,true)
   raise(w);fitMac()
   const panel=w.querySelector('.macBody')
-  ;({calendar:calendarApp,clock:clockApp,calc:calculatorApp,compose:composeApp,prefs:settingsApp,work:finder,code:createEditor,notes:notesApp,mail:contactApp,prints:photosApp,game:gameApp,terminal:terminalApp})[id](panel)
+  ;({calendar:calendarApp,clock:clockApp,calc:calculatorApp,compose:composeApp,prefs:settingsApp,work:finder,code:createEditor,notes:notesApp,mail:contactApp,prints:photosApp,riviera:rivieraApp,game:gameApp,terminal:terminalApp})[id](panel)
  }else{
   if(w.parentElement!==target)target.append(w)
   raise(w);fitMac();w.refresh?.()

@@ -13,6 +13,7 @@ function minimizeToDock(w){
  const dx=(to.left+to.width/2-from.left-from.width/2)*desktop.clientWidth/frame.width
  const dy=(to.top+to.height/2-from.top-from.height/2)*desktop.clientHeight/frame.height
  if(w.dataset.app==='game')game?.pause()
+ w.setActive?.(false)
  w.style.pointerEvents='none'
  const anim=w.minimizing=w.animate([
   {transform:'none',opacity:1},

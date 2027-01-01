@@ -2,7 +2,7 @@ name: Daydesk browser checks
 on:
   push:
     branches: [main]
-    paths: ['*.js', '*.css', 'index.html', 'tests/**', '.github/workflows/check.yml']
+    paths: ['*.js', '*.css', 'index.html', 'riviera/**', 'tests/**', '.github/workflows/check.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,6 +14,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+      - name: Simulate Apex Riviera events and driving physics
+        run: node riviera/test-race.mjs
       - name: Test desktop and mobile interactions
         run: |
           npm install --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.56.1

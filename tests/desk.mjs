@@ -13,7 +13,8 @@ try{
   await click('#hot-'+id)
   await page.locator('body.ready').waitFor({state:'attached'})
  }
- await page.goto('http://127.0.0.1:8000/')
+ const site='http://127.0.0.1:8000/'
+ await page.goto(site)
  await page.locator('body.loaded').waitFor({state:'attached'})
  const layoutAt=async(width,height)=>{
   await page.setViewportSize({width,height})
@@ -147,6 +148,34 @@ try{
  await click('[data-menu=windows]')
  await page.getByRole('button',{name:/Notes.*Minimized/}).click()
  await page.locator('.notes.front').waitFor()
+
+ // Race inside the laptop. Keyboard focus must stay in the game until a
+ // window action pauses it, and restoring the app must keep the same race.
+ const riviera=page.frameLocator('.riviera iframe')
+ const launchRiviera=()=>click('#dock [data-open=riviera]')
+ assert.equal(await page.locator('.riviera iframe').count(),0)
+ await launchRiviera()
+ await riviera.locator('body[data-mode=grid] #start').waitFor({timeout:45000})
+ await riviera.locator('#ko').click()
+ assert.equal(await riviera.locator('#eventTitle').textContent(),'Knockout')
+ await riviera.locator('#gp').click()
+ await riviera.locator('#start').click()
+ await page.keyboard.down('w')
+ // The countdown advances at most 100 ms per frame on software WebGL.
+ await riviera.locator('body[data-mode=race] #speed').filter({hasText:/[1-9]/}).waitFor({timeout:90000})
+ await page.keyboard.up('w')
+ await page.keyboard.press('Escape')
+ await riviera.locator('body[data-mode=paused] #continue').click()
+ await riviera.locator('body[data-mode=race] #speed').waitFor()
+ await click('.riviera [aria-label="Minimize Apex Riviera"]')
+ await page.locator('.riviera').waitFor({state:'hidden'})
+ await launchRiviera()
+ await riviera.locator('body[data-mode=paused] #continue').waitFor()
+ await click('.riviera [aria-label="Close Apex Riviera"]')
+ await page.locator('.riviera iframe').waitFor({state:'detached'})
+ await page.locator('.notes.front').waitFor()
+ console.log('Apex Riviera driving, pause, restore and close passed')
+
  await click('#dock [data-open=game]')
  for(const key of ['vegas','singapore','monaco']){
   await click('#circuits button:nth-child('+(['vegas','singapore','monaco'].indexOf(key)+1)+')')
@@ -168,6 +197,16 @@ try{
  await click('#phoneGrid [data-open=game]')
  await page.locator('#circuits button').first().waitFor()
  assert.equal(await page.locator('#circuits button').count(),3)
+
+ // A fresh mobile visit to the share link should enter the laptop directly.
+ await page.goto('about:blank')
+ await page.goto(site+'#riviera')
+ await riviera.locator('body[data-mode=grid] #trial').click({timeout:45000})
+ await riviera.locator('#place').filter({hasText:'TT'}).waitFor()
+ await click('#back')
+ await page.locator('#hot-laptop').waitFor()
+ await page.locator('.riviera').waitFor({state:'hidden'})
+ console.log('Mobile Apex Riviera link, time trial and return to desk passed')
  assert.deepEqual(failures,[])
  console.log('Desk checks completed')
 }finally{await browser.close()}

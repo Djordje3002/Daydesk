@@ -45,6 +45,12 @@
 #springboard [data-open=prefs]>span{background:linear-gradient(#e4e6e8,#747880);color:#333}
 :is(#springboard,#dock) [data-open=calc]>span{background:linear-gradient(90deg,#34373b 68%,#ff9620 68%)}
 :is(#springboard,#dock) [data-open=compose]>span{background:linear-gradient(#0179ed,#45caff)}
+#dock [data-open=riviera] span{background:linear-gradient(145deg,#34353d,#0e0e13 75%)}
+#dock [data-open=riviera] img{width:76%}
+.macWindow.riviera .macTitle{background:#202128;color:#fff;border-color:#33333a}
+.riviera .macBody{overflow:hidden;background:#121318}
+.riviera iframe{display:block;width:100%;height:100%;border:0}
+.riviera:not(.front) iframe{pointer-events:none}
 :is(#springboard,#dock) [data-open=game] img{width:100%;height:100%;object-fit:cover;object-position:center bottom;display:block}
 :is(#springboard,#dock) [data-open=calendar] .calIcon{font-weight:500;letter-spacing:-2px;font-size:34px;background:white;color:#1d1e21;text-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;width:100%;height:100%;gap:4px}
 :is(#springboard,#dock) [data-open=calendar] .calIcon small{letter-spacing:0;color:#e93336;font-weight:bold;font-size:12px}
@@ -118,7 +124,7 @@
  .menubar [data-menu=go],.menubar i,#weekday{display:none}
  .sensor{width:84px;height:29px}
  #dock{padding:8px 9px 13px;gap:1.2cqw;border-radius:18px}
- #dock button{width:7.7cqw;height:7.7cqw}
+ #dock button{width:7cqw;height:7cqw}
  #dock [data-open=calendar] .calIcon{font-size:4cqw;gap:1px}
  #dock [data-open=calendar] .calIcon small{font-size:1.34cqw}
 }
@@ -126,7 +132,7 @@
  .menubar{padding:0 5px}
  .menubar button{padding:0 6px}
  .lights button:last-child{display:none}
- #dock{display:grid;grid-template-columns:repeat(5,1fr);gap:3cqw;padding:3cqw 4cqw}
+ #dock{display:flex;flex-wrap:wrap;justify-content:center;width:min(96cqw,450px);gap:2.6cqw;padding:3cqw 4cqw}
  #dock button{width:min(12cqw,55px);height:min(12cqw,55px)}
  #dock .running:after{bottom:-5px;width:4px;height:4px}
  #dock [data-open=calendar] .calIcon{font-size:6.4cqw}

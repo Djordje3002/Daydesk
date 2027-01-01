@@ -8,7 +8,7 @@
 
 [![Daydesk guide with the notebook, laptop, phone and sketchpad](docs/desk-map.svg)](https://djordje3002.github.io/Daydesk/)
 
-[The devices](#the-devices) · [The desk](#the-desk) · [Race controls](#apex-gp) · [Selected projects](#selected-projects) · [Run locally](#run-locally)
+[The devices](#the-devices) · [The desk](#the-desk) · [Apex Riviera](#apex-riviera) · [Apex GP](#apex-gp) · [Selected projects](#selected-projects) · [Run locally](#run-locally)
 
 ## The devices
 
@@ -29,7 +29,7 @@ Select the **iPhone 18** on the desk and swipe up on its lock screen. Open **Not
 
 Press **⌘ K** or **Ctrl K** for search. **Esc** steps back through the active view. Drag a title bar against the left or right edge to snap the window into place, or to the top to fill the display. Right-click a Dock icon for app controls. Open **Window** or press **F3** to see running apps. Use **View** to hide the clock and calendar widgets, or click **Control Center** to adjust brightness, lighting, focus and sound. The coloured orb opens a command palette. Choose **Open audio…** to play a local file, pause and skip 15 seconds in either direction. The file stays in your browser. The battery and wireless controls simulate desktop status. They have no effect on your device. Narrow screens use one app at a time.
 
-### Twelve apps on both screens
+### Apps
 
 - **Projects / Finder** filters six projects by discipline and keyword, with live demos and repository links.
 - **Code** opens `index.html`, `style.css` and `script.js`. Change the starter portfolio and press **Run**, **⌘ Enter** or **Ctrl Enter**. Try **Shuffle project** in the sandboxed preview. The download button exports a standalone HTML file.
@@ -38,6 +38,7 @@ Press **⌘ K** or **Ctrl K** for search. **Esc** steps back through the active 
 - **Calendar** stores a plan for each day. **Clock** includes Belgrade time, a stopwatch and a focus timer shared with the desk clock.
 - **Calculator** accepts touch and keyboard input. **Photos** has five wallpapers. **Settings** changes display brightness, room lighting and sound.
 - **Contacts** exports a vCard and links to my profiles. **Mail** saves a draft locally and hands it to your email app.
+- **[Apex Riviera](https://djordje3002.github.io/Daydesk/#riviera)** races along the coast at sunset on the MacBook.
 - **Apex GP** opens a three-lap race on the MacBook or phone.
 
 ## The desk
@@ -59,6 +60,14 @@ Open an object while zoomed in and **Back to desk** returns to the same detail. 
 | Sketchpad | Draw with a finger, pen or mouse. Use six ink colours, adjust the stroke width, erase, undo or export a PNG. |
 | Clock | Start a 25-minute focus session or five-minute break. |
 | Lamp and coffee | Switch the office to warm night lighting or take a sip. |
+
+## Apex Riviera
+
+[Open the race on the MacBook](https://djordje3002.github.io/Daydesk/#riviera) or choose the red Apex logo in the Dock. Pick Grand Prix, Knockout or Time trial. Choose a car colour and assisted or manual steering before you start.
+
+Use **WASD** or the arrow keys to drive, **Space** to boost, **C** to switch cameras and **Q** to look back. On touchscreens the car accelerates automatically. Use the pedals and steering buttons or drag on the road.
+
+**Esc** pauses or resumes a race. Minimizing the window or returning to the desk pauses the race until you reopen the app and choose **Resume**. The red close button ends the session. The [full game](riviera/README.md) runs locally inside the display with WebGL 2 and loads on demand.
 
 ## Apex GP
 

@@ -44,7 +44,10 @@ for(const [id,[title,sub]] of Object.entries(inventory)){
 const editLink=document.createElement('button')
 editLink.innerHTML=icon('code')+'<span>Code editor<small>Write, preview and export a web page</small></span>'+icon('right')
 editLink.onclick=()=>visit('code')
-menu.firstElementChild.after(editLink)
+const raceLink=document.createElement('button')
+raceLink.innerHTML=icon('arcade')+'<span>Apex Riviera<small>Race on the MacBook</small></span>'+icon('right')
+raceLink.onclick=()=>visit('riviera')
+menu.firstElementChild.after(editLink,raceLink)
 $('#back').onclick=()=>home()
 function animateTo(value){
  from=progress;to=value;started=performance.now();transition=to?'in':'out'
@@ -76,7 +79,7 @@ function visit(id){
   }
   return
  }
- const appId=id==='code'?'code':null
+ const appId=['code','riviera'].includes(id)?id:null
  const next=appId?'laptop':id
  if(mode){
   if(mode===next&&transition!=='out'){if(appId){if(transition)appNext=appId;else openApp(appId)};return}
@@ -293,6 +296,8 @@ async function boot(){
   await buildRoom()
   drawRoom(performance.now(),'',0,dark)
  }catch(e){console.warn('Using compact desk',e);roomOK=false;body.classList.add('flat');compact()}
- body.classList.add('loaded');wake()
+ body.classList.add('loaded')
+ if(location.hash==='#riviera')visit('riviera')
+ wake()
 }
 boot()
